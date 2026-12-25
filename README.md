@@ -40,7 +40,50 @@ This is an early prototype, shared to get honest opinions on the idea before mor
 
 ## Current plan
 
-See [the product plan](plan/README.md) for the intended game and [build rules](buildrules.md) for engineering safeguards. Planned features are separate from the playable prototype.
+None of this is in the game yet. **Decided** comes from the owner. **Proposed** is a starting point we will test. **Open** still needs an answer.
+
+### The idea
+
+A free action RPG in the browser. Alone or with Kael, you explore, fight and follow a story. When you want more risk, you enter the **Dark Zone**: a shared area with better loot, where other players can help you, rob you, or do both.
+
+### The Dark Zone
+
+**Decided**
+
+- Everyone is on their own. There are no official teams.
+- Friends can still go in together, and they always start at the same spot. Strangers can cooperate too.
+- Your weapon always hurts everyone, friends included. That risk is the point.
+- Bushes hide you.
+- At least 20 players in one zone from the first version, and more later.
+- Dying costs you what you found on that run. The gear you brought in stays yours. Loot is safe once you get out with it.
+
+**Proposed**
+
+- Friends enter in groups of up to four. Solo players start away from groups.
+- A zone about three times the size of today's map, with many exits. Leaving takes a few seconds and can be heard nearby.
+- The zone is always open, so there is no waiting for a match. One zone fills before a second opens, and more enemies appear when few players are inside.
+- Simple gestures such as "hello", "come" and "peace" instead of chat. Loot belongs to whoever picks it up first.
+- Attacking or being hit shows you briefly, even inside a bush.
+
+### Story and world
+
+**Decided:** a story mode with quests, side missions, dialogue and cutscenes, in the same world and art style. **Open:** the story itself.
+
+### Build order
+
+1. **Separate the fighting rules from the drawing**, with automatic tests. The game must play exactly as it does now.
+2. **Deepen the fighting:** sprint, block, parry, and two weapons that feel different. The first quests are written alongside.
+3. **First Dark Zone** for 20 players: cooperation, betrayal and getting out alive.
+4. **Bags, saved progress and trading** with plain Gold that has no real value.
+5. **Real money last.** Gold backed by USDC and items as NFTs come only when the game is close to finished, after a legal check and an independent security review. Test Gold will never turn into real money.
+
+### Still open
+
+- Should there be XP and skill trees, or should only equipment make you stronger?
+- Does a shield need both hands, or do you hold it together with a weapon?
+- What do you lose when you die outside the Dark Zone?
+
+More detail: [product plan](plan/README.md), [who builds what](plan/roster.md) and [build rules](buildrules.md).
 
 ## Questions for reviewers
 

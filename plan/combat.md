@@ -4,7 +4,7 @@
 
 - Aim for the depth and atmosphere of Octopath Traveler's visual presentation with an original world and art. Keep combat in real time, demanding and readable. Avoid a sprawling build system.
 - Core verbs are sprint, roll, parry and hit. Stamina constrains actions. Weapon choice and timing must matter even against expensive gear.
-- No character levels. Equipment changes stats. Separate a weapon's attack speed, stamina use per hit, reach and effects. Support one-handed and two-handed use where applicable.
+- Equipment changes stats. XP and skill trees are [undecided](README.md). Separate a weapon's attack speed, stamina use per hit, reach and effects. Support one-handed and two-handed use where applicable.
 - No passive shield protection from carrying a shield on the back. A shield parry can cost some health based on shield protection and stamina based on the enemy weapon.
 - Snapshot the equipped items and resulting power on Dark Zone entry. The player cannot equip loot or substitute items during the run. See [run rules](dark-zone.md).
 

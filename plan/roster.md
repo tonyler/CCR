@@ -1,15 +1,32 @@
-# Suggested parallel work
+# Team and work
 
-These are roles for the owner to assign. No agents are assigned by this plan. Each role can begin with a design artifact and synthetic examples. No production service is needed.
+CCR is built by a team of AI agents. The owner decides what the game is. The director turns that into work and is the only one who merges.
 
-| Role | Owns | First deliverable | Handoff |
-| --- | --- | --- | --- |
-| Combat | [Combat](combat.md) | Two loadout comparisons and parry cases | Power inputs to Zone |
-| Zone | [Dark Zone](dark-zone.md) | Run transitions, stealth cases and spawn comparison | Haul outcomes to Economy |
-| Economy | [Economy](economy.md) | Recipes, repairs and a supply ledger | Item state to Ownership |
-| Ownership | [Settlement](ownership.md) | Mock balances, locks, transfer and recovery states | Failure cases to QA |
-| QA | Test scenarios | Cross-system cases below with expected outcomes | Findings to each owner |
-| Integration | [Index](README.md) and shared decisions | Record open conflicts and agreed data definitions | Coordinate changes to shared files |
+## Who does what
+
+| Role | Owns | First piece of work |
+| --- | --- | --- |
+| Director | Look and feel, art, shaders, README, this folder, merging | Plan, team, review of every change |
+| Combat | `src/rules/`, `src/game.js` during the split, [combat](combat.md) | Separate the fighting rules from the drawing, with tests |
+| Story and world | `content/`, `plan/story.md` | Story outline, first quest and dialogue as data files |
+| Server | `server/`, [Dark Zone](dark-zone.md), [economy](economy.md), [ownership](ownership.md) | Small local test server with 20 simulated players |
+| Interface | `plan/interface.md`, later the on-screen controls and menus | Phone layout for sprint, block, bag and Dark Zone |
+| Independent testing | `tests/cheats/` | List of cheat attempts and expected results |
+| Phone review | Reports only | Review of today's screens on phone sizes |
+| Speed and size | `tools/measure/` | Repeatable check of file size, loading and drawing work |
+| Team design | Reports only, on call | Helps when a role is missing or overlaps another |
+
+## How a change reaches players
+
+1. Work from your own copy, on your own branch: `role/short-name`.
+2. Open a pull request. Say what changed, how you checked it and what you did not check.
+3. Another role checks it. Nobody approves their own work.
+4. The director plays it, compares it with the current version and merges it.
+5. **Merging to `main` changes the live game.** Anything that changes the game itself needs the owner's yes first.
+
+Only one role edits a file at a time. For anything outside your files, ask its owner. Combat has `src/game.js` alone until the split is merged. Never edit `index.html` by hand: the build writes it.
+
+Nobody on the team handles real money, wallets, keys or paid services. That is the last stage and needs the owner. Follow the [build rules](../buildrules.md).
 
 ## Shared example for independent work
 
@@ -22,17 +39,15 @@ Use fictional identifiers. Player P enters run R with sword S equipped, zero Gol
 | Extract successfully instead | Keep S, credit three ore and one blueprint once |
 | Repeat extraction confirmation | Inventory unchanged |
 | List ore without a buyer | No Gold earned |
-| Another player buys ore in a mock trade | Buyer debit equals seller credit plus any modeled fee |
+| Another player buys ore in a mock trade with test Gold | Buyer debit equals seller credit plus any modeled fee |
 | Attempt to sell the same ore again | Only the remaining quantity is available |
 
-Proposed common records: item ID, owner, type, durability, uses left and reservation. Run ID, player, entry equipment IDs, power bracket, pending quantities and outcome. Trade ID, asset quantities, buyer, seller, amount, fee and status. Agree units and version changes before integration.
+Proposed common records: item ID, owner, type, durability, uses left and reservation. Run ID, player, entry equipment IDs, pending quantities and outcome. Trade ID, asset quantities, buyer, seller, amount, fee and status. Agree units and version changes before integration.
 
 ## Integration order
 
-1. Compare combat and run rules with test equipment. Simultaneously simulate economy and ownership with the shared example.
+1. Merge the split of rules and drawing. Compare combat and run rules with test equipment.
 2. Connect one solo encounter to one extraction and one repair. Then test a contested extraction, stealth and a failed run.
 3. Test a simulated player sale and failure recovery. Observe whether players voluntarily return after a loss and whether buyers actually need the goods.
 
-Keep one editor per document. Propose cross-role changes through the integration owner. The prototype concentrates many systems in src/game.js. Coordinate edits there and regenerate index.html through the existing build process rather than editing generated output in parallel. Keep unresolved design choices explicit.
-
-**Owner decisions needed before affected work:** shield stance, external transfer locks, non-zone death rules and population triggers. Other isolated tests can proceed independently.
+**Owner decisions needed before affected work:** XP and skill trees, shield stance, non-zone death rules and population triggers. Other isolated tests can proceed independently.

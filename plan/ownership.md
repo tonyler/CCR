@@ -1,5 +1,7 @@
 # Ownership and settlement
 
+**Last stage of the project.** Nothing here is built until the game is close to finished. Earlier work only prepares for it: every item has a unique ID and a history, and all trades go through one place on the server.
+
 ## Decisions
 
 The game provides a wallet experience inside the account. No external wallet is required to begin. Players can withdraw externally. Gold is the game display for USDC. The owner wants NFT items, including tradable equipment. Keep ordinary gameplay accessible without blockchain knowledge.
