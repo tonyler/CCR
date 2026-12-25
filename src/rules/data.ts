@@ -4,6 +4,12 @@ export type Foe = Exclude<Kind, 'hero' | 'kael'>;
 
 export const STEP = 1 / 120; // one fixed step of the game
 export const RUN = 4.4; // top speed of the hero
+// holding the roll button runs on out of the roll
+export const SPRINT = {
+  speed: 6.2, drain: 18, // meters and stamina a second
+  tilt: .5, // the stick has to be at least this far out
+  D: 2.8, // ground covered by one run cycle
+};
 
 export interface Attack {
   hit: number; // first moment the blow can land
@@ -26,7 +32,8 @@ export const ATK: Record<Kind, Record<string, Attack>> = {
     atk2: atk(.15, 22, 30, 4.6, .06, { rg: 1.75, up: 1 }),
     atk3: atk(.28, 34, 55, 9.5, .10, { rg: 2.0, big: 1 }),
   },
-  kael: { atk1: atk(.075, 5, 20, 3, .045), atk2: atk(.075, 6, 20, 3.4, .045, { up: 1 }) },
+  kael: { atk1: atk(.075, 5, 20, 3, .045), atk2: atk(.075, 6, 20, 3.4, .045, { up: 1 }),
+    atkw: atk(.5, 5, 20, 3, .05) }, // the slow blow he spars with
   hollow: { atk1: atk(.42, 25, 36, 4.5, .07), atk2: atk(.42, 25, 36, 4.5, .07, { up: 1 }) },
   archer: { atk1: atk(.668, 22, 18, 3, .05, { shot: 1 }) },
   sentinel: { atk1: atk(.505, 40, 62, 6, .08, { rg: 1.95 }), atk2: atk(.38, 24, 50, 9, .07, { rg: 1.3, up: 1, bash: 1 }) },
@@ -88,15 +95,32 @@ export const GUARD = {
   walk: 1.5, // walking speed behind the shield
   jolt: .18, joltBig: .3, // a blocked blow holds the player this long
   broken: .9, // how long a broken guard stands open
+  up: .22, // how long the shield takes to come up, only for the picture
   see: 9, // raising the shield turns to the nearest enemy this close
 };
-// Numbers of a shield, so gear can change them. Which hands it needs is still open and nothing here assumes it
+// What the player defends with. It is chosen with the loadout, never during a fight
 export interface Shield {
   guard: number; // share of the damage a block takes away
   parry: number; // the same for a parry
   stability: number; // share of a blow's weight the shield carries; the rest is stamina
+  parries: boolean; // without it the block button only blocks
 }
-export const SHIELD: Shield = { guard: .9, parry: 1, stability: .4 };
+export type Gear = 'shield' | 'two' | 'wood';
+export const GEAR: Record<Gear, Shield> = {
+  shield: { guard: .9, parry: 1, stability: .4, parries: true }, // one-handed: weapon and shield
+  two: { guard: .6, parry: 0, stability: .15, parries: false }, // two-handed: a weak block and no parry
+  wood: { guard: .5, parry: 1, stability: .1, parries: true }, // the wooden sword of the prologue: no shield, the blade does both
+};
+export const SHIELD = GEAR.shield;
+
+// ---- sparring with Kael
+export type Lesson = 'hit' | 'block' | 'parry' | 'roll';
+export const SPAR = {
+  need: { hit: 3, block: 2, parry: 2, roll: 2 } as Record<Lesson, number>, // in this order, how often each has to work
+  rest: 1.6, // between Kael's blows
+  reach: 1.7, walk: 3, // how close he comes, and how fast
+  stun: 1, // how long a parry leaves him open
+};
 
 export const OPEN = 1.35; // damage to an enemy that stands open
 export const POISE = 150; // damage that staggers the Warden
@@ -123,9 +147,11 @@ export const DUR: Record<Kind, Record<string, number>> = {
     atk1: 0.52, atk2: 0.52, atk3: 0.82, drink: 1,
     parry: PARRY.end, deflect: .3, guard: Infinity, jolt: GUARD.jolt, joltBig: GUARD.joltBig, broken: GUARD.broken,
     go: 0.066, turn: 0.1, stop: 0.2, rst: 0.26, die: 0.96, idle: 1, rgo: 0.1, run: 1, roll: 0.46, hurt: 0.3,
+    block: 0.22, block_hit: 0.26, open: 0.85, kneel: 0.45, sky_vow: 0.65, slump: 0.55, // only pictures: poses.js and scenes use them
   },
-  kael: { run: 1, atk2: 0.42, turn: 0.1, idle: 1, rst: 0.26, stop: 0.2, go: 0.066, atk1: 0.42, die: 0.96, hurt: 0.3, rgo: 0.1, roll: 0.46 },
-  hollow: { atk2: 1, idle: 1, stun: PARRY.stun.hollow, run: 1, hurtb: 0.3, stop: 0.2, die: 0.96, go: 0.066, atk1: 1, turn: 0.1, hurt: 0.3 },
+  kael: { run: 1, atk2: 0.42, turn: 0.1, idle: 1, rst: 0.26, stop: 0.2, go: 0.066, atk1: 0.42, die: 0.96, hurt: 0.3, rgo: 0.1, roll: 0.46,
+    atkw: 0.95, stun: SPAR.stun, kneel: 0.45, slump: 0.55 },
+  hollow: { atk2: 1, idle: 1, stun: PARRY.stun.hollow, run: 1, hurtb: 0.3, stop: 0.2, die: 0.96, go: 0.066, atk1: 1, turn: 0.1, hurt: 0.3, slump: 0.55 },
   archer: { run: 1, idle: 1, stun: PARRY.stun.archer, atk1: 1.15, hurt: 0.3, die: 0.96, go: 0.1, stop: 0.2, turn: 0.1 },
   sentinel: { die: 0.96, idle: 1, run: 1, hurt: 0.3, open: PARRY.stun.sentinel, atk1: 1.25, atk2: 0.95, block: 0.24, go: 0.1, stop: 0.2, turn: 0.1 },
   wolf: { idle: 1, stun: PARRY.stun.wolf, run: 1, hurt: 0.32, die: 0.8, go: 0.08, stop: 0.2, atk1: 0.95, turn: 0.1 },

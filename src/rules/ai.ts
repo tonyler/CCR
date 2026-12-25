@@ -1,9 +1,10 @@
 // What enemies and Kael decide to do.
 import * as L from '../land.js';
 import type { Body } from './body.ts';
-import { ATK, KAEL, TY, type Foe } from './data.ts';
+import { ATK, KAEL, SPRINT, TY, type Foe } from './data.ts';
 import { swing } from './fight.ts';
 import { cl, deckAt, mix, ss, yd } from './ground.ts';
+import { partner } from './spar.ts';
 
 // is the straight way from a to b open to walk
 export interface Spot { x: number; z: number; y: number; br: number }
@@ -125,6 +126,7 @@ export function ai(e: Body, dt: number) {
     else e.steer(0, 0, dt, 26);
     return;
   }
+  if (kn && sim.spar && Math.hypot(hero.x - e.x, hero.z - e.z) < 7.5 && Math.abs(hero.y - e.y) < 1) { partner(e, dt); return; }
   let tg: Body | null = null, bd = 1e9;
   for (const o of sim.E) if (o !== e && !o.dead && o.team !== e.team && Math.abs(o.y - e.y) < 1.7 && Math.abs(o.x - e.x) < 13 && Math.abs(o.z - e.z) < 11) {
     const d = Math.hypot(o.x - e.x, (o.z - e.z) * 1.2) - (o === e.tg ? .6 : 0);
@@ -153,7 +155,7 @@ export function ai(e: Body, dt: number) {
     if (e.lost) { e.fw = true; e.move((tx - e.x) / (d || 1), (tz - e.z) / (d || 1), Math.hypot(hero.x - e.x, hero.z - e.z) > 3 ? 7 : 4.75, dt); return; }
     if (d > 1.7) e.fw = true;
     if (d < .55) e.fw = false;
-    if (e.fw) e.move((tx - e.x) / d, (tz - e.z) / d, Math.min(4.7, 1.6 + d * 1.5), dt);
+    if (e.fw) e.move((tx - e.x) / d, (tz - e.z) / d, Math.min(hero.sprint ? SPRINT.speed + .2 : 4.7, 1.6 + d * 1.5), dt);
     else { e.move(0, 0, 0, dt); if (e.a === 'idle' && Math.abs(hero.vx) < .1) e.turn(hero.face); }
   } else home(e, 1.5, dt);
 }

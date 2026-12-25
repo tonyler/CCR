@@ -23,3 +23,12 @@ export function fight(foes = [], hero = {}) {
   return { s, h: s.hero, foe: s.E[1], did, go, until, attack, count: k => did.filter(ev => ev.k === k).length };
 }
 export const near = (a, b, d = .01) => assert.ok(Math.abs(a - b) < d, `${a} is not ${b}`);
+// hero and Kael alone, the way they spar: Kael `dx` beside the hero. land() has him swing and returns the step before the blow arrives
+export function pair({ dx = 1.6, foes = [], hero = {} } = {}) {
+  const did = [], s = newGame(() => .5, ev => did.push({ ...ev }));
+  s.begin({ x: X, z: Z, ...hero }, { x: X + dx, z: Z });
+  s.foes(foes); s.state = 'play'; did.length = 0;
+  const h = s.hero, k = s.kael, go = (n, wish = [0, 0, 0]) => { while (n-- > 0) s.step(STEP, wish); };
+  const come = (before, max = 900) => { while (max-- > 0) { if (k.a === 'atkw' && k.t >= ATK.kael.atkw.hit - before && k.t < ATK.kael.atkw.hit) return; go(1); } assert.fail('Kael never swings'); };
+  return { s, h, k, did, go, come, count: n => did.filter(ev => ev.k === n).length, spars: () => did.filter(ev => ev.k === 'spar').map(ev => `${ev.lesson} ${ev.n}/${ev.need}`) };
+}

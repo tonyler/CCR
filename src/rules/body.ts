@@ -1,11 +1,12 @@
 // One fighter: how it walks, turns, stands on the ground and takes a blow.
 import * as L from '../land.js';
-import { ATK, DUR, FREE, HERO, MV, POISE, STAMINA, TY, type Foe, type Kind } from './data.ts';
+import { ATK, DUR, FREE, HERO, MV, POISE, SPRINT, STAMINA, TY, type Foe, type Gear, type Kind } from './data.ts';
 import type { Blow } from './events.ts';
 import { onDeath, type Source } from './fight.ts';
 import { cl, DECKS, depth } from './ground.ts';
 import { defend, isOpen, openDmg } from './shield.ts';
 import type { Sim } from './sim.ts';
+import { harmless } from './spar.ts';
 
 export interface Lunge { x: number; z: number; t0: number; T: number }
 
@@ -35,6 +36,7 @@ export class Body {
   rx = 0; rz = 0; v0 = 0; // roll
   far = false; wet = false; dead = false; dt = 0;
   rd = 0; ex = false; // wait before stamina returns, spent to nothing
+  gear: Gear = 'shield'; sprint = false; // the player only
   pr = 0; wh = false; // no new parry before this moment, this parry has missed
   fed = 0; ft = -9; // blows in a row that stopped this enemy, and when it was last hit
   po = 0; gd = 0; alt = false; lj = false; vt0 = 0;
@@ -64,7 +66,7 @@ export class Body {
 
   play(a: string, t = 0) {
     this.a = a; this.t = t; this.did = null; this.sw = false; this.L = null;
-    if (!FREE[a]) this.tn = 0;
+    if (!FREE[a]) { this.tn = 0; this.sprint = false; }
   }
 
   turn(s: number) {
@@ -106,7 +108,7 @@ export class Body {
       if (this.a === 'run') {
         const f = Math.floor(this.rp * 2);
         // vw, not v: the game has always run on this by mistake, so feet slide. Kept as it was; fixing it changes the look
-        this.rp += Math.max(vw, .8) * dt / MV[this.type].D;
+        this.rp += this.sprint ? v * dt / SPRINT.D : Math.max(vw, .8) * dt / MV[this.type].D;
         if (Math.floor(this.rp * 2) !== f) sim.on({ k: 'step', e: this });
       }
     } else if (this.a === 'run' || this.a === 'go' || this.a === 'rgo') {
@@ -152,6 +154,7 @@ export class Body {
       }
       return false;
     }
+    if (harmless(sim, from, this)) dmg = 0;
     if (this === sim.hero && defend(this, dmg, from, c)) return true;
     if (this.type === 'sentinel' && this.guard(from) && !this.block(dmg, from, c)) return true;
     const ty = TY[this.type as Foe];

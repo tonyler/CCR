@@ -3,6 +3,7 @@ import type { Body } from './body.ts';
 import { ATK, WAVE, type Attack } from './data.ts';
 import { cl, ground, groundOrDeck } from './ground.ts';
 import type { Sim } from './sim.ts';
+import { against } from './spar.ts';
 
 // whatever a blow can come from: a body, an arrow or a shock wave
 export interface Source {
@@ -19,7 +20,7 @@ function strike(e: Body, c: Attack) {
   const sim = e.sim;
   for (const o of sim.E) {
     if (!e.did) return; // turned away: this blow is over
-    if (o === e || o.dead || e.team === o.team || e.did.has(o) || Math.abs(o.y - e.y) > 1.3) continue;
+    if (o === e || o.dead || !against(sim, e, o) || e.did.has(o) || Math.abs(o.y - e.y) > 1.3) continue;
     const X = o.x - e.x, Z = o.z - e.z, dx = e.vw ? Z * e.az : X * e.face, dz = Math.abs(e.vw ? X : Z);
     if (dx > -.5 && dx < c.rg + o.r && dz < (c.dz || .85) + o.r * .6) {
       e.did.add(o);
@@ -33,18 +34,18 @@ export function swing(e: Body, a: string, push = 0) {
   let tg: Body | null = null, b = 3.0;
   const vt = e.vw;
   const al = (o: Body) => vt ? (o.z - e.z) * e.az : (o.x - e.x) * e.face, la = (o: Body) => vt ? o.x - e.x : o.z - e.z;
-  for (const o of e.sim.E) if (o.team !== e.team && !o.dead && Math.abs(o.y - e.y) < 1.2) {
+  for (const o of e.sim.E) if (o !== e && against(e.sim, e, o) && !o.dead && Math.abs(o.y - e.y) < 1.2) {
     const d = al(o);
     if (d > -.3 && d < b && Math.abs(la(o)) < 1.25) { b = d; tg = o; }
   }
   const c = ATK[e.type][a];
   e.play(a); e.did = new Set(); e.th = false;
   if (c.shot) { e.L = null; return; }
-  const hol = e.team === 1, t0 = c.leap ? .33 : hol ? c.hit - .09 : 0;
+  const late = c.hit > .3, t0 = c.leap ? .33 : late ? c.hit - .09 : 0;
   if (c.leap && tg) e.tz = tg.z - e.z;
   const f = c.leap ? cl(b + .5, 1.6, c.lp) : tg ? cl(b - (vt ? .95 : 1.12), 0, c.lp || (c.big ? 1.7 : 1.25)) : .28 + push * .42;
   const q = tg ? cl(la(tg), -.5, .5) * (c.leap ? 1 : .75) : 0;
-  e.L = { x: vt ? q : e.face * f, z: vt ? e.az * f : q, t0, T: c.leap ? .22 : hol ? .12 : c.hit + .03 };
+  e.L = { x: vt ? q : e.face * f, z: vt ? e.az * f : q, t0, T: c.leap ? .22 : late ? .12 : c.hit + .03 };
 }
 
 export function atkStep(e: Body) {
