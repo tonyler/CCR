@@ -1,0 +1,418 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "roster-shared-example-v1",
+  "source": "plan/roster.md#shared-example-for-independent-work",
+  "description": "Server-agnostic executable test fixture for the shared Dark Zone run, extraction, death, and plain-Gold trade example in plan/roster.md. Runners map abstract actions to their own server or rules API without coupling to any transport, database, or fee rate.",
+  "rules": {
+    "currencyMode": "test_gold_no_real_value",
+    "currencyDropsInDarkZone": 0,
+    "friendlyFireAlwaysOn": true,
+    "entryGearLockedDuringRun": true,
+    "feePolicy": "configurable_non_negative_integer_with_conservation"
+  },
+  "recordShapes": {
+    "item": [
+      "itemId",
+      "owner",
+      "type",
+      "durability",
+      "usesLeft",
+      "reservation"
+    ],
+    "run": [
+      "runId",
+      "player",
+      "entryEquipmentIds",
+      "pendingQuantities",
+      "outcome"
+    ],
+    "trade": [
+      "tradeId",
+      "assetQuantities",
+      "buyer",
+      "seller",
+      "amount",
+      "fee",
+      "status"
+    ]
+  },
+  "initialState": {
+    "players": {
+      "player_P": {
+        "playerId": "player_P",
+        "testGold": 0,
+        "equippedIds": [
+          "item_S"
+        ],
+        "items": [
+          {
+            "itemId": "item_S",
+            "owner": "player_P",
+            "type": "sword",
+            "durability": 100,
+            "usesLeft": null,
+            "reservation": null
+          }
+        ],
+        "materials": {
+          "ore": 0
+        }
+      },
+      "player_Q": {
+        "playerId": "player_Q",
+        "testGold": 100,
+        "equippedIds": [],
+        "items": [],
+        "materials": {
+          "ore": 0
+        },
+        "fixtureNote": "Test buyer pre-funded with fictional test Gold so mock trade can execute before a test-Gold bootstrap rule is finalized."
+      }
+    },
+    "worldPickupsInRun": {
+      "ore": 3,
+      "items": [
+        {
+          "itemId": "item_bp_1",
+          "owner": null,
+          "type": "blueprint",
+          "durability": null,
+          "usesLeft": 2,
+          "reservation": null
+        },
+        {
+          "itemId": "item_pickup_sword_1",
+          "owner": null,
+          "type": "sword",
+          "durability": 100,
+          "usesLeft": null,
+          "reservation": null,
+          "fixtureNote": "Optional ground weapon used only in step S1 to test refusing mid-run equip of a pickup; not collected into the 3-ore + 1-blueprint haul."
+        }
+      ],
+      "currencyDrops": 0
+    }
+  },
+  "sharedSetup": [
+    {
+      "action": "enter_dark_zone",
+      "params": {
+        "runId": "run_R",
+        "player": "player_P",
+        "entryEquipmentIds": [
+          "item_S"
+        ]
+      },
+      "expect": {
+        "accepted": true,
+        "run": {
+          "runId": "run_R",
+          "player": "player_P",
+          "entryEquipmentIds": [
+            "item_S"
+          ],
+          "pendingQuantities": {
+            "ore": 0
+          },
+          "pendingItemIds": [],
+          "outcome": "active"
+        },
+        "itemReservations": {
+          "item_S": "run_R"
+        }
+      }
+    },
+    {
+      "action": "collect_run_loot",
+      "params": {
+        "runId": "run_R",
+        "player": "player_P",
+        "materials": {
+          "ore": 3
+        },
+        "itemIds": [
+          "item_bp_1"
+        ],
+        "currencyDrops": 0
+      },
+      "expect": {
+        "accepted": true,
+        "run": {
+          "outcome": "active",
+          "pendingQuantities": {
+            "ore": 3
+          },
+          "pendingItemIds": [
+            "item_bp_1"
+          ]
+        },
+        "playerSecuredState": {
+          "player_P": {
+            "testGold": 0,
+            "materials": {
+              "ore": 0
+            },
+            "ownedItemIds": [
+              "item_S"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "branches": [
+    {
+      "id": "branch_death",
+      "description": "Tests mid-run equip refusal and dying before extraction from the post-loot checkpoint.",
+      "startsFrom": "after_sharedSetup",
+      "steps": [
+        {
+          "id": "S1_equip_pickup_mid_run",
+          "rosterEvent": "Equip a pickup mid-run",
+          "action": "equip_item",
+          "params": {
+            "runId": "run_R",
+            "player": "player_P",
+            "itemId": "item_pickup_sword_1"
+          },
+          "expect": {
+            "accepted": false,
+            "reasonCategory": "loadout_locked_during_run",
+            "playerState": {
+              "player_P": {
+                "equippedIds": [
+                  "item_S"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "S2_die_before_extraction",
+          "rosterEvent": "Die before extraction",
+          "action": "resolve_run_death",
+          "params": {
+            "runId": "run_R",
+            "player": "player_P"
+          },
+          "expect": {
+            "accepted": true,
+            "run": {
+              "runId": "run_R",
+              "outcome": "died",
+              "pendingQuantities": {
+                "ore": 0
+              },
+              "pendingItemIds": []
+            },
+            "playerSecuredState": {
+              "player_P": {
+                "testGold": 0,
+                "materials": {
+                  "ore": 0
+                },
+                "ownedItemIds": [
+                  "item_S"
+                ],
+                "itemReservations": {
+                  "item_S": null
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "branch_extract_and_trade",
+      "description": "Independent branch from the same post-loot checkpoint: extract once, replay extraction, list without a buyer, complete mock trade, and attempt to oversell the same ore.",
+      "startsFrom": "after_sharedSetup",
+      "steps": [
+        {
+          "id": "S3_extract_successfully",
+          "rosterEvent": "Extract successfully instead",
+          "action": "resolve_run_extraction",
+          "params": {
+            "runId": "run_R",
+            "player": "player_P",
+            "confirmationId": "extract_confirm_R_1"
+          },
+          "expect": {
+            "accepted": true,
+            "run": {
+              "runId": "run_R",
+              "outcome": "extracted",
+              "pendingQuantities": {
+                "ore": 0
+              },
+              "pendingItemIds": []
+            },
+            "playerSecuredState": {
+              "player_P": {
+                "testGold": 0,
+                "materials": {
+                  "ore": 3
+                },
+                "ownedItemIds": [
+                  "item_S",
+                  "item_bp_1"
+                ],
+                "itemProperties": {
+                  "item_bp_1": {
+                    "usesLeft": 2
+                  }
+                },
+                "itemReservations": {
+                  "item_S": null,
+                  "item_bp_1": null
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "S4_repeat_extraction_confirmation",
+          "rosterEvent": "Repeat extraction confirmation",
+          "action": "resolve_run_extraction",
+          "params": {
+            "runId": "run_R",
+            "player": "player_P",
+            "confirmationId": "extract_confirm_R_1"
+          },
+          "expect": {
+            "accepted": false,
+            "idempotentNoOp": true,
+            "reasonCategory": "already_resolved",
+            "playerSecuredState": {
+              "player_P": {
+                "testGold": 0,
+                "materials": {
+                  "ore": 3
+                },
+                "ownedItemIds": [
+                  "item_S",
+                  "item_bp_1"
+                ],
+                "itemProperties": {
+                  "item_bp_1": {
+                    "usesLeft": 2
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "S5_list_ore_without_buyer",
+          "rosterEvent": "List ore without a buyer",
+          "action": "create_listing",
+          "params": {
+            "listingId": "listing_L1",
+            "seller": "player_P",
+            "assetQuantities": {
+              "ore": 2
+            },
+            "amount": 20
+          },
+          "expect": {
+            "accepted": true,
+            "listingStatus": "open",
+            "playerSecuredState": {
+              "player_P": {
+                "testGold": 0,
+                "availableMaterials": {
+                  "ore": 1
+                },
+                "reservedMaterials": {
+                  "ore": 2
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "S6_mock_trade_with_test_gold",
+          "rosterEvent": "Another player buys ore in a mock trade with test Gold",
+          "action": "execute_trade",
+          "params": {
+            "tradeId": "trade_T1",
+            "listingId": "listing_L1",
+            "buyer": "player_Q",
+            "seller": "player_P",
+            "assetQuantities": {
+              "ore": 2
+            },
+            "amount": 20
+          },
+          "expect": {
+            "accepted": true,
+            "trade": {
+              "tradeId": "trade_T1",
+              "buyer": "player_Q",
+              "seller": "player_P",
+              "assetQuantities": {
+                "ore": 2
+              },
+              "amount": 20,
+              "status": "completed",
+              "feeConstraints": {
+                "min": 0,
+                "max": 20,
+                "integer": true
+              }
+            },
+            "invariants": [
+              "buyerGoldBefore - buyerGoldAfter === (sellerGoldAfter - sellerGoldBefore) + trade.fee",
+              "buyerGoldBefore - buyerGoldAfter === trade.amount || sellerGoldAfter - sellerGoldBefore === trade.amount - trade.fee",
+              "player_P.materials.ore + player_Q.materials.ore === 3"
+            ],
+            "playerSecuredState": {
+              "player_P": {
+                "materials": {
+                  "ore": 1
+                },
+                "availableMaterials": {
+                  "ore": 1
+                }
+              },
+              "player_Q": {
+                "materials": {
+                  "ore": 2
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "S7_attempt_sell_same_ore_again",
+          "rosterEvent": "Attempt to sell the same ore again",
+          "action": "create_listing",
+          "params": {
+            "listingId": "listing_L2",
+            "seller": "player_P",
+            "assetQuantities": {
+              "ore": 2
+            },
+            "amount": 20
+          },
+          "expect": {
+            "accepted": false,
+            "reasonCategory": "insufficient_available_quantity",
+            "availableQuantityReported": 1,
+            "playerSecuredState": {
+              "player_P": {
+                "materials": {
+                  "ore": 1
+                },
+                "availableMaterials": {
+                  "ore": 1
+                }
+              }
+            },
+            "note": "Only the remaining 1 ore is available; listing 2 (or 3) must fail without modifying balances or reserving nonexistent ore."
+          }
+        }
+      ]
+    }
+  ]
+}
