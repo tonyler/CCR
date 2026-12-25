@@ -27,9 +27,10 @@ export const hitAndRoll = () => { let n = 0; return (s, i) => {
 export const turtle = () => s => { if (!s.hold) s.press('block'); const e = nearest(s); return e ? to(s.hero, e, 1.2) : [0, 0, 0]; };
 // Waits for the enemy to swing, answers with `how` (parry, block or roll) with a hand that is `off` seconds unsure,
 // then punishes, but keeps enough stamina for the next answer. With off = .12 about one parry in four comes at the wrong time.
+// `keep`: does so also while the enemy stands open. Without it an opening is hit until the stamina is gone
 // A player with the shield still rolls from the Warden's hammer
 const LEAD = { parry: .13, block: .25, roll: .12 };
-export const careful = (how, r, off = how === 'parry' ? .12 : .08) => {
+export const careful = (how, r, off = how === 'parry' ? .12 : .08, keep = false) => {
   let done = null, at = 0, up = 0, foe = null, act = how;
   const spare = e => how === 'roll' ? 30 : how === 'parry' ? 12 : Math.max(...Object.values(ATK[e.type]).map(a => a.wt || 0)) * .6;
   return s => {
@@ -49,7 +50,7 @@ export const careful = (how, r, off = how === 'parry' ? .12 : .08) => {
     if (h.hp < 45 && h.fl && !c && d > 2.5) { s.press('flask'); return away(h, e); }
     if (h.a === 'drink') return away(h, e);
     if (open && !at) {
-      if (d < SWING[e.type] + .5) { if (h.st > 20 + spare(e) || h.st > 20 && isDown(e)) s.press('atk'); return [0, 0, 0]; }
+      if (d < SWING[e.type] + .5) { if (h.st > 20 + spare(e) || !keep && h.st > 20 && isDown(e)) s.press('atk'); return [0, 0, 0]; }
       return to(h, e, SWING[e.type] - .2);
     }
     if (up || at) return [0, 0, 0];

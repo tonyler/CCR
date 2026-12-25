@@ -30,8 +30,8 @@ Every number is in `src/rules/data.ts`. Times are in seconds.
 - **Parry.** No damage, 20% of the stamina a block would cost, and the attacker stands open: Hollow 1.3, archer 1.3 (arrows are turned away too, which does not open an archer far off), wolf 1.2, Sentinel 1.5. Open enemies take 35% more damage.
 - **Warden.** A parry ends his blow, fills his stagger by 80 of 150 and gives 25 stamina. Two parries, or one and enough damage, open him for 1.6. The shock wave of his slam can be blocked, not parried. Whoever the hammer itself struck is spared the wave.
 - **Block.** Front half only. Walking 1.5 m/s. The shield takes 90% of the damage and 40% of the weight; the rest of the weight is stamina.
-- **Guard break.** When a block costs more stamina than is left: half the damage comes through and the player stands open for .9.
-- **Stamina.** Nothing comes back during an attack, roll, drink, parry or guard break, nor for .6 after. Then 26 a second, a fifth of that behind the shield. Spent to nothing: 1 second of rest, and no move that costs stamina until 15 is back.
+- **Guard break.** When a block costs more stamina than is left: half the damage comes through and the player stands open for .9. It leaves the player spent to nothing, see Stamina. The same for every kind of gear.
+- **Stamina.** Nothing comes back during an attack, roll, drink, parry or guard break, nor for .6 after. Then 26 a second, a fifth of that behind the shield. Spent to nothing, also by a broken guard: 1 second of rest, and no move that costs stamina until 15 is back. The shield cannot be raised either.
 
 **What you defend with** (`GEAR`):
 
@@ -76,9 +76,9 @@ Pretend players measure the balance (`tests/rules/bots.mjs`, 20 to 24 fights eac
 |---|---|---|---|
 | One Hollow | wins 96%, 23% health left | 100%, 95% left | |
 | Two Hollows | 13% | 100% | |
-| Sentinel | 0% | 100% | 100% |
-| Warden | 0% | 80% | 100%, but 2.6 times as long |
-| Warden with Kael | 0% | 85% | 90% |
+| Sentinel | 0% | 100% | 96%, or 54% when every opening is hit until the stamina is gone |
+| Warden | 0% | 80% | 95%, but 2.6 times as long |
+| Warden with Kael | 0% | 85% | 95% |
 
 Before, mashing won against one to three Hollows and the Sentinel with about all health left, and against the Warden half the time with Kael. Known weak spot: two wolves with Kael still fall to mashing, with 69% health left.
 

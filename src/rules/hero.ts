@@ -27,7 +27,7 @@ function aim(h: Body, mx: number, mz: number, ml: number) {
 // Stamina stands still during every action, and for a while after one that cost some
 function breathe(h: Body, dt: number) {
   if (ATK.hero[h.a] || h.a === 'roll' || h.a === 'parry' || h.a === 'broken')
-    h.rd = h.ex && h.a !== 'broken' ? STAMINA.empty.delay : STAMINA.delay;
+    h.rd = h.ex ? STAMINA.empty.delay : STAMINA.delay;
   else if (h.a !== 'drink' && h.a !== 'hurt' && (h.rd -= dt) <= 0) {
     h.st = Math.min(STAMINA.max, h.st + dt * STAMINA.regen * (guarding(h) ? STAMINA.guard : 1));
     if (h.st >= STAMINA.empty.until) h.ex = false;
@@ -37,6 +37,7 @@ function breathe(h: Body, dt: number) {
 export function heroStep(h: Body, dt: number, [mx, mz, ml]: Wish) {
   const sim = h.sim;
   breathe(h, dt);
+  if (h.ex) sim.run = false; // spent to nothing: only a new roll sprints again
   h.inv = Math.max(0, h.inv - dt);
   if (h.a === 'parry' && h.t >= PARRY.to && !h.wh) { // the parry caught nothing
     h.pr = sim.t + PARRY.again;
