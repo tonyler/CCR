@@ -1,6 +1,6 @@
 # Team and work
 
-CCR is built by a team of AI agents. The owner decides what the game is. The director turns that into work and is the only one who merges.
+CCR is built by six AI agents: a director and five created only for this game. The owner decides what the game is. The director turns that into work and is the only one who merges.
 
 ## Who does what
 
@@ -10,11 +10,8 @@ CCR is built by a team of AI agents. The owner decides what the game is. The dir
 | Combat | `src/rules/`, `src/game.js` during the split, [combat](combat.md) | Separate the fighting rules from the drawing, with tests |
 | Story and world | `content/`, `plan/story.md` | Story outline, first quest and dialogue as data files |
 | Server | `server/`, [Dark Zone](dark-zone.md), [economy](economy.md), [ownership](ownership.md) | Small local test server with 20 simulated players |
-| Interface | `plan/interface.md`, later the on-screen controls and menus | Phone layout for sprint, block, bag and Dark Zone |
-| Independent testing | `tests/cheats/` | List of cheat attempts and expected results |
-| Phone review | Reports only | Review of today's screens on phone sizes |
-| Speed and size | `tools/measure/` | Repeatable check of file size, loading and drawing work |
-| Team design | Reports only, on call | Helps when a role is missing or overlaps another |
+| Interface | `plan/interface.md`, `media/interface/`, later the on-screen controls and menus | Review of today's phone screens and a layout for the coming actions |
+| Testing | `tests/cheats/`, `tools/measure/` | Baseline of size and drawing work, and a list of cheat attempts |
 
 ## How a change reaches players
 
