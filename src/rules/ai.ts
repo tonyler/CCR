@@ -1,7 +1,7 @@
 // What enemies and Kael decide to do.
 import * as L from '../land.js';
 import type { Body } from './body.ts';
-import { ATK, TY, type Foe } from './data.ts';
+import { ATK, KAEL, TY, type Foe } from './data.ts';
 import { swing } from './fight.ts';
 import { cl, deckAt, mix, ss, yd } from './ground.ts';
 
@@ -64,13 +64,14 @@ function foe(e: Body, tg: Body | null, bd: number, dt: number) {
   const dx = tg.x - e.x, dz = tg.z - e.z, ax = Math.abs(dx), s = Math.sign(dx) || 1;
   const hold = () => { e.move(0, 0, 0, dt); e.turn(s); if (!e.busy) e.back = false; };
   const hit = (a: string) => { e.back = false; e.face = s; swing(e, a); };
+  const rest = () => ty.cd[0] + rnd() * ty.cd[1];
   if (ty.tc > .4) { if (s !== e.face) { e.bk += dt; if (e.bk < ty.tc) e.fc = Math.max(e.fc, .03); } else e.bk = 0; }
 
   if (e.type === 'archer') { // keeps its distance, lines up, shoots
     const cor = !L.inCave(e.x, e.z, e.y) && L.wdist(e.x - s * 1.1, e.z) < .4;
     if (ax < 2.7 && !cor && bd < 3.4 && e.cd > -.6) { e.move(-s, -Math.sign(dz) * .25, ty.sp, dt); return; }
     if (ax < 8.2 && Math.abs(dz) < 1.5 && e.cd <= 0) {
-      e.back = false; e.face = s; e.play('atk1'); e.did = new Set(); e.sw = false; e.cd = 1.0 + rnd() * 1.1;
+      e.back = false; e.face = s; e.play('atk1'); e.did = new Set(); e.sw = false; e.cd = rest();
       return;
     }
     if (ax > 7) e.move(s, dz * .5, ty.sp * .8, dt);
@@ -80,7 +81,7 @@ function foe(e: Body, tg: Body | null, bd: number, dt: number) {
   }
   if (e.type === 'sentinel') {
     if (ax < 1.55 + tg.r * .6 && Math.abs(dz) < .6) {
-      if (e.cd <= 0 && e.face === s) { hit(ax < 1.15 && rnd() < .65 ? 'atk2' : 'atk1'); e.cd = .9 + rnd() * .8; } else hold();
+      if (e.cd <= 0 && e.face === s) { hit(ax < 1.15 && rnd() < .65 ? 'atk2' : 'atk1'); e.cd = rest(); } else hold();
     } else e.move(dx - s * 1.2, dz * 1.5, ty.sp, dt);
     if (!e.busy) e.back = false;
     return;
@@ -89,7 +90,7 @@ function foe(e: Body, tg: Body | null, bd: number, dt: number) {
     if (e.or === undefined) { e.or = rnd() < .5 ? -1 : 1; e.cd = .6 + rnd() * 1.2; }
     if (e.cd <= 0) {
       if (ax < 3.1 && ax > .9 && Math.abs(dz) < .45 && !sim.E.some(o => o !== e && o.type === 'wolf' && o.a === 'atk1')) {
-        hit('atk1'); e.cd = 1.3 + rnd() * 1.4; e.or *= -1;
+        hit('atk1'); e.cd = rest(); e.or *= -1;
         return;
       }
       e.move(dx - s * 2.1, dz * 2.2, ty.sp * .9, dt);
@@ -110,7 +111,7 @@ function foe(e: Body, tg: Body | null, bd: number, dt: number) {
     return;
   }
   if (ax < 2.5 && Math.abs(dz) < 1.0) {
-    if (e.cd <= 0) { hit(rnd() < .5 ? 'atk1' : 'atk2'); e.lj = false; e.cd = (p2 ? .45 : .9) + rnd() * .7; sim.on({ k: 'growl', e }); } else hold();
+    if (e.cd <= 0) { hit(rnd() < .5 ? 'atk1' : 'atk2'); e.lj = false; e.cd = rest() * (p2 ? .6 : 1); sim.on({ k: 'growl', e }); } else hold();
   } else e.move(dx - s * 1.7, dz * 1.4, ty.sp * (p2 ? 1.25 : 1), dt);
   if (!e.busy) e.back = false;
 }
@@ -144,7 +145,7 @@ export function ai(e: Body, dt: number) {
       return;
     }
     if (Math.abs(dx) < rg + tg.r * .6 && Math.abs(dz) < .6) {
-      if (e.cd <= 0) { e.back = false; e.face = Math.sign(dx) || 1; swing(e, rnd() < .5 ? 'atk2' : 'atk1'); e.cd = kn ? .7 : .7 + rnd() * .7; }
+      if (e.cd <= 0) { e.back = false; e.face = Math.sign(dx) || 1; swing(e, rnd() < .5 ? 'atk2' : 'atk1'); e.cd = kn ? KAEL.cd : TY.hollow.cd[0] + rnd() * TY.hollow.cd[1]; }
       else { e.move(0, 0, 0, dt); e.turn(Math.sign(dx)); if (!e.busy) e.back = false; }
     } else e.move(tg.x - Math.sign(dx) * rg * .8 - e.x, dz * 1.6, kn ? 4.1 : 2.1, dt);
   } else if (kn) {

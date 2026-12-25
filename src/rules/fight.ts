@@ -18,10 +18,11 @@ export interface Wave { x: number; z: number; r: number; R: number; e: Body; did
 function strike(e: Body, c: Attack) {
   const sim = e.sim;
   for (const o of sim.E) {
-    if (o === e || o.dead || e.team === o.team || e.did!.has(o) || Math.abs(o.y - e.y) > 1.3) continue;
+    if (!e.did) return; // turned away: this blow is over
+    if (o === e || o.dead || e.team === o.team || e.did.has(o) || Math.abs(o.y - e.y) > 1.3) continue;
     const X = o.x - e.x, Z = o.z - e.z, dx = e.vw ? Z * e.az : X * e.face, dz = Math.abs(e.vw ? X : Z);
     if (dx > -.5 && dx < c.rg + o.r && dz < (c.dz || .85) + o.r * .6) {
-      e.did!.add(o);
+      e.did.add(o);
       o.hurt(c.dmg * (.9 + sim.rnd() * .2) | 0, e, c);
     }
   }
@@ -51,10 +52,11 @@ export function atkStep(e: Body) {
   if (c.shot) { bow(e, c); return; }
   if (c.leap) e.hop = .34 * Math.sin(Math.PI * cl((e.t - .33) / .24));
   else if (e.type === 'warden') { if (e.lj) e.hop = 1.5 * Math.sin(Math.PI * cl((e.t - .40) / .44)); }
-  else if (c.big) e.hop = .30 * Math.sin(Math.PI * cl((e.t - .02) / .13));
+  else if (c.big) e.hop = .30 * Math.sin(Math.PI * cl((e.t - c.hit + .13) / .13));
   if (!e.sw && e.t >= c.hit - .028) { e.sw = true; on({ k: 'swing', e, c }); }
   if (e.t >= c.hit && e.t <= c.end) {
     strike(e, c);
+    if (!e.did) return;
     if (c.slam && !e.th) { e.th = true; e.lj = false; slam(e); }
     if (c.big && !e.th) { e.th = true; on({ k: 'thud', e }); }
   }
@@ -108,7 +110,7 @@ export function stepShots(sim: Sim, dt: number) {
 
 function slam(e: Body) {
   const x = e.x + e.face * 1.75;
-  e.sim.waves.push({ x, z: e.z, r: .5, R: e.hp < e.mhp * .5 ? 4.3 : 3.0, e, did: new Set() });
+  e.sim.waves.push({ x, z: e.z, r: .5, R: e.hp < e.mhp * .5 ? 4.3 : 3.0, e, did: new Set(e.did) }); // whom the hammer itself struck is spared the wave
   e.sim.on({ k: 'slam', e, x });
 }
 
@@ -118,7 +120,7 @@ export function stepWaves(sim: Sim, dt: number) {
     for (const o of sim.E)
       if (!o.team && !o.dead && !w.did.has(o) && Math.abs(Math.hypot(o.x - w.x, (o.z - w.z) * 1.25) - w.r) < .35) {
         w.did.add(o);
-        o.hurt(WAVE.dmg, { x: w.x, face: 1, a: '', stop: 0, t: 0, type: 'wave', team: 1 }, WAVE);
+        o.hurt(WAVE.dmg, { x: w.x, z: w.z, face: 1, a: '', stop: 0, t: 0, type: 'wave', team: 1 }, WAVE);
       }
     if (w.r > w.R) sim.waves.splice(sim.waves.indexOf(w), 1);
   }

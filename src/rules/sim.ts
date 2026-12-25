@@ -2,13 +2,13 @@
 // so the browser and a server can run the same rules, and a test can repeat a fight exactly.
 import { ai, type Spot } from './ai.ts';
 import { Body } from './body.ts';
-import { TY, type Foe } from './data.ts';
+import { BUFFER, HERO, KAEL, STAMINA, TY, type Foe } from './data.ts';
 import type { Event } from './events.ts';
 import { atkStep, shotGone, stepShots, stepWaves, type Shot, type Wave } from './fight.ts';
 import { DECKS, ground, groundOrDeck, mix, ss, type Around } from './ground.ts';
 import { heroStep } from './hero.ts';
 
-export type Button = 'atk' | 'roll' | 'flask' | 'use';
+export type Button = 'atk' | 'roll' | 'block' | 'flask' | 'use';
 export type Wish = [x: number, z: number, amount: number]; // where the stick points, and how far, 0 to 1
 export type Place = [type: Foe, x: number, z: number, below?: number];
 
@@ -30,6 +30,7 @@ export class Sim {
   felled = false; // the Warden is beaten
   buf: Button | '' = '';
   bufT = 0;
+  hold = false; // the block button is down
   ly = 99; // height of whoever is acting
 
   constructor(o: { rnd: () => number; around?: Around; on?: (ev: Event) => void }) {
@@ -38,17 +39,19 @@ export class Sim {
     this.on = o.on || (() => {});
   }
 
-  // a press is kept for a quarter second, so it is never lost while another move ends
-  press(k: Button) { this.buf = k; this.bufT = .25; }
+  // a press a little too early is kept until the current move lets go of the player
+  press(k: Button) { this.buf = k; this.bufT = BUFFER; if (k === 'block') this.hold = true; }
+  // only the block button cares about being let go
+  release(k: Button) { if (k === 'block') this.hold = false; }
 
   // a new life: hero and Kael, nobody else yet
-  begin(hero: { x: number; z: number; hp: number; fl: number }, kael: { x: number; z: number }) {
+  begin(hero: { x: number; z: number; hp?: number; fl?: number }, kael: { x: number; z: number }) {
     for (const e of this.E) this.on({ k: 'gone', e });
     this.E = [];
     for (const o of [...this.shots]) shotGone(this, o);
     this.waves = []; this.crumbs.length = 0; this.ly = 99; this.kills = 0; this.slow = 0;
-    this.hero = new Body(this, 'hero', hero.x, hero.z, { hp: hero.hp, team: 0, st: 100, fl: hero.fl });
-    this.kael = new Body(this, 'kael', kael.x, kael.z, { hp: 140, team: 0 });
+    this.hero = new Body(this, 'hero', hero.x, hero.z, { hp: hero.hp ?? HERO.hp, team: 0, st: STAMINA.max, fl: hero.fl ?? HERO.flasks });
+    this.kael = new Body(this, 'kael', kael.x, kael.z, { hp: KAEL.hp, team: 0 });
     this.put(this.hero, hero.x, hero.z);
     this.put(this.kael, kael.x, kael.z);
   }
@@ -87,7 +90,7 @@ export class Sim {
   // one fixed step, STEP seconds long
   step(raw: number, wish: Wish) {
     this.t += raw;
-    if ((this.bufT -= raw) < 0) this.buf = '';
+    if (this.hero.stop <= 0 && (this.bufT -= raw) < 0) this.buf = '';
     let dt = raw;
     if (this.slow > 0) { this.slow -= raw; dt *= .35; }
     this.dt = dt;
@@ -104,7 +107,7 @@ export class Sim {
         e.steer(0, 0, dt, 20);
         if (e !== hero && e.t >= e.dur) { e.dt += dt; if (e.team) e.alpha = 1 - (e.type === 'warden' ? ss(3, 6, e.dt) : ss(1.0, 2.4, e.dt)); }
       } else {
-        if ((e.busy || e.a === 'stop' || e.a === 'rst') && e.t >= e.dur) e.play(e.a === 'roll' ? e === hero && wish[2] ? 'rgo' : 'rst' : 'idle');
+        if ((e.busy || e.a === 'stop' || e.a === 'rst') && e.t >= e.dur) e.play(e === hero && this.hold && e.a.startsWith('jolt') ? 'guard' : e.a === 'roll' ? e === hero && wish[2] ? 'rgo' : 'rst' : 'idle');
         if (e === hero) heroStep(e, dt, wish);
         else if (this.state === 'play' || this.state === 'dead' && e.team) ai(e, dt);
         else if (!e.busy) e.move(0, 0, 0, dt);

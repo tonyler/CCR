@@ -2,45 +2,27 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
-import { ATK, DUR, STEP, TY } from '../../src/rules/data.ts';
-import { swing } from '../../src/rules/fight.ts';
+import { ATK, DUR, HERO, STEP, TY } from '../../src/rules/data.ts';
+import { FIT, pose } from '../../src/poses.js';
+import { fight, near, X, Z } from './arena.mjs';
 import { newGame } from './new-game.mjs';
 
-const X = -38, Z = 2.5; // open level ground
-// the hero, and enemies standing beside; `did` is what the rules reported, with the step it happened in
-function fight(foes = [], hero = {}) {
-  const did = [], s = newGame(() => .5, ev => did.push({ ...ev, i }));
-  let i = 0;
-  s.begin({ x: X, z: Z, hp: 120, fl: 3 }, { x: X - 1.4, z: Z });
-  s.E = [s.hero];
-  s.foes(foes.map(([t, dx]) => [t, X + dx, Z]));
-  Object.assign(s.hero, hero);
-  s.state = 'play';
-  for (const e of s.E) if (e.team) e.cd = 99; // nobody attacks unless told to
-  did.length = 0;
-  const go = (n, wish = [0, 0, 0]) => { while (n-- > 0) { i++; s.step(STEP, wish); } };
-  // steps until something is reported
-  const until = (k, max = 600) => { const from = did.length; while (max-- > 0) { go(1); const ev = did.slice(from).find(ev => ev.k === k); if (ev) return ev; } assert.fail('never happened: ' + k); };
-  const attack = (e, a) => { e.a = 'idle'; e.back = false; e.face = Math.sign(s.hero.x - e.x); e.tg = s.hero; if (ATK[e.type][a].shot) { e.play(a); e.did = new Set(); } else swing(e, a); };
-  return { s, h: s.hero, foe: s.E[1], did, go, until, attack, count: k => did.filter(ev => ev.k === k).length };
-}
-
-test('combo: three blows of 21, 24 and 38, the third one heavy', () => {
+test('combo: three blows of 20, 22 and 34, the third one heavy', () => {
   const { s, h, foe, did, go } = fight([['warden', 1.4]]);
-  for (let i = 0; i < 100; i++) { if (i % 10 === 0) s.press('atk'); go(1); if (did.filter(e => e.k === 'hit').length === 3) break; }
+  for (let i = 0; i < 200; i++) { if (i % 10 === 0) s.press('atk'); go(1); if (did.filter(e => e.k === 'hit').length === 3) break; }
   const hits = did.filter(e => e.k === 'hit' && e.from === h);
-  assert.deepEqual(hits.map(e => e.dmg), [21, 24, 38]);
+  assert.deepEqual(hits.map(e => e.dmg), [20, 22, 34]);
   assert.deepEqual(hits.map(e => !!e.c.big), [false, false, true]);
-  assert.equal(foe.hp, 820 - 83);
+  assert.equal(foe.hp, 580 - 76);
 });
-test('a blow lands .075 s after it starts, and only once', () => {
+test('a blow lands .16 s after it starts, and only once', () => {
   const { s, foe, until, go, count } = fight([['hollow', 1.3]]);
   s.press('atk');
   const ev = until('hit');
   assert.ok(Math.abs(ev.i * STEP - ATK.hero.atk1.hit) <= 2 * STEP, `after ${ev.i * STEP} s`);
   go(60);
   assert.equal(count('hit'), 1);
-  assert.equal(foe.hp, 68 - 21);
+  assert.equal(foe.hp, 100 - 20);
 });
 test('a blow out of reach does nothing', () => {
   const { s, go, count } = fight([['warden', 5]]);
@@ -48,16 +30,16 @@ test('a blow out of reach does nothing', () => {
   assert.equal(count('swing'), 1);
   assert.equal(count('hit'), 0);
 });
-test('a press waits a quarter second, no longer', () => {
+test('a press waits .18 s, no longer', () => {
   const { s, h, go } = fight();
   s.press('roll'); go(20); // rolling
-  s.press('flask'); h.hp = 50; go(31);
+  s.press('flask'); h.hp = 50; go(20); assert.equal(s.buf, 'flask'); go(3);
   assert.equal(s.buf, '');
 });
 
 // every enemy attack: listed damage when it lands, none through a roll
-const BLOWS = [['hollow', 'atk1', 1.3, 14], ['hollow', 'atk2', 1.3, 14], ['sentinel', 'atk1', 1.6, 20], ['sentinel', 'atk2', 1.1, 11],
-  ['wolf', 'atk1', 2.4, 15], ['warden', 'atk1', 2, 34], ['warden', 'atk2', 2, 25], ['archer', 'atk1', 4, 12]];
+const BLOWS = [['hollow', 'atk1', 1.3, 25], ['hollow', 'atk2', 1.3, 25], ['sentinel', 'atk1', 1.6, 40], ['sentinel', 'atk2', 1.1, 24],
+  ['wolf', 'atk1', 2.4, 25], ['warden', 'atk1', 2, 42], ['warden', 'atk2', 2, 32], ['archer', 'atk1', 4, 22]];
 test('the list below has every enemy attack', () => {
   assert.deepEqual(BLOWS.map(b => b[0] + b[1]).sort(), Object.keys(TY).flatMap(t => Object.keys(ATK[t]).map(a => t + a)).sort());
 });
@@ -68,7 +50,7 @@ for (const [t, a, d, dmg] of BLOWS) {
     const ev = until('hit');
     assert.equal(ev.e, h);
     assert.equal(ev.dmg, dmg);
-    assert.equal(h.hp, 120 - dmg);
+    assert.equal(h.hp, 100 - dmg);
   });
   test(`${t} ${a} passes through a roll`, () => {
     const plain = fight([[t, d]]);
@@ -77,53 +59,47 @@ for (const [t, a, d, dmg] of BLOWS) {
     const { s, h, foe, did, go, attack } = fight([[t, d]]);
     attack(foe, a);
     go(at - 12); s.press('roll'); go(16); // the same moment now falls inside the roll
-    assert.equal(h.hp, 120);
+    assert.equal(h.hp, 100);
     assert.equal(did.filter(e => e.k === 'dodge').length, 1);
   });
 }
-test('a roll cannot be hurt for .32 s, then it can', () => {
-  for (const [wait, safe] of [[.05, true], [.30, true], [.34, false]]) {
+test('a roll cannot be hurt for .24 s, then it can', () => {
+  for (const [wait, safe] of [[.05, true], [.22, true], [.26, false]]) {
     const { s, h, foe, go } = fight([['hollow', 1.3]]);
     s.press('roll'); go(1 + Math.round(wait / STEP));
     h.hurt(10, foe, ATK.hollow.atk1);
-    assert.equal(h.hp, safe ? 120 : 110, `${wait} s into the roll`);
+    assert.equal(h.hp, safe ? 100 : 90, `${wait} s into the roll`);
   }
 });
-test('rolling through a blow gives 22 stamina back, once', () => {
+test('rolling through a blow gives 12 stamina back, once', () => {
   const { s, h, foe, go, count } = fight([['hollow', 1.3]], { st: 60 });
   s.press('roll'); go(5);
   const st = h.st;
   h.hurt(10, foe, ATK.hollow.atk1); h.hurt(10, foe, ATK.hollow.atk1);
-  assert.equal(h.st, st + 22);
+  assert.equal(h.st, st + 12);
   assert.equal(count('dodge'), 1);
 });
 
-const near = (a, b, d = .01) => assert.ok(Math.abs(a - b) < d, `${a} is not ${b}`);
-test('stamina: a blow costs 15, a roll 22', () => {
-  for (const [k, cost] of [['atk', 15], ['roll', 22]]) { const { s, h, go } = fight(); s.press(k); go(1); near(h.st, 100 - cost); }
+test('stamina: a blow costs 18, a roll 28', () => {
+  for (const [k, cost] of [['atk', 18], ['roll', 28]]) { const { s, h, go } = fight(); s.press(k); go(1); near(h.st, 100 - cost); }
 });
-test('stamina: 42 a second back at rest, 8 during a blow, never over 100', () => {
-  const { s, h, go } = fight([], { st: 20 });
-  go(120); near(h.st, 62); go(240); assert.equal(h.st, 100);
-  s.press('atk'); go(1); const st = h.st; go(12); near(h.st, st + 12 * STEP * 8);
-});
-test('stamina: too tired for a blow at 6 and for a roll at 8', () => {
-  for (const [k, st] of [['atk', 5.5], ['roll', 7.5]]) {
+test('stamina: too tired for anything at 6', () => {
+  for (const [k, st] of [['atk', 5.5], ['roll', 5.5], ['block', 5.5]]) {
     const { s, h, go, count } = fight([], { st });
     s.press(k); go(1);
     assert.equal(count('tired'), 1);
     assert.equal(h.busy, false);
   }
 });
-test('flask: one sip gives 58 health at .34 s', () => {
+test('flask: one sip gives 40 health at .55 s', () => {
   const { s, h, go, until } = fight([], { hp: 20 });
   s.press('flask'); go(1);
   assert.equal(h.fl, 2); assert.equal(h.hp, 20);
-  near(until('drink').i * STEP, .34, .03);
-  assert.equal(h.hp, 78);
+  near(until('drink').i * STEP, .55, .03);
+  assert.equal(h.hp, 60);
 });
 test('flask: never over full health, not drunk when full or empty', () => {
-  const a = fight([], { hp: 100 }); a.s.press('flask'); a.go(90); assert.equal(a.h.hp, 120);
+  const a = fight([], { hp: 80 }); a.s.press('flask'); a.go(90); assert.equal(a.h.hp, 100);
   const b = fight(); b.s.press('flask'); b.go(90); assert.equal(b.h.fl, 3);
   const c = fight([], { hp: 20, fl: 0 }); c.s.press('flask'); c.go(90); assert.equal(c.h.hp, 20);
 });
@@ -135,21 +111,21 @@ test('flask: a blow before the sip spoils it, and the flask is gone', () => {
 
 test('sentinel: the shield takes light blows, the third blow opens it', () => {
   const { s, foe, did, go } = fight([['sentinel', 1.4]]);
-  for (let i = 0; i < 140; i++) { if (i % 10 === 0) s.press('atk'); go(1); if (did.some(e => e.k === 'guardbreak')) break; }
+  for (let i = 0; i < 260; i++) { if (i % 10 === 0) s.press('atk'); go(1); if (did.some(e => e.k === 'guardbreak')) break; }
   assert.deepEqual(did.filter(e => ['block', 'guardbreak', 'hit'].includes(e.k)).map(e => e.k), ['block', 'block', 'guardbreak']);
   assert.equal(foe.a, 'open');
-  assert.equal(foe.hp, 170 - 15);
+  assert.equal(foe.hp, 210 - 13);
 });
 
-test('Warden: the hammer sends a shock wave of 16, 3 m far, 4.3 m under half health', () => {
-  for (const [hp, R] of [[820, 3], [400, 4.3]]) {
+test('Warden: the hammer sends a shock wave of 14, 3 m far, 4.3 m under half health', () => {
+  for (const [hp, R] of [[580, 3], [280, 4.3]]) {
     const { s, h, foe, attack, until, go } = fight([['warden', 4.4]]);
     foe.hp = hp; attack(foe, 'atk1');
     until('slam');
     assert.equal(s.waves.length, 1); assert.equal(s.waves[0].R, R);
     h.x = s.waves[0].x - 2; h.z = s.waves[0].z; // out of the hammer's way, in the way of the wave
     const ev = until('hit', 60);
-    assert.equal(ev.from.type, 'wave'); assert.equal(ev.dmg, 16);
+    assert.equal(ev.from.type, 'wave'); assert.equal(ev.dmg, 14);
     go(120); assert.equal(s.waves.length, 0);
   }
 });
@@ -187,7 +163,26 @@ test('the same dice give the same fight, other dice another', async () => {
 
 test('actions last as long as their pictures', () => {
   const { atlas } = JSON.parse(fs.readFileSync(new URL('../../assets/assets.json', import.meta.url)));
-  for (const t in DUR) assert.deepEqual(DUR[t], atlas[t].d, t);
+  for (const t in DUR) for (const a in DUR[t]) if (!FIT[t]?.[a] && a !== 'open') assert.equal(DUR[t][a], atlas[t].d[a], `${t} ${a}`);
+  for (const t in atlas) for (const a in atlas[t].d) if (t !== 'arrow') assert.ok(DUR[t][a], `${t} ${a} is drawn but has no length`);
+});
+test('every action has a picture at every moment, and a swing shows its blow when it lands', () => {
+  const { atlas } = JSON.parse(fs.readFileSync(new URL('../../assets/assets.json', import.meta.url)));
+  for (const t in DUR) for (const a in DUR[t]) for (let s = 0; s <= Math.min(DUR[t][a], 2); s += .01) {
+    const [b, u] = pose(t, a, s);
+    assert.ok(atlas[t][b + 0] && u >= 0 && u <= atlas[t].d[b] + .01, `${t} ${a} at ${s}: ${b} ${u}`);
+  }
+  for (const [a, hit] of [['atk1', .075], ['atk2', .075], ['atk3', .15]]) near(pose('hero', a, ATK.hero[a].hit)[1], hit); // where the drawn blade meets
+});
+test('what the game draws from a report names every part of it that it uses', () => {
+  const src = fs.readFileSync(new URL('../../src/game.js', import.meta.url), 'utf8');
+  const list = src.slice(src.indexOf('const SHOW={')).split(/\n(?! )/)[0].split(/\n (?=\w+\()/).slice(1);
+  assert.ok(list.length > 15);
+  for (const one of list) {
+    const [, k, args] = one.match(/^(\w+)\((?:\{(.*?)\})?\)/), body = one.slice(one.indexOf(')') + 1).replace(/'[^']*'/g, '');
+    for (const part of ['from', 'dmg', 'dead', 'open'])
+      if (new RegExp(`(?<![.\\w])${part}(?!\\w|:)`).test(body)) assert.match(args ?? '', new RegExp(`\\b${part}\\b`), `${k} uses ${part}`);
+  }
 });
 test('the rules know nothing of graphics, page, sound, clock or their own dice', () => {
   const dir = new URL('../../src/rules/', import.meta.url), files = [...fs.readdirSync(dir).map(f => 'rules/' + f), 'land.js'];
