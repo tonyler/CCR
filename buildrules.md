@@ -9,7 +9,7 @@ Much of this game is written with AI. These are the rules that work has to follo
 ### 1. Never trust the player's device
 
 - The game on the phone or computer sends only what the player wants to do, such as "attack" or "pick up".
-- The server decides movement limits, hits, damage, stamina, XP, drops and trades.
+- The server decides movement limits, hits, damage, stamina, drops and trades.
 - The server checks every message: is it well formed, is it allowed right now, is it coming too often?
 - Drop chances and dice rolls stay on the server.
 
@@ -18,7 +18,7 @@ Much of this game is written with AI. These are the rules that work has to follo
 - Use established services for both. We never store card details or passwords.
 - A purchase counts only when the payment service confirms it to our server, never because the player's device says so.
 - A repeated confirmation must not give the item twice.
-- No selling of power. Paid items change looks only.
+- The [current plan](plan/README.md) allows players to trade functional gear with one another. Keep studio sales cosmetic only. Apply server-side ownership, reservation and power checks to traded gear.
 
 ### 3. Keep secrets out of the game and out of this repository
 
@@ -45,7 +45,7 @@ Much of this game is written with AI. These are the rules that work has to follo
 | Part | AI-written code is fine when | What could go wrong |
 |---|---|---|
 | Graphics, map, sound | It has been looked at and runs well on a phone | Looks wrong, runs slowly |
-| Stats, skill trees, quests, dialogue | Automatic tests pass | Unbalanced builds |
+| Stats, equipment, quests, dialogue | Automatic tests pass | Unbalanced builds |
 | Dark Zone server | Rules 1, 4 and 5 are met | Cheating, crashes |
 | Saves, loot, trading | Rules 1, 4 and 5 are met, and a person has reviewed it | Copied items, lost progress |
 | Login and payments | We only connect an established service, and a person has reviewed it | Stolen accounts, lost money |

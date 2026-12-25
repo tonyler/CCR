@@ -25,6 +25,6 @@ The table is a design target. Determine how external transfers and in-game locks
 
 ## Before live value
 
-Use simulated balances and fictitious items for design tests. Follow [build rules](../buildrules.md) for established providers, independent review, test isolation and backups. Resolve rule 2 explicitly. Review applicable marketplace, custody, age and regional requirements before enabling live services.
+Use simulated balances and fictitious items for design tests. Follow [build rules](../buildrules.md) for established providers, independent review, test isolation and backups. Review applicable marketplace, custody, age and regional requirements before enabling live services.
 
 Test duplicated confirmations, a delayed transfer, a failed withdrawal, a simultaneous sale and run entry, account recovery and restore after a pending settlement. Each must reconcile to one outcome and a traceable history.

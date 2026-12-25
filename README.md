@@ -38,15 +38,9 @@ This is an early prototype, shared to get honest opinions on the idea before mor
 | ![Lake and autumn woods](media/lake.jpg) | ![Frostfall](media/frostfall.jpg) |
 | ![Gravewood](media/gravewood.jpg) | ![The forge](media/forge.jpg) |
 
-## Where it could go
+## Current plan
 
-None of this is built yet. It is the part we want reviewed.
-
-- **A solo story world:** quests, side missions, dialogue, levels and loot, all playable alone.
-- **A Dark Zone for real players:** the best loot is here, and so is everyone else. Team up, or turn on each other. Loot only counts once you get out with it.
-- **The link between them:** the story world makes you stronger, and the Dark Zone is where you risk it.
-
-How we plan to build it safely is in the **[build rules](buildrules.md)**. Reviews of those are welcome too.
+See [the product plan](plan/README.md) for the intended game and [build rules](buildrules.md) for engineering safeguards. Planned features are separate from the playable prototype.
 
 ## Questions for reviewers
 

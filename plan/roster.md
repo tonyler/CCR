@@ -35,4 +35,4 @@ Proposed common records: item ID, owner, type, durability, uses left and reserva
 
 Keep one editor per document. Propose cross-role changes through the integration owner. The prototype concentrates many systems in src/game.js. Coordinate edits there and regenerate index.html through the existing build process rather than editing generated output in parallel. Keep unresolved design choices explicit.
 
-**Owner decisions needed before affected work:** shield stance, paid gear policy, external transfer locks, non-zone death rules and population triggers. Other isolated tests can proceed independently.
+**Owner decisions needed before affected work:** shield stance, external transfer locks, non-zone death rules and population triggers. Other isolated tests can proceed independently.
