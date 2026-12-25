@@ -1,7 +1,7 @@
 // Sprint: a roll whose button stays down runs on
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { DUR, RUN, SPRINT, STAMINA, STEP } from '../../src/rules/data.ts';
+import { ATK, DUR, RUN, SPRINT, STAMINA, STEP } from '../../src/rules/data.ts';
 import { fight, near } from './arena.mjs';
 
 const steps = s => Math.round(s / STEP), E = [1, 0, 1], speed = h => Math.hypot(h.vx, h.vz);
@@ -84,4 +84,11 @@ test('sprint: Kael keeps up', async () => {
   const { pair } = await import('./arena.mjs'), { s, h, k, go } = pair();
   s.press('roll'); go(steps(3.4), E);
   assert.equal(h.sprint, true); assert.ok(Math.hypot(h.x - k.x, h.z - k.z) < 5, `${Math.hypot(h.x - k.x, h.z - k.z)} m behind`);
+});
+test('sprint: a guard broken with roll still held does not run on into a sprint later', () => {
+  const { s, h, foe, go, count } = run({}, [['hollow', 1.3]]);
+  s.press('block'); go(steps(.3)); assert.equal(h.a, 'guard'); foe.x = h.x + h.face * 1.3; foe.z = h.z;
+  h.st = 10; h.hurt(25, foe, ATK.hollow.atk1); assert.equal(count('guardbreak'), 1); s.release('block'); s.E = [h];
+  go(steps(4), E); assert.equal(h.ex, false); assert.equal(count('sprint'), 1);
+  s.release('roll'); s.press('roll'); go(90, E); assert.equal(count('sprint'), 2);
 });

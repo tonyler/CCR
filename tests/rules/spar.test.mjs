@@ -1,7 +1,7 @@
 // Sparring with wooden swords
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ATK, SPAR, STAMINA, STEP } from '../../src/rules/data.ts';
+import { ATK, GUARD, SPAR, STAMINA, STEP } from '../../src/rules/data.ts';
 import { pair, X, Z } from './arena.mjs';
 
 const steps = s => Math.round(s / STEP);
@@ -77,4 +77,10 @@ test('spar: a new life ends it', () => {
 });
 test('spar: sprint works in it', () => {
   const f = on(); f.s.press('roll'); f.go(80, [-1, 0, 1]); assert.equal(f.h.sprint, true);
+});
+test('sparring: a guard broken by Kael takes no health, but exhausts like any other', () => {
+  const f = at(on(), 'block'), { s, h, go, come, count } = f;
+  come(.35); s.press('block'); go(steps(.25)); assert.equal(h.a, 'guard'); h.st = 5; go(steps(.15)); s.release('block');
+  assert.equal(count('guardbreak'), 1); assert.equal(h.hp, h.mhp); assert.equal(h.st, 0); assert.equal(h.ex, true);
+  go(steps(GUARD.broken + STAMINA.empty.delay - .2)); assert.equal(h.st, 0);
 });

@@ -1,7 +1,7 @@
 // Commitment, parry, block and stamina
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ATK, BUFFER, CUT, DUR, GUARD, HERO, OPEN, PARRY, POISE, SHIELD, STAMINA, STEP, TY, WAVE } from '../../src/rules/data.ts';
+import { ATK, BUFFER, CUT, DUR, GEAR, GUARD, HERO, OPEN, PARRY, POISE, SHIELD, STAMINA, STEP, TY, WAVE } from '../../src/rules/data.ts';
 import { fight, near } from './arena.mjs';
 
 const steps = s => Math.round(s / STEP), HIT = ATK.hollow.atk1;
@@ -159,6 +159,55 @@ test('stamina: spent to nothing, it waits longer and no move starts before 15 ar
   go(steps(.4)); assert.ok(h.st > STAMINA.low && h.st < 15); s.press('roll'); go(1); assert.equal(count('roll'), 0); assert.equal(count('tired'), 1);
   go(steps(.3)); s.press('roll'); go(1); assert.equal(count('roll'), 1);
 });
+// a real blow breaks the guard at 15 stamina, and the button is let go
+const breaks = gear => {
+  const f = fight([['hollow', 1.3]], { st: 15, gear }), { s, h, foe, go, until, attack } = f;
+  s.press('block'); go(45); assert.equal(h.a, 'guard');
+  attack(foe, 'atk1'); until('guardbreak'); s.release('block');
+  assert.equal(h.st, 0); assert.equal(h.ex, true);
+  s.E = [h]; // nothing else happens
+  return f;
+};
+// the same, and the player has just got up again
+const broke = gear => { const f = breaks(gear); for (let i = 0; f.h.a === 'broken'; i++) { assert.ok(i < 200); f.go(1); } return f; };
+for (const gear in GEAR) {
+  test(`a broken guard, ${gear}: 1 second of rest after getting up, then 26 a second`, () => {
+    const { h, go } = broke(gear);
+    go(steps(STAMINA.empty.delay) - 4); assert.equal(h.st, 0); go(8); assert.ok(h.st > 0);
+    const st = h.st; go(60); near(h.st, st + STAMINA.regen / 2, .1);
+  });
+  test(`a broken guard, ${gear}: an early roll, blow or block is refused, also with more than 6 stamina`, () => {
+    for (const k of ['roll', 'atk', 'block']) {
+      const { s, h, go, count } = broke(gear);
+      s.press(k); go(1); assert.equal(h.busy, false, k); s.release(k);
+      go(steps(STAMINA.empty.delay + 10 / STAMINA.regen)); assert.ok(h.st > STAMINA.low && h.st < STAMINA.empty.until);
+      s.press(k); go(1); assert.equal(h.busy, false, k); assert.equal(count('tired'), 2, k);
+    }
+  });
+  test(`a broken guard, ${gear}: a roll pressed just before getting up or just before 15 does not start`, () => {
+    const { s, h, go, count } = breaks(gear);
+    while (h.a === 'broken' && h.t < GUARD.broken - BUFFER / 2) go(1);
+    s.press('roll'); go(steps(BUFFER) + 2); assert.notEqual(h.a, 'broken'); assert.equal(count('roll'), 0); assert.equal(count('tired'), 1);
+    const g = broke(gear);
+    while (g.h.st < STAMINA.empty.until - STAMINA.regen * BUFFER / 2) g.go(1);
+    g.s.press('roll'); g.go(steps(BUFFER) + 2); assert.ok(g.h.st > STAMINA.empty.until); assert.equal(g.count('roll'), 0);
+  });
+  test(`a broken guard, ${gear}: a roll starts again once 15 are back, and not a step earlier`, () => {
+    const { s, h, go, count } = broke(gear);
+    let n = 0, st = 0;
+    while (!count('roll')) { assert.ok(n < 400); st = h.st; s.press('roll'); go(1); n++; } // pressed again on every step
+    near(st, STAMINA.empty.until, STAMINA.regen * STEP + .001); assert.ok(st < STAMINA.empty.until);
+    near(n * STEP, STAMINA.empty.delay + STAMINA.empty.until / STAMINA.regen, .03);
+  });
+  test(`a block that holds, ${gear}, does not exhaust: .6 s of rest, and a roll from just over 6`, () => {
+    const { s, h, foe, go, count } = guard({ gear }), cost = HIT.wt * (1 - GEAR[gear].stability);
+    h.st = cost + STAMINA.low + .5; h.hurt(HIT.dmg, foe, HIT); s.release('block');
+    assert.equal(count('block'), 1); assert.equal(h.ex, false); near(h.st, STAMINA.low + .5); near(h.rd, STAMINA.delay);
+    const st = h.st; let n = 0; while (h.st === st) { assert.ok(n < 200); go(1); n++; }
+    assert.ok(n * STEP >= STAMINA.delay - STEP && n * STEP < STAMINA.empty.delay - .1, `${n * STEP}`);
+    assert.ok(h.st < STAMINA.empty.until); s.press('roll'); go(1); assert.equal(count('roll'), 1);
+  });
+}
 test('a full bar pays for one combo and not for the next', () => {
   const { atk1, atk2, atk3, roll } = STAMINA.cost;
   assert.ok(100 - atk1 - atk2 - atk3 >= roll && 100 - atk1 - atk2 - atk3 - roll < atk1);
