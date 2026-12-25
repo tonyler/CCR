@@ -10,7 +10,7 @@ This is an early prototype, shared to get honest opinions on the idea before mor
 
 ## Play
 
-**[Play it in your browser](https://tonyler.github.io/CCR/)**, on a phone or a computer. Nothing to install and no account needed. The first load is about 11 MB, then press any key or tap to begin.
+**[Play it in your browser](https://tonyler.github.io/CCR/)**, on a phone or a computer. Nothing to install and no account needed. The first load is about 4 MB, then press any key or tap to begin.
 
 | | Keyboard and mouse | Touch | Gamepad |
 |---|---|---|---|
@@ -74,4 +74,5 @@ npm run build   # writes index.html
 
 - `src/`: game code, shaders and the page itself
 - `assets/`: packed models, textures and characters used by the build
+- `tools/pack.mjs`: squeezes the 3D shapes into `assets/assets.json` (needs `meshoptimizer` 0.22 and the original, larger files)
 - `art/`: the Blender and Node scripts that made those assets, for reference. They expect the original working folders, so they do not run from here as they are.
