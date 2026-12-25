@@ -4,13 +4,13 @@ A small action game that runs in a web browser. It pairs hand-shaped pixel art c
 
 This is an early prototype, shared to get honest opinions on the idea before more is built.
 
-![The first bridge](media/bridge.jpg)
+**[▶ Play now](https://tonyler.github.io/CCR/)**
+
+[![The first bridge](media/bridge.jpg)](https://tonyler.github.io/CCR/)
 
 ## Play
 
-1. Open [index.html](index.html) here on GitHub and press the **Download raw file** button (about 11 MB).
-2. Open the downloaded file in Chrome, Edge, Firefox or Safari. Nothing to install, and it works offline.
-3. Press any key or tap to begin.
+**[Play it in your browser](https://tonyler.github.io/CCR/)**, on a phone or a computer. Nothing to install and no account needed. The first load is about 11 MB, then press any key or tap to begin.
 
 | | Keyboard and mouse | Touch | Gamepad |
 |---|---|---|---|
