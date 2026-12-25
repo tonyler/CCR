@@ -19,6 +19,9 @@ export function sims(part) {
     if (costly) assert.ok(mash.hp < .5 && good.hp > .85); else { assert.ok(mash.won <= .35); assert.ok(dodge.won <= .65); }
     assert.ok(good.won >= parry); assert.ok(good.hp > mash.hp + .3);
   });
-  if (part === 1) test('blocking and striking back beats the Sentinel', t => assert.ok(play(t, FIGHTS[2].foes, 'block', r => careful('block', r)).won >= .8));
+  if (part === 1) test('blocking and striking back beats the Sentinel, if stamina is kept for the next block', t => {
+    const keeps = play(t, FIGHTS[2].foes, 'block', r => careful('block', r, .08, true)), spends = play(t, FIGHTS[2].foes, 'block, stamina spent on every opening', r => careful('block', r));
+    assert.ok(keeps.won >= .8); assert.ok(keeps.hp > spends.hp + .2);
+  });
   if (part === 3) test('hiding behind the shield never wins', t => { for (const f of FIGHTS.slice(0, 3)) assert.equal(play(t, f.foes, f.name, turtle).won, 0); });
 }

@@ -159,6 +159,54 @@ test('stamina: spent to nothing, it waits longer and no move starts before 15 ar
   go(steps(.4)); assert.ok(h.st > STAMINA.low && h.st < 15); s.press('roll'); go(1); assert.equal(count('roll'), 0); assert.equal(count('tired'), 1);
   go(steps(.3)); s.press('roll'); go(1); assert.equal(count('roll'), 1);
 });
+// a real blow breaks the guard at 15 stamina, the button is let go, and the player has just got up again
+const broke = () => {
+  const f = fight([['hollow', 1.3]], { st: 15 }), { s, h, foe, go, until, attack, count } = f;
+  s.press('block'); go(45); assert.equal(h.a, 'guard');
+  attack(foe, 'atk1'); until('guardbreak'); s.release('block');
+  assert.equal(h.st, 0); assert.equal(h.ex, true);
+  s.E = [h]; s.foes([['hollow', 30, 30]]); s.E.at(-1).cd = 99; // out of the way, so nothing else happens
+  for (let i = 0; h.a === 'broken'; i++) { assert.ok(i < 200); go(1); }
+  assert.equal(count('hurt'), 0);
+  return f;
+};
+test('a broken guard: 1 second of rest after getting up, then 26 a second', () => {
+  const { h, go } = broke();
+  go(steps(STAMINA.empty.delay) - 4); assert.equal(h.st, 0); go(8); assert.ok(h.st > 0);
+  const st = h.st; go(60); near(h.st, st + STAMINA.regen / 2, .1);
+});
+test('a broken guard: an early roll, blow or parry is refused, also with more than 6 stamina', () => {
+  for (const [k, a] of [['roll', 'roll'], ['atk', 'atk1'], ['block', 'parry']]) {
+    const { s, h, go, count } = broke();
+    s.press(k); go(1); assert.notEqual(h.a, a); s.release('block');
+    go(steps(STAMINA.empty.delay + 10 / STAMINA.regen)); assert.ok(h.st > STAMINA.low && h.st < STAMINA.empty.until);
+    s.press(k); go(1); assert.notEqual(h.a, a, k); assert.equal(count(a), 0, k);
+  }
+});
+test('a broken guard: a roll pressed just before getting up or just before 15 does not start', () => {
+  const { s, h, foe, go, attack, until, count } = fight([['hollow', 1.3]], { st: 15 });
+  s.press('block'); go(45); attack(foe, 'atk1'); until('guardbreak'); s.release('block');
+  while (h.a === 'broken' && h.t < GUARD.broken - BUFFER / 2) go(1);
+  s.press('roll'); go(steps(BUFFER) + 2); assert.notEqual(h.a, 'broken'); assert.equal(count('roll'), 0); assert.equal(count('tired'), 1);
+  const g = broke();
+  while (g.h.st < STAMINA.empty.until - STAMINA.regen * BUFFER / 2) g.go(1);
+  g.s.press('roll'); g.go(steps(BUFFER) + 2); assert.ok(g.h.st > STAMINA.empty.until); assert.equal(g.count('roll'), 0);
+});
+test('a broken guard: a roll starts again once 15 are back, and not a step earlier', () => {
+  const { s, h, go, count } = broke();
+  let n = 0, st = 0;
+  while (!count('roll')) { assert.ok(n < 400); st = h.st; s.press('roll'); go(1); n++; } // pressed again on every step
+  near(st, STAMINA.empty.until, STAMINA.regen * STEP + .001); assert.ok(st < STAMINA.empty.until);
+  near(n * STEP, STAMINA.empty.delay + STAMINA.empty.until / STAMINA.regen, .03);
+});
+test('a block that holds does not exhaust: .6 s of rest, and a roll from just over 6', () => {
+  const { s, h, foe, go, count } = guard(), cost = HIT.wt * (1 - SHIELD.stability);
+  h.st = cost + STAMINA.low + .5; h.hurt(HIT.dmg, foe, HIT); s.release('block');
+  assert.equal(count('block'), 1); assert.equal(h.ex, false); near(h.st, STAMINA.low + .5); near(h.rd, STAMINA.delay);
+  const st = h.st; let n = 0; while (h.st === st) { assert.ok(n < 200); go(1); n++; }
+  assert.ok(n * STEP >= STAMINA.delay - STEP && n * STEP < STAMINA.empty.delay - .1, `${n * STEP}`);
+  assert.ok(h.st < STAMINA.empty.until); s.press('roll'); go(1); assert.equal(count('roll'), 1);
+});
 test('a full bar pays for one combo and not for the next', () => {
   const { atk1, atk2, atk3, roll } = STAMINA.cost;
   assert.ok(100 - atk1 - atk2 - atk3 >= roll && 100 - atk1 - atk2 - atk3 - roll < atk1);
