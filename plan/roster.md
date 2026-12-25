@@ -1,17 +1,19 @@
 # Team and work
 
-CCR is built by six AI agents: a director and five created only for this game. The owner decides what the game is. The director turns that into work and is the only one who merges.
+CCR is built by eight AI agents: a director and seven specialists created only for this game. The owner decides what the game is. The director manages the team, delegates work, reviews every change, and is the only one who merges.
 
 ## Who does what
 
-| Role | Owns | First piece of work |
+| Role | Owns | Current focus |
 | --- | --- | --- |
-| Director | Look and feel, art, shaders, README, `src/game.js` after the split, files here that no other role owns, merging | Plan, team, review of every change |
-| Combat | `src/rules/`, `tests/rules/`, `src/game.js` until the split is merged, the shared `package.json` and test setup, [combat](combat.md) | Separate the fighting rules from the drawing, with tests |
+| Director | Management, direction, delegation, README, files here that no other role owns, review and merging | Coordinating the team, reviewing PRs, surfacing owner decisions |
+| Models | `art/`, `assets/` (built via pipeline), `plan/models.md`, 3D props, character sprites, poses and textures | Adopting character cast workbench, Hero block/parry & cutscene poses |
+| Cutscenes | `plan/cutscenes.md`, in-engine cutscene runner, camera & scene choreography | In-engine cutscene schema & playback hooks |
+| Combat | `src/rules/`, `tests/rules/`, `src/game.js` until the split is merged, the shared `package.json` and test setup, [combat](combat.md) | Parry, block, action commitment & balance tuning on top of the rules split |
 | Story and world | `content/`, `plan/story.md` | Story outline, first quest and dialogue as data files |
-| Server | `server/` with its own `package.json`, [Dark Zone](dark-zone.md), [economy](economy.md), [ownership](ownership.md) | Small local test server with 20 simulated players |
-| Interface | `plan/interface.md`, `media/interface/`, later the on-screen controls and menus | Review of today's phone screens and a layout for the coming actions |
-| Testing | `tests/cheats/`, `tools/measure/`, automatic checks on pull requests once the first tests are merged | Baseline of size and drawing work, and a list of cheat attempts |
+| Server | `server/` with its own `package.json`, [Dark Zone](dark-zone.md), [economy](economy.md), [ownership](ownership.md) | Local Dark Zone server with 20-40 simulated players |
+| Interface | `plan/interface.md`, `media/interface/`, on-screen controls and menus | Phone screen review, layout and clickable concept |
+| Testing | `tests/cheats/`, `tools/measure/`, automatic checks on pull requests once the first tests are merged | Size/drawing baseline, cheat cases and independent PR audits |
 
 ## How a change reaches players
 
