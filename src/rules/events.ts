@@ -12,6 +12,8 @@ export type Event =
   | { k: 'halt'; e: Body; v: number } // stopped from this speed
   | { k: 'roll'; e: Body }
   | { k: 'tired'; e: Body } // not enough stamina for what was pressed
+  | { k: 'raise'; e: Body } // the shield comes up, and may parry
+  | { k: 'parry'; e: Body; from: Source; c: Blow; dmg: number; open: boolean } // a blow turned away; open when it leaves the attacker open
   | { k: 'drink'; e: Body } // the flask takes effect
   | { k: 'use'; e: Body } // the use button, with free hands
   | { k: 'swing'; e: Body; c: Attack } // the weapon starts to move, just before it can land
@@ -19,7 +21,7 @@ export type Event =
   | { k: 'slam'; e: Body; x: number } // the Warden's hammer; x is where the shock wave starts
   | { k: 'dodge'; e: Body } // rolled through a blow
   | { k: 'hit'; e: Body; from: Source; c: Blow; dmg: number; dead: boolean }
-  | { k: 'block'; e: Body; from: Source; c: Blow } // a shield takes it
+  | { k: 'block'; e: Body; from: Source; c: Blow; dmg: number } // a shield takes it; dmg is what still came through
   | { k: 'guardbreak'; e: Body; from: Source; c: Blow; dmg: number } // and opens
   | { k: 'death'; e: Body; from: Source }
   | { k: 'bow'; e: Body; o: Shot } // an arrow leaves
@@ -29,4 +31,4 @@ export type Event =
   | { k: 'growl'; e: Body }
   | { k: 'vanish'; e: Body }; // Kael is about to catch up in one jump
 
-export type Blow = Pick<Attack, 'kb' | 'st' | 'hit' | 'big' | 'up'>;
+export type Blow = Pick<Attack, 'kb' | 'st' | 'hit' | 'wt' | 'big' | 'up'> & { low?: 1 }; // low: runs along the ground, cannot be parried

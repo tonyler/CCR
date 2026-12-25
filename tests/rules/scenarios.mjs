@@ -1,4 +1,4 @@
-// Fights that are played the same way every time. Each one drives `s`, a Sim (or the old game behind the same few functions).
+// Fights that are played the same way every time. Each one drives `s`, a Sim.
 import { FOES } from './places.mjs';
 
 export const dice = seed => () => (seed = seed * 16807 % 2147483647) / 2147483647;
@@ -35,6 +35,11 @@ scenarios['death of the hero'] = { steps: 900, setup(s) { setup(s, [['hollow', 1
 scenarios['Warden under half health leaps'] = { steps: 1500, setup(s) { setup(s, [['warden', 5, 0]], { hp: 400 }); s.E[1].hp = 300; }, play: () => none };
 scenarios['Warden falls'] = { steps: 1200, setup(s) { setup(s, [['warden', 1.8, 0], ['archer', 6, 0]], { hp: 4000 }); s.E[1].hp = 60; }, play(s, i) { if (i % 12 === 0) s.press('atk'); return none; } };
 
+// the shield: tapped, held, and held for ever, against everything that swings
+for (const [k, a, d] of ATTACKS) for (const [how, down, up] of [['parry', 1, 8], ['block', 1, 400]]) {
+  const c = attack(k, a, d), at = { hollow: 45, archer: 90, sentinel: a === 'atk1' ? 50 : 36, wolf: 45, warden: a === 'atk1' ? 95 : 78 }[k], from = how === 'parry' ? at : 5;
+  scenarios[`${k} ${a}, ${how}`] = { ...c, play(s, i) { if (i === from) s.press('block'); if (i === from + up) s.release('block'); return c.play(s, i); } };
+}
 // long fights with random buttons, against everybody at once, Kael included
 for (let n = 1; n <= 12; n++) scenarios['brawl ' + n] = brawl(n, SPOT);
 // the same on real ground: bridge, river, snow, ice, both caves and the forge, with every enemy at home
@@ -49,7 +54,7 @@ function brawl(n, at, world) {
   }, play(s) {
     if (hold-- <= 0) { hold = 15 + r() * 90; const a = r() * 6.283, m = r() < .25 ? 0 : .3 + r() * .7; w = m ? [Math.cos(a) * m, Math.sin(a) * m, m] : none; }
     const q = r();
-    if (q < .05) s.press('atk'); else if (q < .058) s.press('roll'); else if (q < .06) s.press('flask');
+    if (q < .05) s.press('atk'); else if (q < .058) s.press('roll'); else if (q < .06) s.press('flask'); else if (q < .07) s.press('block'); else if (q < .085) s.release('block');
     return w;
   } };
 }

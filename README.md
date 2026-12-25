@@ -17,6 +17,7 @@ This is an early prototype, shared to get honest opinions on the idea before mor
 | Move | WASD or arrow keys | Left thumb | Left stick |
 | Attack | Click or J | Attack | X or RB |
 | Roll | Space or Shift | Roll | B |
+| Block: hold. Parry: press just before a blow lands | Right click or K | Block | LB |
 | Heal | F | Flask | Y |
 | Rest, open, read | E | Button appears when close | A |
 | Map | M | Tap the small map | |

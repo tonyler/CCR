@@ -1,9 +1,10 @@
 // One fighter: how it walks, turns, stands on the ground and takes a blow.
 import * as L from '../land.js';
-import { ATK, DUR, FREE, MV, TY, type Foe, type Kind } from './data.ts';
+import { ATK, DUR, FREE, HERO, MV, POISE, STAMINA, TY, type Foe, type Kind } from './data.ts';
 import type { Blow } from './events.ts';
 import { onDeath, type Source } from './fight.ts';
 import { cl, DECKS, depth } from './ground.ts';
+import { defend, isOpen, openDmg } from './shield.ts';
 import type { Sim } from './sim.ts';
 
 export interface Lunge { x: number; z: number; t0: number; T: number }
@@ -33,6 +34,9 @@ export class Body {
   pd = false; dr = false; // this roll has dodged, this flask has worked
   rx = 0; rz = 0; v0 = 0; // roll
   far = false; wet = false; dead = false; dt = 0;
+  rd = 0; ex = false; // wait before stamina returns, spent to nothing
+  pr = 0; wh = false; // no new parry before this moment, this parry has missed
+  fed = 0; ft = -9; // blows in a row that stopped this enemy, and when it was last hit
   po = 0; gd = 0; alt = false; lj = false; vt0 = 0;
   // enemies and Kael
   ag = false; fw = false; bk = 0; or?: number; tz = 0;
@@ -143,14 +147,15 @@ export class Body {
     if (this.dead) return false;
     if (this.inv > 0) {
       if (this === sim.hero && this.a === 'roll' && !this.pd) {
-        this.pd = true; this.st = Math.min(100, this.st + 22); sim.slow = .22;
+        this.pd = true; this.st = Math.min(STAMINA.max, this.st + HERO.dodge); sim.slow = .22;
         sim.on({ k: 'dodge', e: this });
       }
       return false;
     }
+    if (this === sim.hero && defend(this, dmg, from, c)) return true;
     if (this.type === 'sentinel' && this.guard(from) && !this.block(dmg, from, c)) return true;
     const ty = TY[this.type as Foe];
-    if (this.type === 'sentinel' && this.a === 'open') dmg = dmg * 1.35 | 0;
+    dmg = openDmg(this, dmg);
     this.hp -= dmg;
     const f = Math.sign(this.x - from.x) || from.face, dead = this.hp <= 0;
     const q = c.kb * (dead ? 1.35 : 1) * (ty ? ty.w : 1);
@@ -162,26 +167,34 @@ export class Body {
     this.stop = this.type === 'warden' && !dead ? .03 : c.st + (dead ? .06 : .02);
     sim.on({ k: 'hit', e: this, from, c, dmg, dead });
     if (dead) { this.hp = 0; this.dead = true; this.play('die'); onDeath(sim, this, from); }
-    else if (this.stag(dmg, c)) {
+    else if (this.stag(dmg, from, c)) {
       this.turn(-f); this.face = -f; this.alt = !this.alt;
       this.play(this.type === 'sentinel' && c.big ? 'open' : this.type === 'hollow' && this.alt ? 'hurtb' : 'hurt');
       this.back = false;
-      if (this === sim.hero) this.inv = .45;
+      if (this === sim.hero) this.inv = HERO.hurtSafe;
     }
     return true;
   }
 
   // does this blow interrupt what the body is doing
-  stag(dmg: number, c: Blow): boolean {
+  stag(dmg: number, from: Source, c: Blow): boolean {
+    if (isOpen(this)) return false; // already stands open, for as long as it was going to
     const a = this.a.startsWith('atk'), t = this.t, h = a ? ATK[this.type][this.a].hit : 0;
     if (this.type === 'warden') {
       this.po += dmg;
-      if (this.po > 150 && !(a && t > h - .2 && t < h + .1)) { this.po = 0; return true; }
+      if (this.po > POISE && !(a && t > h - .2 && t < h + .1)) { this.po = 0; return true; }
       return false;
     }
-    if (this.type === 'sentinel') return this.a !== 'open' && (!!c.big || !a);
-    if (this.type === 'wolf') return !!c.big || !(a && t > .30 && t < .52);
-    return !(this.type === 'hollow' && a && t > .34 && t < .48 && !c.big);
+    if (this.type === 'sentinel') return !!c.big || !a;
+    if (!this.team) return true;
+    if (from.type === 'kael') return false; // Kael wears enemies down, the player stops them
+    const now = this.sim.t, late = now - this.ft > 1.2;
+    this.ft = now;
+    if (late) this.fed = 0;
+    // light blows do not stop one that is already swinging, nor stop anyone for ever
+    if (!c.big && (a && t > .2 && t < h + .1 || this.fed >= TY[this.type as Foe].grit)) { this.cd = Math.min(this.cd, 0); return false; }
+    this.fed++;
+    return true;
   }
 
   guard(from: Source) {
@@ -202,8 +215,8 @@ export class Body {
     this.back = false;
     if (from.vw) { this.kz = from.az! * 1.3; from.kz = -from.az! * 1.8; } else { this.kx = f * 1.3; from.kx = -f * 1.6; }
     from.stop = Math.max(from.stop, c.st);
-    this.cd = Math.min(this.cd, .3);
-    sim.on({ k: 'block', e: this, from, c });
+    this.cd = Math.min(this.cd, .6); // strikes back soon, but not before the third blow of a combo
+    sim.on({ k: 'block', e: this, from, c, dmg: 0 });
     return false;
   }
 }

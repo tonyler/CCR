@@ -1,8 +1,9 @@
 // What the player's buttons and stick do.
 import type { Body } from './body.ts';
-import { ATK, RUN } from './data.ts';
+import { ATK, CUT, GUARD, HERO, PARRY, RUN, STAMINA } from './data.ts';
 import { swing } from './fight.ts';
 import { depth, mix, ss } from './ground.ts';
+import { faceThreat, guarding, spend } from './shield.ts';
 import type { Wish } from './sim.ts';
 
 // where a blow goes: the stick decides; without it, straight ahead, or at the nearest enemy if nobody is ahead
@@ -22,18 +23,32 @@ function aim(h: Body, mx: number, mz: number, ml: number) {
   if (b && (!ml || (b.x - h.x) * mx + (b.z - h.z) * mz > 0)) set(b.x - h.x, b.z - h.z, 1);
 }
 
+// Stamina stands still during every action, and for a while after one that cost some
+function breathe(h: Body, dt: number) {
+  if (ATK.hero[h.a] || h.a === 'roll' || h.a === 'parry' || h.a === 'broken')
+    h.rd = h.ex ? STAMINA.empty.delay : STAMINA.delay;
+  else if (h.a !== 'drink' && h.a !== 'hurt' && (h.rd -= dt) <= 0) {
+    h.st = Math.min(STAMINA.max, h.st + dt * STAMINA.regen * (guarding(h) ? STAMINA.guard : 1));
+    if (h.st >= STAMINA.empty.until) h.ex = false;
+  }
+}
+
 export function heroStep(h: Body, dt: number, [mx, mz, ml]: Wish) {
-  const sim = h.sim, at = ATK.hero[h.a], ro = h.a === 'roll', t = h.t, free = !h.busy, hu = h.a === 'hurt', dr = h.a === 'drink';
-  h.st = Math.min(100, h.st + dt * (at || ro ? 8 : 42));
+  const sim = h.sim;
+  breathe(h, dt);
   h.inv = Math.max(0, h.inv - dt);
-  // which moves may cut the current one short, and from when
-  const canRoll = free || at && (t < at.hit - .03 || t > at.end) || ro && t > .35 || hu && t > .13 || dr && (t < .26 || t > .4);
-  const canHit = free || at && t >= at.next || ro && t > .26 || hu && t > .18 || dr && t > .46;
-  const canWalk = at && t > at.go || hu && t > .19 || dr && t > .46;
-  if (sim.buf === 'roll' && canRoll && h.st <= 8 || sim.buf === 'atk' && canHit && h.st <= 6) sim.on({ k: 'tired', e: h });
-  if (sim.buf === 'roll' && canRoll && h.st > 8) {
+  if (h.a === 'parry' && h.t >= PARRY.to && !h.wh) { // the parry caught nothing
+    h.pr = sim.t + PARRY.again;
+    if (sim.hold) h.play('guard'); else h.wh = true;
+  }
+  if (h.a === 'guard' && !sim.hold) h.play('idle');
+
+  const was = h.a, free = !h.busy, cut = CUT[h.a], can = (k: 'atk' | 'roll' | 'block' | 'walk') => free || !!cut && h.t >= (cut[k] ?? Infinity);
+  const b = sim.buf, move = b === 'atk' || b === 'roll' || b === 'block' ? b : '', ready = !h.ex && h.st > STAMINA.low;
+  if (move && can(move) && !ready) { sim.buf = ''; sim.on({ k: 'tired', e: h }); }
+  else if (move === 'roll' && can('roll')) {
     sim.buf = '';
-    h.st = Math.max(0, h.st - 22);
+    spend(h, STAMINA.cost.roll);
     h.rx = ml ? mx / ml : h.face; h.rz = ml ? mz / ml : 0;
     const up = ml ? Math.abs(h.rz) > Math.abs(h.rx) * 1.5 : !!h.vw;
     if (!ml && h.vw) { h.rx = 0; h.rz = h.az; }
@@ -41,25 +56,37 @@ export function heroStep(h: Body, dt: number, [mx, mz, ml]: Wish) {
     h.play('roll');
     h.back = !up && h.rz < -.35;
     if (up) h.vw = h.rz > 0 ? 2 : 3;
-    h.inv = .32; h.v0 = Math.max(0, h.vx * h.rx + h.vz * h.rz); h.pd = false; h.hop = 0;
+    h.inv = HERO.safe; h.v0 = Math.max(0, h.vx * h.rx + h.vz * h.rz); h.pd = false; h.hop = 0;
     sim.on({ k: 'roll', e: h });
-  } else if (sim.buf === 'atk' && canHit && h.st > 6) {
+  } else if (move === 'atk' && can('atk')) {
     sim.buf = '';
-    h.st = Math.max(0, h.st - 15);
     const n = h.a === 'atk1' ? 'atk2' : h.a === 'atk2' ? 'atk3' : 'atk1';
+    spend(h, STAMINA.cost[n]);
     aim(h, mx, mz, ml);
     swing(h, n, Math.max(Math.abs(mx), Math.abs(mz)));
-  } else if (sim.buf === 'flask' && free && h.fl > 0 && h.hp < h.mhp) {
+  } else if (move === 'block' && can('block')) {
+    sim.buf = '';
+    if (sim.t >= h.pr) { // too soon after a miss, and the shield only comes up below, without a parry
+      faceThreat(h, mx, mz, ml);
+      spend(h, STAMINA.cost.parry);
+      h.play('parry'); h.wh = false;
+      sim.on({ k: 'raise', e: h });
+    }
+  } else if (b === 'flask' && free && h.fl > 0 && h.hp < h.mhp) {
     sim.buf = ''; h.fl--; h.play('drink'); h.back = false; h.dr = false;
-  } else if (sim.buf === 'use' && free) { sim.buf = ''; sim.on({ k: 'use', e: h }); }
-  else if (canWalk && ml && !sim.buf) { h.play('run'); h.rp = .106; }
+  } else if (b === 'use' && free) { sim.buf = ''; sim.on({ k: 'use', e: h }); }
+  if (h.a === was && !sim.buf) { // nothing new began: a held button brings the shield up, the stick walks out of the move
+    if (sim.hold && ready && h.a !== 'guard' && can('block')) { faceThreat(h, mx, mz, ml); h.play('guard'); sim.on({ k: 'raise', e: h }); }
+    else if (!free && ml && can('walk')) { h.play('run'); h.rp = .106; }
+  }
 
   if (h.a === 'roll') {
     const q = h.t, v = q < .07 ? mix(h.v0, 8.7, ss(-.03, .07, q)) : RUN * .96 + (8.7 - RUN * .96) * (1 - ss(.07, .46, q));
     const e = ml ? 1 : 1 - ss(.24, .50, q) * .80, w = !h.br && depth(h.x, h.z, sim.ly) > .06 ? .85 : 1;
     h.vx = h.rx * v * e * w; h.vz = h.rz * v * e * w;
   } else if (!h.busy) h.move(mx, mz, RUN, dt);
-  else if (h.a === 'drink') h.move(mx, mz, 1.8, dt);
+  else if (h.a === 'drink') h.move(mx, mz, HERO.sipWalk, dt);
+  else if (h.a === 'guard') h.move(mx, mz, GUARD.walk, dt);
   else h.steer(0, 0, dt, 30);
-  if (h.a === 'drink' && h.t > .34 && !h.dr) { h.dr = true; h.hp = Math.min(h.mhp, h.hp + 58); sim.on({ k: 'drink', e: h }); }
+  if (h.a === 'drink' && h.t > HERO.sipAt && !h.dr) { h.dr = true; h.hp = Math.min(h.mhp, h.hp + HERO.sip); sim.on({ k: 'drink', e: h }); }
 }
