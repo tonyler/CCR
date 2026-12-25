@@ -109,6 +109,7 @@ Everything ships as one HTML file, drawn with [Three.js](https://threejs.org) an
 ```sh
 npm install
 npm run build   # writes index.html
+npm test        # checks the fighting rules, needs Node 22.18 or newer
 ```
 
 - `src/`: game code, shaders and the page itself
