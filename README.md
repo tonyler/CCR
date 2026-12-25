@@ -46,6 +46,8 @@ None of this is built yet. It is the part we want reviewed.
 - **A Dark Zone for real players:** the best loot is here, and so is everyone else. Team up, or turn on each other. Loot only counts once you get out with it.
 - **The link between them:** the story world makes you stronger, and the Dark Zone is where you risk it.
 
+How we plan to build it safely is in the **[build rules](buildrules.md)**. Reviews of those are welcome too.
+
 ## Questions for reviewers
 
 1. After five minutes, did you want to keep going? What made you stop?
