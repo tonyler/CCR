@@ -1,0 +1,106 @@
+{
+  "id": "prologue-square",
+  "version": 1,
+  "title": "The Square",
+  "area": "VARNHOLDE SQUARE (new biome)",
+  "skippable": true,
+  "skipMode": "toEnd",
+  "letterbox": true,
+  "hideHud": true,
+  "camBlendIn": 0.45,
+  "camBlendOut": 0.55,
+  "note": "Draft aligned with PR #9 plan/cutscenes.md. Plays after the unarmed walk tutorial through Varnholde's shuttered streets.",
+  "portraits": ["HERO", "KAEL CALM", "KAEL GRIEF", "KAEL SKY VOW", "CAPTAIN"],
+  "posesNeeded": ["idle", "walk", "run", "stagger", "KNEEL", "SKY VOW", "hand_on_shoulder"],
+  "plantedClue": "Captain calls Kael 'the human boy' and leaves him alive. Pays off in Act 3.",
+  "cast": {
+    "hero": { "bind": "hero", "variant": "unarmored" },
+    "kael": { "bind": "kael", "variant": "unarmored" },
+    "captain": { "spawn": "army_captain", "at": [0.0, -4.5], "face": 1, "temp": true },
+    "soldier_1": { "spawn": "army_levy", "at": [-1.8, -4.2], "face": 1, "temp": true },
+    "soldier_2": { "spawn": "army_pikeman", "at": [1.8, -4.2], "face": -1, "temp": true },
+    "soldier_3": { "spawn": "army_bulwark", "at": [-3.0, -3.5], "face": 1, "temp": true },
+    "soldier_4": { "spawn": "army_crossbow", "at": [3.0, -3.5], "face": -1, "temp": true },
+    "handler": { "spawn": "army_handler", "at": [2.2, -5.2], "face": -1, "temp": true },
+    "hound": { "spawn": "cinder_hound", "at": [3.1, -5.0], "face": -1, "temp": true },
+    "villager_1": { "spawn": "villager_merchant", "at": [-5.2, 1.0], "face": 1, "temp": true },
+    "villager_2": { "spawn": "villager_elder", "at": [5.0, 1.4], "face": -1, "temp": true },
+    "gallows_7": { "spawn": "kael_family_hanged_7", "at": [0.0, -6.2], "face": 1, "temp": true }
+  },
+  "segments": [
+    {
+      "id": "arrival",
+      "cues": [
+        { "type": "fade", "at": 0, "to": 0, "dur": 0.5 },
+        { "type": "mood", "at": 0, "preset": "gravewood", "exp": 0.88, "dur": 1.0 },
+        { "type": "music", "at": 0, "mode": "dark", "gain": 0.45, "dur": 0.8 },
+        { "type": "cam", "at": 0, "focus": { "x": 0.0, "z": -1.5 }, "zoom": 1.08, "pitch": 0.48, "dur": 1.2, "ease": "smooth" },
+        { "type": "move", "at": 0.1, "actor": "kael", "to": [[-0.4, 0.2]], "speed": 2.3, "faceEnd": 1 },
+        { "type": "move", "at": 0.25, "actor": "hero", "to": [[0.8, 0.8]], "speed": 2.2, "faceEnd": -1 },
+        { "type": "say", "at": 0.4, "who": "kael", "portrait": "KAEL CALM", "text": "Every shutter is closed. Nobody's even breathing.", "wait": "input" },
+        { "type": "move", "at": 0.0, "actor": "kael", "to": [[-0.2, -1.6]], "speed": 3.8, "faceEnd": 1 },
+        { "type": "move", "at": 0.1, "actor": "hero", "to": [[0.9, -1.1]], "speed": 3.5, "faceEnd": -1 }
+      ]
+    },
+    {
+      "id": "sentence",
+      "cues": [
+        { "type": "cam", "at": 0, "focus": { "x": 0.0, "y": 1.2, "z": -5.8 }, "zoom": 0.92, "pitch": 0.36, "dur": 1.2, "ease": "smooth" },
+        { "type": "say", "at": 0.3, "who": "captain", "portrait": "CAPTAIN", "text": "Seven found guilty of breaking the peace.", "wait": "input" },
+        { "type": "say", "at": 0.1, "who": "captain", "portrait": "CAPTAIN", "text": "The law holds. No house stands above it.", "wait": "input" },
+        { "type": "wait", "at": 0, "dur": 1.0 },
+        { "type": "pose", "at": 0, "actor": "kael", "pose": "stagger", "mode": "hold", "view": 0, "face": 1 },
+        { "type": "say", "at": 0.2, "who": "kael", "portrait": "KAEL GRIEF", "text": "No... Father. Mother. All seven of them.", "wait": "input" },
+        { "type": "move", "at": 0, "actor": "soldier_1", "to": [[-0.9, -2.5]], "speed": 3.0, "faceEnd": 1 },
+        { "type": "move", "at": 0.05, "actor": "soldier_2", "to": [[0.9, -2.5]], "speed": 3.0, "faceEnd": -1 },
+        { "type": "say", "at": 0.2, "who": "captain", "portrait": "CAPTAIN", "text": "Hold back. That one stays untouched.", "wait": "input" },
+        { "type": "say", "at": 0.1, "who": "soldier_1", "text": "Even him, captain? He carries their name.", "wait": "input" },
+        { "type": "say", "at": 0.1, "who": "captain", "portrait": "CAPTAIN", "text": "Leave the human boy. Our orders are clear.", "wait": "input" }
+      ]
+    },
+    {
+      "id": "departure",
+      "cues": [
+        { "type": "move", "at": 0, "actor": "captain", "to": [[0.0, -14.0]], "speed": 2.4, "faceEnd": 1 },
+        { "type": "move", "at": 0.1, "actor": "soldier_1", "to": [[-1.6, -14.0]], "speed": 2.4, "faceEnd": 1 },
+        { "type": "move", "at": 0.1, "actor": "soldier_2", "to": [[1.6, -14.0]], "speed": 2.4, "faceEnd": 1 },
+        { "type": "move", "at": 0.15, "actor": "soldier_3", "to": [[-2.6, -14.0]], "speed": 2.3, "faceEnd": 1 },
+        { "type": "move", "at": 0.15, "actor": "soldier_4", "to": [[2.6, -14.0]], "speed": 2.3, "faceEnd": 1 },
+        { "type": "move", "at": 0.2, "actor": "handler", "to": [[1.0, -14.0]], "speed": 2.3, "faceEnd": 1 },
+        { "type": "move", "at": 0.2, "actor": "hound", "to": [[2.0, -14.0]], "speed": 2.5, "faceEnd": 1 },
+        { "type": "move", "at": 0.3, "actor": "villager_1", "to": [[-11.0, 2.0]], "speed": 1.8, "faceEnd": -1 },
+        { "type": "move", "at": 0.3, "actor": "villager_2", "to": [[11.0, 2.0]], "speed": 1.8, "faceEnd": 1 },
+        { "type": "music", "at": 0.2, "mode": "silent", "gain": 0.0, "dur": 1.0 },
+        { "type": "wait", "at": 0, "dur": 1.2 }
+      ]
+    },
+    {
+      "id": "sky_vow",
+      "cues": [
+        { "type": "pose", "at": 0, "actor": "kael", "pose": "KNEEL", "mode": "hold", "view": 0, "face": 1 },
+        { "type": "sfx", "at": 0.12, "name": "thud" },
+        { "type": "cam", "at": 0, "focus": { "actor": "kael", "dy": 0.4 }, "zoom": 0.78, "pitch": 0.4, "dur": 0.9, "ease": "smooth" },
+        { "type": "say", "at": 0.35, "who": "kael", "portrait": "KAEL GRIEF", "text": "They took all of them. Every last one.", "wait": "input" },
+        { "type": "pose", "at": 0, "actor": "kael", "pose": "SKY VOW", "mode": "hold", "view": 0, "face": 1 },
+        { "type": "cam", "at": 0, "focus": { "actor": "kael", "dy": 0.9 }, "zoom": 0.74, "pitch": 0.34, "dur": 0.8, "ease": "out" },
+        { "type": "shake", "at": 0.15, "amp": 0.22, "kick": [0, -2.0] },
+        { "type": "say", "at": 0.25, "who": "kael", "portrait": "KAEL SKY VOW", "text": "I swear on their blood. I will reach his hall.", "wait": "input" },
+        { "type": "say", "at": 0.1, "who": "kael", "portrait": "KAEL SKY VOW", "text": "And I will end Varos with my own hands.", "wait": "input" },
+        { "type": "move", "at": 0, "actor": "hero", "to": [[0.4, -1.6]], "speed": 1.6, "faceEnd": -1 },
+        { "type": "say", "at": 0.2, "who": "kael", "portrait": "KAEL GRIEF", "text": "You don't have to come.", "wait": "input" },
+        { "type": "pose", "at": 0, "actor": "hero", "pose": "hand_on_shoulder", "mode": "hold", "view": 0, "face": -1 },
+        { "type": "say", "at": 0.25, "who": "kael", "portrait": "KAEL GRIEF", "text": "Thank you. Don't let me fall before I get there.", "wait": "input" },
+        { "type": "fade", "at": 0.4, "to": 1, "dur": 1.4 }
+      ]
+    }
+  ],
+  "onEnd": {
+    "actors": {
+      "hero": { "at": [0.4, -1.6], "face": -1, "pose": "idle" },
+      "kael": { "at": [-0.2, -1.6], "face": 1, "pose": "idle" }
+    },
+    "despawnTemp": true,
+    "setFlags": { "prologue_square_seen": true },
+    "nextArea": "ASHEN RIVER"
+  }
+}

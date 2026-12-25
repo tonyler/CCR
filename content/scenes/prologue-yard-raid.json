@@ -1,0 +1,99 @@
+{
+  "id": "prologue-yard-raid",
+  "version": 1,
+  "title": "The Yard",
+  "area": "VARNHOLDE (new biome)",
+  "skippable": true,
+  "skipMode": "toEnd",
+  "letterbox": true,
+  "hideHud": true,
+  "camBlendIn": 0.4,
+  "camBlendOut": 0.5,
+  "note": "Draft aligned with PR #9 plan/cutscenes.md. Plays after the wooden-sword sparring tutorial (hit/block/parry/roll).",
+  "portraits": ["HERO", "KAEL CALM", "FATHER", "MOTHER", "GRANDPA", "CAPTAIN"],
+  "posesNeeded": ["wood_sword", "idle", "walk", "run", "SHOVED DOWN", "stagger"],
+  "replayClues": [
+    "Grandpa hums low; a mire crow on the fence tilts its head instead of flying.",
+    "Mother slips a carved thorn charm under her apron when she hears hooves.",
+    "Father warns Kael sharply never to open the root cellar."
+  ],
+  "cast": {
+    "hero": { "bind": "hero", "variant": "unarmored" },
+    "kael": { "bind": "kael", "variant": "unarmored" },
+    "father": { "spawn": "kael_father", "at": [4.2, -3.5], "face": -1, "temp": true },
+    "mother": { "spawn": "kael_mother", "at": [2.8, -4.1], "face": -1, "temp": true },
+    "grandpa": { "spawn": "kael_grandpa", "at": [5.6, -2.4], "face": -1, "temp": true },
+    "sib_1": { "spawn": "kael_sibling_old_a", "at": [1.8, -3.8], "face": 1, "temp": true },
+    "sib_2": { "spawn": "kael_sibling_old_b", "at": [2.2, -4.8], "face": 1, "temp": true },
+    "sib_3": { "spawn": "kael_sibling_young_a", "at": [3.5, -4.7], "face": -1, "temp": true },
+    "sib_4": { "spawn": "kael_sibling_young_b", "at": [4.9, -4.4], "face": -1, "temp": true },
+    "captain": { "spawn": "army_captain", "at": [-8.0, 2.0], "face": 1, "temp": true },
+    "cavalry_1": { "spawn": "army_cavalry", "at": [-9.5, 0.8], "face": 1, "temp": true },
+    "cavalry_2": { "spawn": "army_cavalry", "at": [-9.2, 3.2], "face": 1, "temp": true },
+    "soldier_1": { "spawn": "army_levy", "at": [-7.4, 1.0], "face": 1, "temp": true },
+    "soldier_2": { "spawn": "army_pikeman", "at": [-7.2, 3.0], "face": 1, "temp": true }
+  },
+  "segments": [
+    {
+      "id": "after_spar",
+      "cues": [
+        { "type": "fade", "at": 0, "to": 0, "dur": 0.4 },
+        { "type": "mood", "at": 0, "preset": "river", "dur": 0.8 },
+        { "type": "cam", "at": 0, "focus": { "actor": "kael", "dx": 0.6, "dz": -0.5 }, "zoom": 0.9, "pitch": 0.44, "dur": 0.8, "ease": "smooth" },
+        { "type": "pose", "at": 0, "actor": "kael", "pose": "wood_sword", "mode": "hold", "view": 0, "face": -1 },
+        { "type": "pose", "at": 0, "actor": "hero", "pose": "wood_sword", "mode": "hold", "view": 0, "face": 1 },
+        { "type": "say", "at": 0.3, "who": "kael", "portrait": "KAEL CALM", "text": "You got better. Still drop your guard on the left.", "wait": "input" },
+        { "type": "say", "at": 0.1, "who": "father", "portrait": "FATHER", "text": "Inside, Kael. Leave the cellar bolted tonight.", "wait": "input" },
+        { "type": "say", "at": 0.1, "who": "grandpa", "portrait": "GRANDPA", "text": "The road feels quiet. Too quiet for this hour.", "wait": "input" },
+        { "type": "say", "at": 0.1, "who": "mother", "portrait": "MOTHER", "text": "Come eat before the wind turns cold.", "wait": "input" }
+      ]
+    },
+    {
+      "id": "raid_impact",
+      "cues": [
+        { "type": "sfx", "at": 0, "name": "hooves" },
+        { "type": "shake", "at": 0.2, "amp": 0.22 },
+        { "type": "music", "at": 0, "mode": "dark", "gain": 0.7, "dur": 0.4 },
+        { "type": "cam", "at": 0.1, "focus": { "x": -1.5, "z": 1.2 }, "zoom": 1.05, "pitch": 0.48, "dur": 0.7, "ease": "out" },
+        { "type": "move", "at": 0, "actor": "cavalry_1", "to": [[-1.8, 0.6]], "speed": 6.2, "faceEnd": 1 },
+        { "type": "move", "at": 0.05, "actor": "cavalry_2", "to": [[-1.4, 2.4]], "speed": 6.0, "faceEnd": 1 },
+        { "type": "move", "at": 0.15, "actor": "captain", "to": [[0.2, 1.4]], "speed": 3.4, "faceEnd": 1 },
+        { "type": "move", "at": 0.2, "actor": "soldier_1", "to": [[0.8, 0.2]], "speed": 3.8, "faceEnd": 1 },
+        { "type": "move", "at": 0.25, "actor": "soldier_2", "to": [[0.6, 2.0]], "speed": 3.8, "faceEnd": 1 },
+        { "type": "say", "at": 0.3, "who": "captain", "portrait": "CAPTAIN", "text": "Clear the yard. Take every soul inside the house.", "wait": "input" },
+        { "type": "sfx", "at": 0.1, "name": "thud" },
+        { "type": "shake", "at": 0.1, "amp": 0.3, "kick": [0, -2.0] },
+        { "type": "pose", "at": 0.1, "actor": "hero", "pose": "SHOVED DOWN", "mode": "hold", "view": 0, "face": 1 },
+        { "type": "pose", "at": 0.15, "actor": "kael", "pose": "SHOVED DOWN", "mode": "hold", "view": 0, "face": 1 },
+        { "type": "say", "at": 0.35, "who": "kael", "portrait": "KAEL GRIEF", "text": "Let go of them! That's my family!", "wait": "input" }
+      ]
+    },
+    {
+      "id": "family_dragged_out",
+      "cues": [
+        { "type": "cam", "at": 0, "focus": { "x": 3.4, "z": -3.2 }, "zoom": 0.92, "pitch": 0.42, "dur": 0.9, "ease": "smooth" },
+        { "type": "move", "at": 0, "actor": "soldier_1", "to": [[3.0, -3.2]], "speed": 3.4, "faceEnd": -1 },
+        { "type": "move", "at": 0.05, "actor": "soldier_2", "to": [[4.6, -2.8]], "speed": 3.4, "faceEnd": -1 },
+        { "type": "say", "at": 0.3, "who": "mother", "portrait": "MOTHER", "text": "Kael! Stay down! Don't follow us!", "wait": "input" },
+        { "type": "move", "at": 0.1, "actor": "father", "to": [[-8.5, 1.5]], "speed": 2.4, "faceEnd": -1 },
+        { "type": "move", "at": 0.15, "actor": "mother", "to": [[-8.5, 2.0]], "speed": 2.4, "faceEnd": -1 },
+        { "type": "move", "at": 0.2, "actor": "grandpa", "to": [[-8.5, 1.1]], "speed": 2.0, "faceEnd": -1 },
+        { "type": "move", "at": 0.22, "actor": "sib_1", "to": [[-8.5, 2.4]], "speed": 2.5, "faceEnd": -1 },
+        { "type": "move", "at": 0.24, "actor": "sib_2", "to": [[-8.5, 2.8]], "speed": 2.5, "faceEnd": -1 },
+        { "type": "move", "at": 0.26, "actor": "sib_3", "to": [[-8.5, 0.8]], "speed": 2.5, "faceEnd": -1 },
+        { "type": "move", "at": 0.28, "actor": "sib_4", "to": [[-8.5, 3.2]], "speed": 2.5, "faceEnd": -1 },
+        { "type": "say", "at": 0.5, "who": "captain", "portrait": "CAPTAIN", "text": "Bring them to the square. Leave those two in the dirt.", "wait": "input" },
+        { "type": "fade", "at": 0.3, "to": 1, "dur": 1.0 }
+      ]
+    }
+  ],
+  "onEnd": {
+    "actors": {
+      "hero": { "at": [0.0, 0.0], "face": -1, "pose": "idle" },
+      "kael": { "at": [1.1, 0.3], "face": -1, "pose": "idle" }
+    },
+    "despawnTemp": true,
+    "setFlags": { "prologue_raid_seen": true },
+    "nextPlayable": "walk_to_square (walk tutorial through shuttered streets to prologue-square)"
+  }
+}
