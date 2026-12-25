@@ -10,7 +10,9 @@
 
 ## Proposed loop
 
-A new player brings starter gear into a low-power zone, extracts ore and chooses between repairing, crafting or listing it. A veteran needs the same ore for advanced maintenance. This gives newer players a potential customer even after veterans progress. Test the reverse direction too, where newcomers buy crafted gear to save time.
+A new player brings starter gear into the Dark Zone, extracts ore and chooses between repairing, crafting or listing it. A veteran needs the same ore for advanced maintenance. This gives newer players a potential customer even after veterans progress. Test the reverse direction too, where newcomers buy crafted gear to save time.
+
+The first version has one zone without power brackets, so beginners and veterans gather ore in the same place. Check that beginners still get enough of it out. If not, [power brackets](dark-zone.md) are the first thing to reconsider.
 
 Keep a usable starter set available at zero Gold. Test free starter repairs and non-transferable starter items. Prefer material repairs with no permanent destruction at zero durability. Confirm these rules before applying them to purchased equipment.
 
@@ -18,7 +20,7 @@ Keep a usable starter set available at zero Gold. Test free starter repairs and 
 
 ## What to measure
 
-- Compare low-zone ore used by beginners alone with ore also used in advanced repairs. Track actual sales, time to sale, unsold inventory and concentration among sellers.
+- Compare ore that only beginners use with ore that advanced repairs also need. Track how much of it beginners bring out compared with veterans in the same zone. Track actual sales, time to sale, unsold inventory and concentration among sellers.
 - Count equipment produced versus equipment retired. Repairs consume materials but keep weapons circulating. Limited blueprints slow supply without removing existing weapons.
 - Test zero buyers, abundant farmers and highly concentrated buyers. A new player must still be able to play with no sale. Separate hypothetical prices from completed trades.
 - A marketplace fee is proposed. Model gross fees as settled trade volume times fee rate. Test thin markets, small trades and external transfers. No fee rate or earnings target is a gameplay rule.
