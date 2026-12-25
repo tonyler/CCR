@@ -32,6 +32,7 @@ export function faceThreat(h: Body, mx: number, mz: number, ml: number) {
 export function spend(h: Body, n: number) {
   h.st = Math.max(0, h.st - n);
   if (h.st === 0) h.ex = true;
+  h.rd = h.ex ? STAMINA.empty.delay : STAMINA.delay;
 }
 
 // would a press at this very moment parry something? The screen lights the button up while it would
@@ -66,7 +67,6 @@ export function defend(h: Body, dmg: number, from: Source, c: Blow): boolean {
   const broken = h.st - wt <= 0, left = Math.round(dmg * (broken ? .5 : 1 - gear.guard));
   h.hp = Math.max(1, h.hp - left); // the last bit of health is never lost behind a shield
   spend(h, wt);
-  h.rd = h.ex ? STAMINA.empty.delay : STAMINA.delay;
   h.stop = c.st + (broken ? .05 : .01); from.stop = Math.max(from.stop, c.st);
   const q = c.kb * (broken ? .8 : .4);
   if (from.vw) h.kz = from.az! * q; else h.kx = f * q;

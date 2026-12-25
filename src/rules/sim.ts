@@ -2,7 +2,7 @@
 // so the browser and a server can run the same rules, and a test can repeat a fight exactly.
 import { ai, type Spot } from './ai.ts';
 import { Body } from './body.ts';
-import { BUFFER, GUARD, HERO, KAEL, STAMINA, TY, type Foe, type Gear } from './data.ts';
+import { BUFFER, COMBO, GUARD, HERO, KAEL, STAMINA, TY, type Foe, type Gear } from './data.ts';
 import type { Event } from './events.ts';
 import { atkStep, shotGone, stepShots, stepWaves, type Shot, type Wave } from './fight.ts';
 import { DECKS, ground, groundOrDeck, mix, ss, type Around } from './ground.ts';
@@ -46,7 +46,7 @@ export class Sim {
   }
 
   // a press a little too early is kept until the current move lets go of the player
-  press(k: Button) { this.buf = k; this.bufT = BUFFER; if (k === 'block') this.hold = true; if (k === 'roll') this.down = true; }
+  press(k: Button) { this.buf = k; this.bufT = k === 'atk' ? COMBO : BUFFER; if (k === 'block') this.hold = true; if (k === 'roll') this.down = true; }
   // only block and roll care about being let go
   release(k: Button) { if (k === 'block') this.hold = false; if (k === 'roll') this.down = this.run = false; }
 

@@ -136,12 +136,24 @@ test('block: walking is slow behind the shield, letting go lowers it, a blow or 
 });
 
 // ---- (d) stamina
-test('stamina: comes back 26 a second, .6 s after the last action', () => {
+test('stamina: comes back 26 a second, .6 s after it was spent, not after the end of the move', () => {
   const { s, h, go } = fight([], { st: 60 });
   s.press('atk'); go(1); const low = h.st; near(low, 42, .3); go(steps(DUR.hero.atk1) - 1); assert.equal(h.st, low);
-  go(steps(STAMINA.delay) - 4); assert.equal(h.st, low); go(8); assert.ok(h.st > low);
+  go(steps(STAMINA.delay - DUR.hero.atk1) - 4); assert.equal(h.st, low); go(8); assert.ok(h.st > low);
   const st = h.st; go(120); near(h.st, st + STAMINA.regen, .3);
   go(600); assert.equal(h.st, 100);
+});
+test('stamina: being hit does not hold up its return, nor does a blow just taken', () => {
+  const { h, foe, go, count } = fight([['hollow', 1.3]], { st: 50 }); h.rd = .1;
+  h.hurt(HIT.dmg, foe, HIT); assert.equal(count('hit'), 1); assert.equal(h.a, 'hurt');
+  go(steps(.1 + HIT.st + .02) + 12); assert.equal(h.a, 'hurt'); assert.ok(h.st > 50);
+});
+test('stamina: after a blocked blow it is back on its way in .6 s', () => {
+  const { h, foe, go } = guard({ st: 90 }); h.hurt(HIT.dmg, foe, HIT); const st = h.st;
+  go(steps(STAMINA.delay) - 4); assert.equal(h.st, st); go(20); assert.ok(h.st > st);
+});
+test('two quick taps are two blows, also when the second one comes early', () => {
+  for (const at of [.1, .15, .25]) { const { s, go, count } = fight(); s.press('atk'); go(steps(at)); s.press('atk'); go(80); assert.equal(count('swing'), 2, `${at} s`); }
 });
 test('stamina: stands still during a swing, a roll, a flask, a parry and a broken guard', () => {
   for (const [a, n] of [['atk1', .3], ['atk3', .5], ['roll', .4], ['drink', .8], ['parry', .5], ['broken', .8]]) {
@@ -155,8 +167,8 @@ test('stamina: a fifth of the speed behind the shield', () => {
 test('stamina: spent to nothing, it waits longer and no move starts before 15 are back', () => {
   const { s, h, go, count } = fight([], { st: 10 });
   s.press('atk'); go(1); assert.equal(h.st, 0); assert.equal(h.ex, true);
-  go(steps(DUR.hero.atk1 + STAMINA.empty.delay) - 4); assert.equal(h.st, 0);
-  go(steps(.4)); assert.ok(h.st > STAMINA.low && h.st < 15); s.press('roll'); go(1); assert.equal(count('roll'), 0); assert.equal(count('tired'), 1);
+  go(steps(STAMINA.empty.delay) - 4); assert.equal(h.st, 0);
+  go(steps(.4)); assert.ok(h.st > STAMINA.low && h.st < STAMINA.empty.until); s.press('roll'); go(1); assert.equal(count('roll'), 0); assert.equal(count('tired'), 1);
   go(steps(.3)); s.press('roll'); go(1); assert.equal(count('roll'), 1);
 });
 // a real blow breaks the guard at 15 stamina, and the button is let go
@@ -169,18 +181,19 @@ const breaks = gear => {
   return f;
 };
 // the same, and the player has just got up again
+const REST = STAMINA.empty.delay - GUARD.broken; // what is left of the wait then
 const broke = gear => { const f = breaks(gear); for (let i = 0; f.h.a === 'broken'; i++) { assert.ok(i < 200); f.go(1); } return f; };
 for (const gear in GEAR) {
   test(`a broken guard, ${gear}: 1 second of rest after getting up, then 26 a second`, () => {
     const { h, go } = broke(gear);
-    go(steps(STAMINA.empty.delay) - 4); assert.equal(h.st, 0); go(8); assert.ok(h.st > 0);
+    go(steps(REST) - 6); assert.equal(h.st, 0); go(12); assert.ok(h.st > 0);
     const st = h.st; go(60); near(h.st, st + STAMINA.regen / 2, .1);
   });
   test(`a broken guard, ${gear}: an early roll, blow or block is refused, also with more than 6 stamina`, () => {
     for (const k of ['roll', 'atk', 'block']) {
       const { s, h, go, count } = broke(gear);
       s.press(k); go(1); assert.equal(h.busy, false, k); s.release(k);
-      go(steps(STAMINA.empty.delay + 10 / STAMINA.regen)); assert.ok(h.st > STAMINA.low && h.st < STAMINA.empty.until);
+      go(steps(REST + 10 / STAMINA.regen)); assert.ok(h.st > STAMINA.low && h.st < STAMINA.empty.until);
       s.press(k); go(1); assert.equal(h.busy, false, k); assert.equal(count('tired'), 2, k);
     }
   });
@@ -197,7 +210,7 @@ for (const gear in GEAR) {
     let n = 0, st = 0;
     while (!count('roll')) { assert.ok(n < 400); st = h.st; s.press('roll'); go(1); n++; } // pressed again on every step
     near(st, STAMINA.empty.until, STAMINA.regen * STEP + .001); assert.ok(st < STAMINA.empty.until);
-    near(n * STEP, STAMINA.empty.delay + STAMINA.empty.until / STAMINA.regen, .03);
+    near(n * STEP, REST + STAMINA.empty.until / STAMINA.regen, .06);
   });
   test(`a block that holds, ${gear}, does not exhaust: .6 s of rest, and a roll from just over 6`, () => {
     const { s, h, foe, go, count } = guard({ gear }), cost = HIT.wt * (1 - GEAR[gear].stability);

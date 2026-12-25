@@ -16,7 +16,7 @@
 
 Every number is in `src/rules/data.ts`. Times are in seconds.
 
-**Commitment.** A started attack is finished. It can be left only late in its recovery: the light blows from .42 for a roll or the shield and from .38 for the next blow, the third blow from .70 for anything. A roll can become an attack or a block from .40 and another roll only at its end, .46. Drinking takes 1 second and holds until .92. A press up to .18 early is remembered.
+**Commitment.** A started attack is finished. It can be left only late in its recovery: the light blows from .42 for a roll or the shield and from .38 for the next blow, the third blow from .70 for anything. A roll can become an attack or a block from .40 and another roll only at its end, .46. Drinking takes 1 second and holds until .92. A press up to .18 early is remembered, and one for the next blow up to .3, so a steady tap keeps the three blows going. The hero's blow also reaches someone standing diagonally in front: before, a blow at 1.8 to 2.1 m past the corner went through them.
 
 **Shield.** One input. Pressing it opens a parry, holding it keeps the shield up. Keyboard K, right mouse button, gamepad LB. On a phone, the Block button. It has a bright ring for as long as a press would parry.
 
@@ -31,7 +31,7 @@ Every number is in `src/rules/data.ts`. Times are in seconds.
 - **Warden.** A parry ends his blow, fills his stagger by 80 of 150 and gives 25 stamina. Two parries, or one and enough damage, open him for 1.6. The shock wave of his slam can be blocked, not parried. Whoever the hammer itself struck is spared the wave.
 - **Block.** Front half only. Walking 1.5 m/s. The shield takes 90% of the damage and 40% of the weight; the rest of the weight is stamina.
 - **Guard break.** When a block costs more stamina than is left: half the damage comes through and the player stands open for .9. It leaves the player spent to nothing, see Stamina. The same for every kind of gear.
-- **Stamina.** Nothing comes back during an attack, roll, drink, parry or guard break, nor for .6 after. Then 26 a second, a fifth of that behind the shield. Spent to nothing, also by a broken guard: 1 second of rest, and no move that costs stamina until 15 is back. The shield cannot be raised either.
+- **Stamina.** Nothing comes back during an attack, roll, drink, parry or guard break, nor for .6 counted from the moment it was spent. The wait runs on during the move, so after a blow the bar moves again as soon as the hero is free, and being hurt does not start the wait over. Then 26 a second, a fifth of that behind the shield. Spent to nothing, also by a broken guard: 1.9 from the last spending (1 after a sprint), and no move that costs stamina until 15 is back. The shield cannot be raised either.
 
 **What you defend with** (`GEAR`):
 
@@ -43,7 +43,7 @@ Every number is in `src/rules/data.ts`. Times are in seconds.
 
 It changes only with free hands and no enemy near (`Sim.equip`). There is no inventory yet, so players always have the shield outside sparring. Attack speed and damage do not depend on it yet.
 
-**Sprint.** Hold Roll: the roll starts on the press and runs on into a sprint at 6.2 m/s (running is 4.4) for 18 stamina a second. It ends on release, when the stick is let go, during any other move, and at no stamina. After running out, a new press is needed. Kael keeps up.
+**Sprint.** Hold Roll: the roll starts on the press and runs on into a sprint at 6.2 m/s (running is 4.4) for 18 stamina a second. It ends on release, when the stick is let go, during any other move, and at no stamina. After running out, a new press is needed. Kael keeps up. The legs follow the ground really covered, in every direction, so nobody skates or runs on the spot.
 
 **Sparring.** Hero against Kael with wooden swords (`src/rules/spar.ts`). Blows push and stagger but take no health; stamina is real. Lessons in order: hit 3 times, block 2, parry 2, roll through 2. Kael stands still for the first, then swings every 1.6 with .5 of warning. A parry opens him for 1. After the last lesson it goes on until stopped. An enemy coming near stops it at once. Try it with `?spar` in the address. Kael's lines are placeholders for the story.
 
@@ -59,8 +59,8 @@ It changes only with free hands and no enemy near (`Sim.equip`). There is no inv
 | Attack stamina | 15 each | 18 / 20 / 30 |
 | Roll | 22 stamina, safe for .32 | 28 stamina, safe for .24 |
 | Stamina for a dodged blow | 22 | 12 |
-| Stamina a second | 42, and 8 during moves, at once | 26 after .6, none during moves |
-| Early press remembered | .25 | .18 |
+| Stamina a second | 42, and 8 during moves, at once | 26, .6 after it was spent, none during moves |
+| Early press remembered | .25 | .18, for the next blow .3 |
 | Hollow | 68 health, 14 damage | 100 health, 25 damage |
 | Archer | 46, 12 | 60, 22 |
 | Wolf | 42, 15 | 56, 25 |
@@ -75,9 +75,9 @@ Pretend players measure the balance (`tests/rules/bots.mjs`, 20 to 24 fights eac
 | Fight | Mashing attack | Parry with human timing errors | Careful blocking |
 |---|---|---|---|
 | One Hollow | wins 96%, 23% health left | 100%, 95% left | |
-| Two Hollows | 13% | 100% | |
+| Two Hollows | 13%, 29% with rolls | 100% | |
 | Sentinel | 0% | 100% | 96%, or 54% when every opening is hit until the stamina is gone |
-| Warden | 0% | 80% | 95%, but 2.6 times as long |
+| Warden | 0% | 80% | 92%, but 2.6 times as long |
 | Warden with Kael | 0% | 85% | 95% |
 
 Before, mashing won against one to three Hollows and the Sentinel with about all health left, and against the Warden half the time with Kael. Known weak spot: two wolves with Kael still fall to mashing, with 69% health left.

@@ -82,5 +82,5 @@ test('sparring: a guard broken by Kael takes no health, but exhausts like any ot
   const f = at(on(), 'block'), { s, h, go, come, count } = f;
   come(.35); s.press('block'); go(steps(.25)); assert.equal(h.a, 'guard'); h.st = 5; go(steps(.15)); s.release('block');
   assert.equal(count('guardbreak'), 1); assert.equal(h.hp, h.mhp); assert.equal(h.st, 0); assert.equal(h.ex, true);
-  go(steps(GUARD.broken + STAMINA.empty.delay - .2)); assert.equal(h.st, 0);
+  go(steps(STAMINA.empty.delay - .2)); assert.equal(h.st, 0);
 });

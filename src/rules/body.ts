@@ -108,8 +108,8 @@ export class Body {
       else if ((this.a === 'go' || this.a === 'rgo') && this.t >= this.dur) { this.play('run'); this.rp = .106; }
       if (this.a === 'run') {
         const f = Math.floor(this.rp * 2);
-        // vw, not v: the game has always run on this by mistake, so feet slide. Kept as it was; fixing it changes the look
-        this.rp += this.sprint ? v * dt / SPRINT.D : Math.max(vw, .8) * dt / MV[this.type].D;
+        // the legs follow the ground really covered, the same in every direction
+        this.rp += Math.max(v, .6) * dt / (this.sprint ? SPRINT.D : MV[this.type].D);
         if (Math.floor(this.rp * 2) !== f) sim.on({ k: 'step', e: this });
       }
     } else if (this.a === 'run' || this.a === 'go' || this.a === 'rgo') {

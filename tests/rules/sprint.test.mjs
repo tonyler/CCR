@@ -1,7 +1,7 @@
 // Sprint: a roll whose button stays down runs on
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ATK, DUR, RUN, SPRINT, STAMINA, STEP } from '../../src/rules/data.ts';
+import { ATK, DUR, MV, RUN, SPRINT, STAMINA, STEP } from '../../src/rules/data.ts';
 import { fight, near } from './arena.mjs';
 
 const steps = s => Math.round(s / STEP), E = [1, 0, 1], speed = h => Math.hypot(h.vx, h.vz);
@@ -48,7 +48,7 @@ test('sprint: ends cleanly at no stamina, and only a new press sprints again', (
   assert.equal(h.sprint, false); assert.equal(h.st, 0); assert.equal(h.ex, true); assert.equal(s.run, false);
   assert.equal(count('tired'), 1); assert.equal(h.busy, false, 'not stuck in anything');
   go(20, E); near(speed(h), RUN, .05); assert.equal(h.st, 0);
-  go(steps(STAMINA.empty.delay) - 26, E); assert.equal(h.st, 0, 'a full second of rest');
+  go(steps(STAMINA.empty.run) - 26, E); assert.equal(h.st, 0, 'a full second of rest');
   go(600, E); assert.equal(h.sprint, false, 'the button is still down, but that press is used up'); assert.equal(count('sprint'), 1); assert.equal(count('tired'), 1);
   s.release('roll'); s.press('roll'); go(steps(DUR.hero.roll) + 3, E); assert.equal(h.sprint, true);
   assert.ok(did.every(ev => ev.k !== 'hit'));
@@ -91,4 +91,11 @@ test('sprint: a guard broken with roll still held does not run on into a sprint 
   h.st = 10; h.hurt(25, foe, ATK.hollow.atk1); assert.equal(count('guardbreak'), 1); s.release('block'); s.E = [h];
   go(steps(4), E); assert.equal(h.ex, false); assert.equal(count('sprint'), 1);
   s.release('roll'); s.press('roll'); go(90, E); assert.equal(count('sprint'), 2);
+});
+test('the legs follow the ground: one run cycle for its own length, the same in every direction', () => {
+  for (const wish of [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [.7, -.7, 1]]) {
+    const { h, go } = fight(); go(40, wish); assert.equal(h.a, 'run');
+    const x = h.x, z = h.z, rp = h.rp; go(30, wish);
+    near(Math.hypot(h.x - x, h.z - z) / (h.rp - rp), MV.hero.D, .05);
+  }
 });
