@@ -90,18 +90,24 @@ export function build(C,ps,yaw){const p={...BASE,...ps},b=new Body(yaw),s=C.s||1
  const ball=mul(add(add(hip,ch),hd),1/3);if(p.gnd>0||p.wrap>0){const co=Math.cos(p.rot),si=Math.sin(p.rot),c=[ball[0],ball[1]],w=[mix(c[0],5*s,p.gnd),c[1]];b.xf=[V(co,si,0),V(-si,co,0),V(0,0,1),V(w[0]-co*c[0]+si*c[1],w[1]-si*c[0]-co*c[1],0)]}
  const M=C.m;const sw=C.shW||9;const TH=[];
  // legs
- for(const[sd,f]of[[1,p.fR],[-1,p.fL]]){const h=add(hip,V(0,0,sd*4.4*s*q)),ft=V(p.hx*.4+f[0]*s,(4+f[1])*s,sd*(5+(f[2]||0))*s*q);const[kn,an]=ik(h,ft,11.5*s,11*s,[1,0,.12*sd]);const g='leg'+sd;TH.push(nrm(sub(kn,h)));
-  b.cone(g,M.leg,h,kn,4.6*s*q,3.4*s*q);b.cone(g,M.boot,kn,an,3.5*s*q,2.7*s*q);b.cone(g+'f',M.boot,add(an,V(-.8*s,-1.6*s,0)),add(an,V(4.4*s,-2.2*s,sd*.8*s)),2.7*s*q,2.2*s*q);
+ for(const[sd,f]of[[1,p.fR],[-1,p.fL]]){const h=add(hip,V(0,0,sd*4.4*s*q)),ft=V(p.hx*.4+f[0]*s,(4+f[1])*s,sd*(5+(f[2]||0))*s*q);
+  const kh=(sd>0?p.kR:p.kL)||[1,0,.12*sd];let[kn,an]=ik(h,ft,11.5*s,11*s,kh);
+  const knw=sd>0?(p.knR||0):(p.knL||0);
+  if(knw>0){const dy=Math.max(0,h[1]-3.5*s),dx=Math.sqrt(Math.max(1,(11.2*s)**2-dy*dy));const knG=V(h[0]+dx*.75,3.5*s,sd*5.0*s*q),anG=V(knG[0]-10.5*s,3.0*s,sd*5.2*s*q);kn=mixv(kn,knG,knw);an=mixv(an,anG,knw)}
+  const g='leg'+sd;TH.push(nrm(sub(kn,h)));
+  b.cone(g,M.leg,h,kn,4.6*s*q,3.4*s*q);b.cone(g,M.boot,kn,an,3.5*s*q,2.7*s*q);
+  const bA=mixv(add(an,V(-.8*s,-1.6*s,0)),add(an,V(.8*s,-1.2*s,0)),knw),bB=mixv(add(an,V(4.4*s,-2.2*s,sd*.8*s)),add(an,V(-2.8*s,-2.2*s,sd*.4*s)),knw);
+  b.cone(g+'f',M.boot,bA,bB,2.7*s*q,2.2*s*q);
   if(M.knee)b.ell(g+'k',M.knee,add(kn,V(1.2*s,0,0)),[2.8*s*q,3.4*s*q,3.1*s*q],[[1,0,0],[0,1,0],[0,0,1]]);
   b.cone(g+'c',M.trim,mixv(kn,an,.28),mixv(kn,an,.36),3.9*s*q,3.8*s*q)}
  // torso
  b.ell('tor',M.chest,atc(ch,.4,-.5,0),[7*s*q,8.6*s,8.2*s*q],F2,{tx:C.chestTx&&(l=>C.chestTx(l.map(v=>v/s)))});b.ell('tor',M.waist||M.chest,at(hip,0,4.5,0),[5.6*s*q,6*s,6.2*s*q],F);
  b.ell('belt',M.belt,at(hip,0,2.6,0),[6.6*s*q,1.7*s,7.2*s*q],F,{tx:l=>Math.abs(l[2])<1.7*s&&l[0]>0?{m:M.trim,v:.12}:null});
  // skirt / tabard: fan of cones -> cloth folds
- const sk=C.skirt||11;for(let i=0;i<9;i++){const a=(i/9)*Math.PI*2+.2,cx=Math.cos(a),cz=Math.sin(a);const l=sk*(.86+.28*hash(i,3));const drag=p.cs*.35*(1-cx*.3);b.cone('sk',M.skirt,at(hip,cx*4.6*q,2,cz*5.4*q),add(at(hip,cx*7.4*q-drag,0,cz*7.6*q),add(mul(V(0,1,0),(-l*s+Math.abs(p.cs)*.05)*(1-p.wrap)),mul(nrm(add(mul(add(TH[0],TH[1]),.5),V(0,-.35,0))),l*s*.9*p.wrap))),2.5*s,1.5*s,{k:1.6*s,tx:l=>l[0]>.86&&M.skT?{m:M.skT}:null})}
+ const sk=C.skirt||11,lowPose=Math.max(p.knR||0,p.knL||0,p.slump||0);for(let i=0;i<9;i++){const a=(i/9)*Math.PI*2+.2,cx=Math.cos(a),cz=Math.sin(a);const l=sk*(.86+.28*hash(i,3));const drag=p.cs*.35*(1-cx*.3);const skA=at(hip,cx*4.6*q,2,cz*5.4*q);let skB=add(at(hip,cx*7.4*q-drag,0,cz*7.6*q),add(mul(V(0,1,0),(-l*s+Math.abs(p.cs)*.05)*(1-p.wrap)),mul(nrm(add(mul(add(TH[0],TH[1]),.5),V(0,-.35,0))),l*s*.9*p.wrap)));if(lowPose>0){skB=[skB[0]-lowPose*(p.slump?4.2:2.4)*s*(cx<0?1.2:.3),Math.max(skB[1],(2.2+Math.max(0,cx)*2.5*lowPose)*s),skB[2]*(1+.18*lowPose)]}b.cone('sk',M.skirt,skA,skB,2.5*s,1.5*s,{k:1.6*s,tx:l=>l[0]>.86&&M.skT?{m:M.skT}:null})}
  if(C.pouch){b.box('po','leather',at(hip,1,.4,8.4*q),[2.2*s,2.4*s,1.6*s],F,1*s);b.box('po2','gold',at(hip,1,1,9.9*q),[.7*s,.7*s,.5*s],F,.3*s)}
  // shoulders+arms
- const hands=[];for(const[sd,ho]of[[1,p.hR],[-1,p.hL]]){const sh=atc(ch,0,4.2,sd*sw*q);const[el,ha]=ik(sh,atc(ch,...ho),9.2*s,9*s,[-.55,-.7,.55*sd]);const g='arm'+sd;hands.push(ha);
+ const hands=[];for(const[sd,ho]of[[1,p.hR],[-1,p.hL]]){const sh=atc(ch,0,4.2,sd*sw*q);const eh=(sd>0?p.eR:p.eL)||[-.55,-.7,.55*sd];const[el,ha]=ik(sh,atc(ch,...ho),9.2*s,9*s,eh);const g='arm'+sd;hands.push(ha);
   b.cone(g,M.arm,sh,el,3.1*s*q,2.7*s*q);b.cone(g+'v',M.glove,mixv(el,ha,.15),mixv(el,ha,.86),3.2*s*q,2.5*s*q);b.cone(g+'q',M.trim,mixv(el,ha,.14),mixv(el,ha,.22),3.6*s*q,3.6*s*q);b.ell(g+'h',M.glove,ha,[2.7*s*q,2.7*s*q,2.7*s*q],F2);
   if(M.pad){b.ell('pad'+sd,M.pad,atc(sh,0,1.4,sd*.8),[4.8*s*q,3.9*s*q,4.6*s*q],F2,{tx:l=>l[1]<-.6*s&&l[1]>-2*s?{m:M.trim}:null});b.ell('pad2'+sd,M.pad,atc(sh,0,-1.8,sd*1.9),[4.1*s*q,3*s*q,3.7*s*q],F2)}}
  // cape
@@ -122,8 +128,15 @@ hero:{seed:2,m:{leg:'mail',boot:'steel',knee:'steel',trim:'gold',chest:'steel',w
  head(b,h,H,s,p){b.ell('hd','steel',h(0,.6,0),[8.4,9.2,7.7],H,{tx:l=>{const[x,y,z]=l;if(x>2.5&&y<1.9&&y>-.7&&Math.abs(z)<6)return{m:'dark'};if(x>2&&Math.abs(z)<1.15&&y<=-.7&&y>-7)return{m:'dark'};if(x>1&&y<3.1&&y>1.7)return{m:'gold'};if(Math.abs(z)<1&&y>2)return{m:'gold',v:.05};return null}});b.cone('hd2','steel',h(0,-6.5,0),h(0,-8,0),6.4,7);
   b.ell('ey1','eye',h(6.9,.7,2.6),[1.2,.85,1.1],H);b.ell('ey2','eye',h(6.9,.7,-2.6),[1.2,.85,1.1],H);
   const c=p.cs;for(let i=0;i<4;i++)b.cone('pl','red',h(-1-i*1.8,8.8-i*.4,0),h(-7-i*2.6-c*.5,13-i*4.2+Math.min(3,c*.16),Math.sin(i+(p.cph||0))*1.2),2.5-i*.2,1.1,{k:1.8})},
- gear(b,hn,p,F,s,at,ch,hip,Z){if(p.flask){const h=hn[0];b.ell('fl','eye',add(h,[1,2.5,0]),[2.6,3.2,2.6],F);b.cone('fl2','gold',add(h,[1,5,0]),add(h,[1,7.4,0]),1.2)}else sword(b,hn[0],p.w,s,{l:33,g:'gold',gw:5.6,bw:2,m:'blade'});
-  const o=add(hn[1],mul(Z,-3));const a=nrm(add(mul(Z,-.8),[.55,.1,0]));const u=[0,1,0],v=nrm(cross(u,a)),U=cross(a,v);b.ell('sd','blue',o,[1.8,10.5,7.6],[a,U,v],{tx:l=>{const e=(l[1]/10.5)**2+(l[2]/7.6)**2;if(e>.66)return{m:'gold'};if(Math.abs(l[2])<.9||Math.abs(l[1]-2)<.9)return{m:'gold'};return null}})}},
+ gear(b,hn,p,F,s,at,ch,hip,Z){const grip=p.grip||'1h';
+  if(p.flask){const h=hn[0];b.ell('fl','eye',add(h,[1,2.5,0]),[2.6,3.2,2.6],F);b.cone('fl2','gold',add(h,[1,5,0]),add(h,[1,7.4,0]),1.2)}
+  else if(p.weapon!==0&&grip!=='2h_shield'){const swOpt=grip==='2h_weapon'?{l:37,g:'gold',gw:6.2,bw:2.2,m:'blade'}:{l:33,g:'gold',gw:5.6,bw:2,m:'blade'};sword(b,hn[0],p.w,s,swOpt)}
+  const shMode=p.shield!==undefined?p.shield:(grip==='2h_weapon'?'back':1);
+  if(shMode){let o,a,u=[0,1,0];
+   if(shMode==='back'){o=at(ch,-7.2,.5,0);a=nrm(mul(F[0],-1))}
+   else if(p.sd){a=nrm(p.sd);if(Math.abs(a[1])>.95)u=[0,0,1];const v0=nrm(cross(u,a)),U0=cross(a,v0),so=p.sdOff||[2.2,0,0];const anchor=grip==='2h_shield'?mixv(hn[0],hn[1],.5):hn[1];o=add(anchor,add(add(mul(a,so[0]*s),mul(U0,so[1]*s)),mul(v0,so[2]*s)))}
+   else{o=add(hn[1],mul(Z,-3));a=nrm(add(mul(Z,-.8),[.55,.1,0]))}
+   const v=nrm(cross(u,a)),U=cross(a,v);b.ell('sd','blue',o,[1.8,10.5,7.6],[a,U,v],{tx:l=>{const e=(l[1]/10.5)**2+(l[2]/7.6)**2;if(e>.66)return{m:'gold'};if(Math.abs(l[2])<.9||Math.abs(l[1]-2)<.9)return{m:'gold'};return null}})}}},
 kael:{seed:5,shW:7.6,bulk:.9,m:{leg:'cloth',boot:'leather',trim:'leather',chest:'leather',waist:'cloth',belt:'dsteel',skirt:'blue',arm:'cloth',glove:'leather',cape:'blue',capeT:'steel',mantle:'blue'},pouch:1,skirt:9,capeL:33,
  head(b,h,H,s,p){b.ell('fc','skin',h(1.6,-.6,0),[6.5,7.3,6.1],H,{tx:l=>{const[x,y,z]=l;if(x>2){for(const e of[2.5,-2.5]){if(Math.abs(z-e)<1&&y<.9&&y>-1.7)return{m:'eyeb'};if(Math.abs(z-e)<1.7&&y>=1.5&&y<2.5)return{m:'hair',v:-.4}}if(Math.abs(z)<1.2&&y<-3.6&&y>-4.5)return{v:-.3}}return null}});
   for(let i=0;i<6;i++){const z=-5+i*2;b.cone('hr','hair',h(3.6,7,z*.7),h(7-Math.abs(z)*.35,2.4+hash(i,4)*2.2,z*1.05),2.1,.9,{k:1.1})}
@@ -131,7 +144,7 @@ kael:{seed:5,shW:7.6,bulk:.9,m:{leg:'cloth',boot:'leather',trim:'leather',chest:
  gear(b,hn,p,F,s){sword(b,hn[0],p.w,s,{l:24,g:'dsteel',gw:3.6,bw:1.6,m:'blade'});const w=p.w;sword(b,hn[1],[w[0]*.8+.2,w[1]*.7-.2,-.3],s,{l:17,g:'dsteel',gw:3,bw:1.4,m:'blade'})}},
 hollow:{seed:9,shW:7,bulk:.82,neck:16,m:{leg:'rag',boot:'rot',trim:'rag',chest:'rust',waist:'rag',belt:'leather',skirt:'rag',arm:'rot',glove:'rot',cape:'rag',mantle:'rag'},skirt:12,capeL:21,
  chestTx:l=>Math.abs(l[2])<.6?{v:-.2}:null,
- head(b,h,H,s){b.ell('fc','rot',h(1.6,-.6,0),[6.2,7.2,5.7],H,{tx:l=>{const[x,y,z]=l;if(x>1.5){for(const e of[2.4,-2.4]){const d=Math.hypot(z-e,y-.2);if(d<1)return{m:'eyer'};if(d<2.1)return{m:'dark'}}if(Math.abs(z)<2.6&&y<-3&&y>-5.4)return{m:(Math.round(z*1.4)&1)?'bone':'dark'}}return null}});
+ head(b,h,H,s,p){const em=p&&p.eyeMat||'eyer';b.ell('fc','rot',h(1.6,-.6,0),[6.2,7.2,5.7],H,{tx:l=>{const[x,y,z]=l;if(x>1.5){for(const e of[2.4,-2.4]){const d=Math.hypot(z-e,y-.2);if(d<1)return{m:em};if(d<2.1)return{m:'dark'}}if(Math.abs(z)<2.6&&y<-3&&y>-5.4)return{m:(Math.round(z*1.4)&1)?'bone':'dark'}}return null}});
   b.ell('cap','rust',h(-.4,3.2,0),[7.6,6,7],H,{tx:l=>l[1]<-1.2?{m:l[1]<-3?undefined:'dsteel',kill:l[1]<-3&&l[0]>1}:null});b.box('cap2','rust',h(6.8,1.6,0),[.8,3.4,.8],H,.4);b.cone('cap3','rust',h(0,8.5,0),h(-.4,11.5,0),1.6,.4)},
  gear(b,hn,p,F,s){sword(b,hn[0],p.w,s,{l:25,g:'rust',gw:4.2,bw:2.1,m:'rust'})}},
 warden:{seed:13,s:1.72,bulk:1.25,shW:9.4,neck:15.4,m:{leg:'iron',boot:'iron',knee:'iron',trim:'gold',chest:'iron',waist:'mail',belt:'gold',skirt:'moss',skT:'gold',arm:'mail',glove:'iron',pad:'iron',cape:'moss',mantle:'moss'},skirt:14,capeL:32,
@@ -175,11 +188,11 @@ const MK=(n,ps,yaw)=>n==='wolf'?buildWolf(ps,yaw):n==='arrow'?buildArrow():build
 
 // ---------- animation: poses on a timeline in seconds, smooth in-betweens, baked at 24-60 pictures a second
 const ks=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)},TAU=Math.PI*2;
-const lerpP=(a,b,t)=>{const o={};for(const k in{...a,...b}){const A=a[k]??BASE[k]??0,B=b[k]??BASE[k]??0;o[k]=Array.isArray(A)?A.map((v,i)=>mix(v,B[i]??0,t)):mix(A,B,t)}return o};
+const lerpP=(a,b,t)=>{const o={};for(const k in{...a,...b}){const A=a[k]??BASE[k],B=b[k]??BASE[k];if(typeof A==='string'||typeof B==='string')o[k]=t<.5?(A??B):(B??A);else if(Array.isArray(A)||Array.isArray(B)){const aa=Array.isArray(A)?A:[0,0,0],bb=Array.isArray(B)?B:[0,0,0];o[k]=aa.map((v,i)=>mix(v,bb[i]??0,t))}else o[k]=mix(A??0,B??0,t)}return o};
 // smooth curve through the key poses that never overshoots a key
 function pchip(T,Y,t){const n=T.length;if(t<=T[0])return Y[0];if(t>=T[n-1])return Y[n-1];let i=0;while(t>T[i+1])i++;const s=j=>(Y[j+1]-Y[j])/(T[j+1]-T[j]),m=j=>{if(j===0||j===n-1)return 0;const a=s(j-1),b=s(j);if(a*b<=0)return 0;const h0=T[j]-T[j-1],h1=T[j+1]-T[j],w1=2*h1+h0,w2=h1+2*h0;return(w1+w2)/(w1/a+w2/b)};const h=T[i+1]-T[i],u=(t-T[i])/h,u2=u*u,u3=u2*u;return Y[i]*(2*u3-3*u2+1)+h*m(i)*(u3-2*u2+u)+Y[i+1]*(3*u2-2*u3)+h*m(i+1)*(u3-u2)}
 const pchipV=K=>t=>K[0][1].map((_,i)=>pchip(K.map(k=>k[0]),K.map(k=>k[1][i]),t));
-const track=K=>{const T=K.map(k=>k[0]),P=K.map(k=>{const p={...BASE,flask:0,yaw:0,...k[1]};p.w=nrm(p.w);for(const f of['fL','fR'])p[f]=[p[f][0],p[f][1],p[f][2]||0];return p});return t=>{const o={};for(const k in P[0])o[k]=Array.isArray(P[0][k])?P[0][k].map((_,i)=>pchip(T,P.map(p=>p[k][i]),t)):pchip(T,P.map(p=>p[k]??0),t);return o}};
+const track=K=>{const T=K.map(k=>k[0]),P=K.map(k=>{const p={...BASE,flask:0,yaw:0,...k[1]};p.w=nrm(p.w);for(const f of['fL','fR'])p[f]=[p[f][0],p[f][1],p[f][2]||0];return p});return t=>{const o={};for(const k in P[0])o[k]=typeof P[0][k]==='string'?P[0][k]:Array.isArray(P[0][k])?P[0][k].map((_,i)=>pchip(T,P.map(p=>p[k][i]),t)):pchip(T,P.map(p=>p[k]??0),t);return o}};
 // [duration, pose(t), [[until, pictures per second],...], loop]
 const times=(d,hz,loop)=>{const o=[];let t=0;for(const[e,f]of hz)while(t<e-1e-4&&t<d-(loop?1e-4:0)){o.push(+t.toFixed(4));t+=1/f}return o};
 function anims(n,vt){const zo=n==='hollow',kn=n==='kael';const g=zo?{hR:[8,-10,9],hL:[9,-7,-6],w:[.7,-.6,.3],lean:.28,hp:.15}:kn?{hR:[9,-7,9],hL:[9,-5,-7],w:[.8,.35,.35],lean:.12}:{hR:[9,-9,10],hL:[8,-6,-8],w:[.85,-.42,.3],lean:.06};
@@ -214,7 +227,35 @@ function anims(n,vt){const zo=n==='hollow',kn=n==='kael';const g=zo?{hR:[8,-10,9
   const SW=pchipV([[0,[-.72,.45,.4]],[.08,[-.9,.3,.42]],[.2,[-.93,.1,.5]],[.34,[-.92,.05,.45]],[.46,[-.62,-.3,.5]]]);
   const rl=t=>{const p=tr0(t);p.w=nrm(rotZ(SW(t),-p.rot));return p};D('roll',.46,rl,[[9,60]]);
   const re=rl(.46);re.rot=0;re.gnd=0;re.wrap=0;D('rgo',.1,t=>lerpP(re,run(.106-(.1-t)*2.2),ks(0,.1,t)),[[9,60]]);D('rst',.26,track([[0,re],[.07,{...br,cs:2,cl:5,hy:-5.5}],[.12,{...br,cs:-2.5,cl:2,hy:-3,lean:-.03}],[.26,idle(0)]]),[[9,30]])}
- if(n==='hero'){const f1={...g,flask:1,hR:[9,1,7]};D('drink',.72,track([[0,{...f1,hR:[9,-3,8]}],[.14,{...f1,hR:[10,9,3],hp:-.15}],[.24,{...f1,hR:[9,11,2],hp:-.42,lean:-.12}],[.36,{...f1,hR:[9,11.6,2],hp:-.48,lean:-.16}],[.5,{...f1,hR:[9,11,2],hp:-.42,lean:-.12}],[.72,f1]]),[[9,22]])}
+ if(n==='hero'){const f1={...g,flask:1,hR:[9,1,7]};D('drink',.72,track([[0,{...f1,hR:[9,-3,8]}],[.14,{...f1,hR:[10,9,3],hp:-.15}],[.24,{...f1,hR:[9,11,2],hp:-.42,lean:-.12}],[.36,{...f1,hR:[9,11.6,2],hp:-.48,lean:-.16}],[.5,{...f1,hR:[9,11,2],hp:-.42,lean:-.12}],[.72,f1]]),[[9,22]]);
+  // Sprint 1: 1H sword+shield block, block_hit, parry, open (modular p.sd / grip hooks ready for 2H stances)
+  const hEx={sd:[.64,.10,-.76],sdOff:[2.2,0,0],eR:[-.55,-.7,.55],eL:[-.55,-.7,-.55]};
+  const gH={...g,...hEx};
+  const gb={...gH,hy:-4.2,lean:.14,tw:.36,hp:.04,fL:[10,0,-1],fR:[-9,0,1],hL:[13.5,-1.5,-1.5],sd:[.96,.08,.18],sdOff:[2.5,.5,0],eL:[-.35,-.5,-.8],hR:[-1,-8,11],w:[.55,-.35,.72],eR:[-.75,-.5,.65],cs:3,cl:2};
+  D('block',.22,track2([[0,{...lerpP(gH,gb,.35),sd:[.80,.10,-.52]}],[.09,{...gb,hy:-4.8,hL:[14,-1,-1.5]}],[.22,gb]],hEx),[[9,24]]);
+  const bh={...gb,hx:-4.2,hy:-7.2,lean:-.20,tw:.50,hp:-.18,fL:[12,0,-1],fR:[-10,0,1],hL:[9.0,-.5,-2.5],sd:[.88,.32,.14],sdOff:[2.2,.5,0],hR:[-4.5,-9,12],w:[.32,-.58,.75],cs:-8,cl:6};
+  D('block_hit',.26,track2([[0,{...lerpP(gb,bh,.65),sd:[.92,.20,.15]}],[.05,bh],[.12,{...bh,hx:-1.8,hy:-5.8,lean:-.06,cs:-3,cl:3}],[.26,gb]],hEx),[[.08,40],[9,22]]);
+  const p0={...gb,tw:.54,lean:.20,hy:-4.8,hL:[11,-3,2.5],sd:[.75,-.10,.65],sdOff:[2.4,0,0],hR:[0,-7,11],w:[.45,-.30,.84],cs:2};
+  const p1={...gH,tw:-.28,lean:.22,hy:-2.8,hp:-.04,fL:[13,0,-1],fR:[-10,0,1],hL:[14.5,5.5,-9.5],sd:[.52,.35,-.78],sdOff:[2.6,.5,0],eL:[.2,-.3,-.9],hR:[-4,1,12],w:[-.28,.80,.52],eR:[-.7,-.3,.75],cs:10,cl:7};
+  const p2={...p1,tw:-.36,lean:.18,hy:-3.2,hL:[13.5,6.2,-10.5],sd:[.42,.42,-.80],hR:[-5,2.5,12],w:[-.38,.78,.48],cs:8,cl:5};
+  D('parry',.42,track2([[0,{...lerpP(gH,p0,.55),sd:[.78,0,.45]}],[.045,p0],[.11,p1],[.17,p2],[.25,{...p2,cs:2,cl:2}],[.42,gH]],hEx),[[.05,30],[.20,40],[9,22]]);
+  const o1={...gH,lean:-.32,tw:-.34,hp:-.28,hy:-3.2,fL:[9,1,-1],fR:[-8,0,1],hL:[3,9,-13],sd:[.35,.55,-.75],sdOff:[2.4,0,0],eL:[-.3,.3,-.9],hR:[-3,-8,14],w:[.15,-.75,.64],eR:[-.7,-.4,.7],cs:-8,cl:4};
+  const o2={...gH,lean:.42,curl:.28,tw:.08,hp:.34,hy:-7.6,fL:[8,0,-1],fR:[-9,0,1],hL:[9,-11,-9.5],sd:[.68,-.28,-.68],sdOff:[2.0,0,0],eL:[-.5,-.6,-.65],hR:[8,-11,9],w:[.42,-.86,.28],cs:2,cl:1};
+  D('open',.85,track2([[0,{...o1,lean:-.16,hy:-2.2}],[.07,o1],[.18,{...o1,lean:-.24,hy:-4}],[.34,o2],[.58,{...o2,hy:-8.2,hp:.38}],[.70,o2],[.85,gH]],hEx),[[.12,30],[9,14]]);
+  // Cutscene P0: armored Hero sky_vow
+  const sv0={...gH,hy:-4.8,lean:.20,curl:.12,hp:.12,fL:[9,0,-1],fR:[-8,0,1],hR:[7,-9,9],hL:[8,-6,-7],w:[.75,-.55,.35],sd:[.72,.08,-.68],cs:2};
+  const sv1={...gH,hy:1.2,lean:-.18,curl:-.12,nk:-.16,hp:-.34,tw:.08,fL:[11,0,-1],fR:[-10,0,1],hR:[7,16,6.5],w:[.22,.96,.12],eR:[.35,-.1,.85],hL:[10,12.5,-6.5],sd:[.55,.68,-.48],sdOff:[2.2,.5,0],eL:[.35,-.1,-.85],cs:11,cl:8};
+  const sv2={...sv1,hy:.5,cs:8.5,cl:6};
+  D('sky_vow',.65,track2([[0,gH],[.14,sv0],[.36,sv1],[.50,{...sv1,hy:.9,cs:10,cl:7}],[.65,sv2]],hEx),[[9,20]])}
+ // Cutscenes P0: one-knee kneel (hero, kael) and grounded slump (hero, kael, hollow)
+ const cEx={knR:0,knL:0,slump:0,kR:[1,0,.12],kL:[1,0,-.12],eR:[-.55,-.7,.55],eL:[-.55,-.7,-.55],...(n==='hero'?{sd:[.64,.10,-.76],sdOff:[2.2,0,0]}:{})};
+ if(n==='hero'||n==='kael'){
+  const km={...g,hy:-5.8,lean:.14,curl:.08,hp:.10,knR:.55,fL:[9,0,-1],fR:[-4,0,1],kL:[1,.25,-.15],hR:n==='hero'?[11,-7,7]:[10,-8,7],hL:n==='hero'?[8.5,-7,-7.5]:[7,-9,-7],w:n==='hero'?[.34,-.92,.18]:[.55,-.78,.22],...(n==='hero'?{sd:[.74,.10,-.66]}:{}),cs:2};
+  const knP={...g,hy:n==='hero'?-10.8:-9.5,lean:.16,curl:.10,nk:.04,hp:.14,tw:.10,knR:1,fL:[11.5,0,-1],fR:[-8,0,1],kL:[1,.35,-.15],hR:n==='hero'?[12.5,-5,6]:[11,-9,5],eR:[-.4,.2,.85],hL:n==='hero'?[9,-9,-7.5]:[5,-11,-7],eL:[-.45,-.3,-.75],w:n==='hero'?[.12,-.98,.10]:[.42,-.88,.15],...(n==='hero'?{sd:[.78,.12,-.62],sdOff:[2.0,0,0]}:{}),cs:1.5,cl:1};
+  D('kneel',.45,track2([[0,g],[.20,km],[.36,{...knP,hy:(knP.hy)-.6,hp:.16}],[.45,knP]],cEx),[[9,20]])}
+ {const sm={...g,hy:-8.5,lean:.14,curl:.20,nk:.10,hp:.14,slump:.45,fL:[12,0,-1],fR:[4,0,2],kR:[.5,.7,.3],kL:[.5,.6,-.25],hL:[5,-11,-8.5],eL:[-.55,0,-.7],hR:[10,-10,8],w:[.86,-.42,.25],...(n==='hero'?{sd:[.68,.18,-.70]}:{}),cs:2};
+  const sl={...g,hy:-17.2,lean:.10,curl:.34,nk:.20,hp:.20,tw:.12,slump:1,fR:[14.5,-1,3.5],kR:[.25,.92,.4],fL:[18.5,-1.5,-2.5],kL:[.2,.85,-.35],hL:[2,-16,-9.5],eL:[-.65,.25,-.7],hR:[11,-11,7.5],eR:[-.35,.25,.75],w:[.94,-.26,.22],...(n==='hero'?{sd:[.70,.25,-.66],sdOff:[2.0,0,0]}:{}),cs:1,cl:0};
+  D('slump',.55,track2([[0,g],[.22,sm],[.44,{...sl,hy:-17.8,hp:.23}],[.55,sl]],cEx),[[9,18]])}
  return A}
 // ---------- the other opponents
 const wtrack=K=>{const T=K.map(k=>k[0]),P=K.map(k=>({...WB,yaw:0,...k[1]}));return t=>{const o={};for(const k in P[0])o[k]=Array.isArray(P[0][k])?P[0][k].map((_,i)=>pchip(T,P.map(p=>p[k][i]),t)):pchip(T,P.map(p=>p[k]),t);return o}};
@@ -259,5 +300,13 @@ const FR0=[250,176,118,114],FRW=[430,330,205,215],FRn=n=>n==='warden'?FRW:FR0;co
 const YW=[.6,-.75,1.36,-1.40],YS=[1,-1,-1,1];const shotP=(n,A,k,i,yi)=>{const a=A[k],ps=a.p(a.T[i]);return render(MK(n,ps,YW[yi]+YS[yi]*(ps.yaw||0)),...FRn(n))};
 if(mode==='strip'){// a look at the in-betweens: strip hero:run,atk1
  const[n,l]=arg.split(':'),A=allA(n,process.argv[4]),big=n==='warden',cw=big?330:150,chh=big?270:124,per=big?6:8,fw=FRn(n)[0],x0=big?50:43,y0=big?0:14,fr=[];for(const k of l.split(','))A[k].T.forEach((t,i)=>fr.push([k,i]));const rows=Math.ceil(fr.length/per),O=new Uint8ClampedArray(cw*per*chh*rows*4);fr.forEach(([k,i],j)=>{const r=shotP(n,A,k,i,+process.argv[4]||0),X=(j%per)*cw,Y=(j/per|0)*chh;for(let y=0;y<chh;y++)for(let x=0;x<cw;x++){const s=((y+y0)*fw+x+x0)*4,d=((Y+y)*cw*per+X+x)*4;if(r.A[s+3])O.set(r.A.subarray(s,s+4),d)}});{const z=big?1:2;png(`/tmp/st_${n}_${l.replace(/,/g,'_')}${process.argv[4]||''}.png`,cw*per*z,chh*rows*z,upscale(cw*per,chh*rows,O,z,[88,112,84]))}}
-else if(mode==='list')console.log((arg?arg.split(','):['hero','kael','hollow','archer','sentinel','wolf','warden','arrow']).flatMap(n=>{const A=allA(n),old=['hero','kael','hollow'].includes(n);return Object.keys(A).flatMap(k=>[0,1,2,3].filter(y=>!y||n!=='arrow'&&(k==='run'||k==='idle'||old&&/^(go|stop|turn)$/.test(k)||n!=='hollow'&&/^(rgo|rst)$/.test(k)||n==='hero'&&(k==='roll'||y>1&&/^atk/.test(k)))).map(y=>[A[k].T.length,`${n}:${k}:${y}`]))}).sort((a,b)=>b[0]-a[0]).map(v=>v[1]).join('\n'));
+else if(mode==='list')console.log((arg?arg.split(','):['hero','kael','hollow','archer','sentinel','wolf','warden','arrow']).flatMap(n=>{const A=allA(n),old=['hero','kael','hollow'].includes(n);return Object.keys(A).flatMap(k=>[0,1,2,3].filter(y=>!y||n!=='arrow'&&(k==='run'||k==='idle'||old&&/^(go|stop|turn)$/.test(k)||n!=='hollow'&&/^(rgo|rst)$/.test(k)||n==='hero'&&(k==='roll'||y===1&&/^(block|block_hit|parry|open)$/.test(k)||y>1&&/^atk/.test(k)))).map(y=>[A[k].T.length,`${n}:${k}:${y}`]))}).sort((a,b)=>b[0]-a[0]).map(v=>v[1]).join('\n'));
+else if(mode==='portrait'){const outDir=arg||'../out';fs.mkdirSync(outDir,{recursive:true});
+ const specs={
+  face_osk:{n:'hollow',ps:{lean:.12,tw:.14,hp:.04,eyeMat:'eye',hR:[7,-12,9],hL:[8,-9,-6],w:[.7,-.6,.3],cs:1},yaw:.56,W:72,H:72,ox:29,oy:151,K:2.5,Zm:2.38},
+  face_warden:{n:'warden',ps:{lean:.08,tw:.14,hp:.04,hR:[10,-14,10],hL:[9,-13,1],w:[.85,-.5,.2],cs:1},yaw:.50,W:72,H:72,ox:34,oy:119,K:2.5,Zm:.96},
+  face_hero:{n:'hero',ps:{lean:.06,tw:.15,hp:0,hR:[9,-9,10],hL:[8,-6,-8],w:[.85,-.42,.3],cs:1},yaw:.60,W:72,H:72,ox:34,oy:132,K:2.5,Zm:2.0},
+  face_kael:{n:'kael',ps:{lean:.12,tw:.15,hp:0,hR:[9,-7,9],hL:[9,-5,-7],w:[.8,.35,.35],cs:1},yaw:.60,W:72,H:72,ox:34,oy:130,K:2.5,Zm:2.0}};
+ const keys=(process.argv[4]?process.argv[4].split(','):['face_osk','face_warden']);
+ for(const k of keys){const s=specs[k];if(!s)continue;const r=render(MK(s.n,s.ps,s.yaw),s.W,s.H,s.ox,s.oy,s.K,s.Zm);png(`${outDir}/${k}.png`,s.W,s.H,r.A);console.log('portrait',k,`${outDir}/${k}.png`)}}
 else if(mode==='bake'){for(const job of process.argv.slice(3)){const[n,k,y]=job.split(':'),A=allA(n,y),[w,h,ox,oy]=FRn(n),fr=[];A[k].T.forEach((t,i)=>{const r=shotP(n,A,k,i,+y);let x0=w,y0=h,x1=0,y1=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(r.A[(y*w+x)*4+3]){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}const W=x1-x0+1,H=y1-y0+1;const cut=B=>{const o=new Uint8ClampedArray(W*H*4);for(let y=0;y<H;y++)o.set(B.subarray(((y+y0)*w+x0)*4,((y+y0)*w+x0+W)*4),y*W*4);return o};if(!x0||!y0||x1===w-1||y1===h-1)console.log('CLIP',job,i);fr.push({n,k:k+y,i,t,d:A[k].d,w:W,h:H,ox:ox-x0,oy:oy-y0,A:Buffer.from(cut(r.A)).toString('base64'),N:Buffer.from(cut(r.NM)).toString('base64')})});fs.mkdirSync('../out/spr',{recursive:true});fs.writeFileSync(`../out/spr/${n}_${k}_${y}.json`,JSON.stringify(fr))}}
