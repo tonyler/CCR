@@ -5,6 +5,7 @@
 - Aim for the depth and atmosphere of Octopath Traveler's visual presentation with an original world and art. Keep combat in real time, demanding and readable. Avoid a sprawling build system.
 - Core verbs are sprint, roll, parry and hit. Stamina constrains actions. Weapon choice and timing must matter even against expensive gear.
 - Equipment changes stats. XP and skill trees are [undecided](README.md). Separate a weapon's attack speed, stamina use per hit, reach and effects. Support one-handed and two-handed use where applicable.
+- Both stances are supported, in the style of Dark Souls: one-handed (weapon and shield) and two-handed. The player chooses in the inventory as part of the loadout. One-handed sword and shield is the default test loadout for block and parry.
 - No passive shield protection from carrying a shield on the back. A shield parry can cost some health based on shield protection and stamina based on the enemy weapon.
 - Snapshot the equipped items and resulting power on Dark Zone entry. The player cannot equip loot or substitute items during the run. See [run rules](dark-zone.md).
 
@@ -18,7 +19,8 @@ Test a light and a heavy incoming attack against the same shield, then repeat wi
 
 ## Open
 
-- The owner's phrase “shield only in two hands” is ambiguous. Confirm whether a shield occupies both hands or belongs to a weapon-and-shield stance. Do not silently assume either. Decide whether grip switching counts as a loadout change.
+- Decide whether the grip can also change outside the inventory, during a fight, and whether that counts as a loadout change in the Dark Zone.
+- Decide what defense a two-handed loadout has: whether the weapon itself can block or parry.
 - Define parry timing, failed parries, stamina exhaustion, unshielded reactions and any separate block action.
 - Set gear power weights only after testing reach, effects, burst damage and protection together. A cheap armor set must not hide an overpowering weapon.
 - Decide Kael's role in competitive areas, if any. Avoid assuming solo companion behavior transfers to PvP.
