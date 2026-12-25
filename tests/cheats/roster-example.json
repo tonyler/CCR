@@ -1,0 +1,38 @@
+{
+  "about": "The shared example from plan/roster.md as data. It names what happens and what must be true afterwards, not how a server does it. Each path starts from a fresh copy of start + setup.",
+  "reading": {
+    "accepted": "true or false. \"either\" means both answers are fine as long as the state is right.",
+    "after": "Only the listed values are checked. haul is the unextracted loot, stock is what is safely owned, forSale is the part of stock held by a listing.",
+    "always": "Must hold after every step. A fee may be any amount from 0 to the price, because no fee is chosen."
+  },
+  "always": {
+    "goldPlusFees": 100,
+    "oreAtMost": 3,
+    "blueprintsAtMost": 1,
+    "oneOwnerPerItem": true,
+    "nothingNegative": true
+  },
+  "start": {
+    "P": { "gold": 0, "stock": { "ore": 0 }, "items": { "S": { "type": "sword" } }, "equipped": ["S"] },
+    "Q": { "gold": 100, "stock": { "ore": 0 }, "items": {}, "equipped": [], "note": "The roster does not say where the buyer's test Gold comes from. 100 is only for this example." }
+  },
+  "setup": [
+    { "do": "enter", "with": { "player": "P", "run": "R" }, "accepted": true, "after": { "P": { "haul": { "ore": 0 }, "lockedTo": { "S": "R" } } } },
+    { "do": "pickup", "with": { "player": "P", "run": "R", "pickup": "ore-pile", "ore": 3 }, "accepted": true, "after": { "P": { "haul": { "ore": 3 }, "stock": { "ore": 0 }, "gold": 0 } } },
+    { "do": "pickup", "with": { "player": "P", "run": "R", "pickup": "blueprint-drop", "item": { "id": "B", "type": "blueprint", "usesLeft": 2 } }, "accepted": true, "after": { "P": { "haulItems": ["B"], "itemIds": ["S"], "gold": 0 } } }
+  ],
+  "paths": {
+    "dies": [
+      { "event": "Equip a pickup mid-run", "do": "equip", "with": { "player": "P", "item": "B" }, "accepted": false, "after": { "P": { "equipped": ["S"] } }, "note": "The only pickup in the roster example is a blueprint. A server test should repeat this step with a found weapon (case C16)." },
+      { "event": "Die before extraction", "do": "die", "with": { "player": "P", "run": "R" }, "accepted": true, "after": { "P": { "gold": 0, "stock": { "ore": 0 }, "haul": { "ore": 0 }, "haulItems": [], "itemIds": ["S"], "equipped": ["S"], "lockedTo": { "S": null } } } }
+    ],
+    "extracts": [
+      { "event": "Extract successfully instead", "do": "extract", "with": { "player": "P", "run": "R", "confirmation": "X1" }, "accepted": true, "after": { "P": { "gold": 0, "stock": { "ore": 3 }, "haul": { "ore": 0 }, "haulItems": [], "itemIds": ["B", "S"], "usesLeft": { "B": 2 }, "lockedTo": { "S": null } } } },
+      { "event": "Repeat extraction confirmation", "do": "extract", "with": { "player": "P", "run": "R", "confirmation": "X1" }, "accepted": "either", "after": { "P": { "gold": 0, "stock": { "ore": 3 }, "itemIds": ["B", "S"], "usesLeft": { "B": 2 } } } },
+      { "event": "List ore without a buyer", "do": "list", "with": { "player": "P", "listing": "L1", "ore": 2, "price": 20 }, "accepted": true, "after": { "P": { "gold": 0, "stock": { "ore": 3 }, "forSale": { "ore": 2 } } } },
+      { "event": "Another player buys ore in a mock trade with test Gold", "do": "buy", "with": { "player": "Q", "listing": "L1" }, "accepted": true, "after": { "P": { "stock": { "ore": 1 }, "forSale": { "ore": 0 } }, "Q": { "gold": 80, "stock": { "ore": 2 } } } },
+      { "event": "Attempt to sell the same ore again", "do": "list", "with": { "player": "P", "listing": "L2", "ore": 2, "price": 20 }, "accepted": false, "after": { "P": { "stock": { "ore": 1 }, "forSale": { "ore": 0 } } } },
+      { "event": "Attempt to sell the same ore again", "do": "list", "with": { "player": "P", "listing": "L3", "ore": 1, "price": 10 }, "accepted": true, "after": { "P": { "stock": { "ore": 1 }, "forSale": { "ore": 1 } } }, "note": "The one ore that is left can still be offered." }
+    ]
+  }
+}
