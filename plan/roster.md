@@ -6,12 +6,12 @@ CCR is built by six AI agents: a director and five created only for this game. T
 
 | Role | Owns | First piece of work |
 | --- | --- | --- |
-| Director | Look and feel, art, shaders, README, this folder, merging | Plan, team, review of every change |
-| Combat | `src/rules/`, `src/game.js` during the split, [combat](combat.md) | Separate the fighting rules from the drawing, with tests |
+| Director | Look and feel, art, shaders, README, `src/game.js` after the split, files here that no other role owns, merging | Plan, team, review of every change |
+| Combat | `src/rules/`, `tests/rules/`, `src/game.js` until the split is merged, the shared `package.json` and test setup, [combat](combat.md) | Separate the fighting rules from the drawing, with tests |
 | Story and world | `content/`, `plan/story.md` | Story outline, first quest and dialogue as data files |
-| Server | `server/`, [Dark Zone](dark-zone.md), [economy](economy.md), [ownership](ownership.md) | Small local test server with 20 simulated players |
+| Server | `server/` with its own `package.json`, [Dark Zone](dark-zone.md), [economy](economy.md), [ownership](ownership.md) | Small local test server with 20 simulated players |
 | Interface | `plan/interface.md`, `media/interface/`, later the on-screen controls and menus | Review of today's phone screens and a layout for the coming actions |
-| Testing | `tests/cheats/`, `tools/measure/` | Baseline of size and drawing work, and a list of cheat attempts |
+| Testing | `tests/cheats/`, `tools/measure/`, automatic checks on pull requests once the first tests are merged | Baseline of size and drawing work, and a list of cheat attempts |
 
 ## How a change reaches players
 
