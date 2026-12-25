@@ -1,0 +1,24 @@
+// smooth painterly tileable materials, 512px per 4.8 world units
+import {png} from './png.mjs';import {writeFileSync} from 'fs';
+const H=(x,y,s=0)=>{let n=(x*374761393+y*668265263+s*1274126177)|0;n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967296};
+const sm=t=>t*t*(3-2*t),mix=(a,b,t)=>a+(b-a)*t,cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ss=(a,b,x)=>sm(cl((x-a)/(b-a)));
+const vn=(x,y,P,s)=>{const X=Math.floor(x),Y=Math.floor(y),f=sm(x-X),g=sm(y-Y),m=v=>((v%P)+P)%P;return mix(mix(H(m(X),m(Y),s),H(m(X+1),m(Y),s),f),mix(H(m(X),m(Y+1),s),H(m(X+1),m(Y+1),s),f),g)};
+const fbm=(u,v,P,s,o=5)=>{let a=.5,r=0,n=0;for(let i=0;i<o;i++){r+=a*vn(u*P,v*P,P,s+i);n+=a;a*=.52;P*=2}return r/n};
+const voro=(u,v,P,s,j0=.75)=>{const x=u*P,y=v*P,X=Math.floor(x),Y=Math.floor(y),m=v=>((v%P)+P)%P;let a=9,id=0,cx=0,cy=0,pts=[];for(let j=-2;j<3;j++)for(let i=-2;i<3;i++){const p=m(X+i),q=m(Y+j);const dx=X+i+.5+j0*(H(p,q,s)-.5)-x,dy=Y+j+.5+j0*(H(p,q,s+9)-.5)-y;const d=dx*dx+dy*dy;pts.push([dx,dy]);if(d<a){a=d;id=H(p,q,s+5);cx=dx;cy=dy}}let e=9;for(const[dx,dy]of pts){const ax=dx-cx,ay=dy-cy,l=Math.hypot(ax,ay);if(l>.001)e=Math.min(e,((dx+cx)*ax+(dy+cy)*ay)/2/l)}return[Math.sqrt(a),e,id,cx,cy]};
+const hx=h=>[h>>16,h>>8&255,h&255],R=(c,t)=>{t=cl(t)*(c.length-1);const i=Math.min(c.length-2,Math.floor(t)),a=hx(c[i]),b=hx(c[i+1]);return a.map((v,k)=>mix(v,b[k],t-i))},M=(a,b,t)=>a.map((v,k)=>mix(v,b[k],cl(t)));
+const CT=[0x211d26,0x3b353c,0x5a5150,0x776a61,0x948470,0xb09f84,0xcdbd9c],SL=[0x20222b,0x363a44,0x50565e,0x6d7374,0x8d9189,0xb2b3a0],CW=[0x221a1c,0x40322e,0x5e4a40,0x806650,0xa28768,0xc4ac88],MO=[0x101c16,0x1d3420,0x2f4d26,0x49692c,0x6b8a36,0x90a546],EA=[0x1b1517,0x32251f,0x4b392c,0x68503b,0x836a4e];
+const stoneSurf=(u,v,s)=>{const g=fbm(u,v,10,s,6),c=Math.abs(fbm(u,v,6,s+20,5)-.5),p=vn(u*70,v*70,70,s+3);return[g,ss(.012,.0,c),p]};
+const T=[
+ (u,v)=>{const wu=u+(fbm(u,v,8,3,3)-.5)*.03,wv=v+(fbm(u,v,8,4,3)-.5)*.03,[,e,id,cx,cy]=voro(wu,wv,13,1,.7),h=Math.pow(ss(.02,.34,e),.6);const[g,cr,p]=stoneSurf(u,v,7);let t=.24+id*.30+(g-.5)*.75+h*.18-cr*.2-(p>.84?.07:0);let c=id>.86?R(CW,t):id>.3?R(CT,t):M(R(CT,t),R(SL,t+.05),.6);const j=ss(.07,.015,e);const mo=fbm(u,v,7,21,4);c=M(c,mo>.5?R(MO,.15+g*.55):R(EA,g*.6),j);return[c,h*.75+g*.25-cr*.12]},
+ (u,v)=>{const[g,cr,p]=stoneSurf(u,v,11),b=fbm(u,v,3,15,4);let t=.18+b*.45+(g-.5)*1.05+.18-cr*.22;const li=ss(.62,.72,fbm(u,v,9,51,5));let c=M(R(CT,t),R(SL,t+.08),ss(.4,.62,fbm(u,v,4,61,3))*.55);c=M(c,R([0x6d7050,0x9a9d74,0xbab98e],g),li*.5);return[c,.35+g*.7-cr*.35-(p>.87?.14:0)]},
+ (u,v)=>{const n=8,pl=Math.floor(v*n),f=v*n-pl,g=vn(u*6+pl*3,v*110,110,3)*.5+vn(u*14,v*220,220,5)*.3+fbm(u,v,9,8)*.4,e=Math.min(f,1-f);let t=.08+g*.6+H(pl,1)*.2;t*=.35+.65*ss(.0,.08,e);return[R(CW,t),ss(0,.09,e)*.6+g*.35]},
+ (u,v)=>{const w=fbm(u,v,5,2,4)*.6,q=u*11+w*4,r=1-Math.abs(((q%1)+1)%1-.5)*2,br=ss(.6,.75,vn(u*12,v*16,48,6)),g=fbm(u,v,24,8,4);let t=Math.pow(1-r,.7)*.55+g*.45-br*.18;return[M(R([0x17110f,0x2e2220,0x4a382f,0x6c5545,0x8f755c],t),R(MO,t+.1),ss(.55,.68,fbm(u,v,4,12,4))*.75),(1-r)*.8+g*.2]},
+ (u,v)=>{const g=fbm(u,v,14,2,6),b=fbm(u,v,4,6,4),[,e,id]=voro(u,v,34,5),pb=(id>.78?1:0)*ss(.05,.16,e);return[M(R(EA,g*.8+b*.5-.2),R(CT,.2+id*.35+g*.4),pb),g*.5+pb*.45]},
+ (u,v)=>{const wu=u+(fbm(u,v,9,33,3)-.5)*.03,[,e,id,cx,cy]=voro(wu,v,21,8,.8),h=Math.pow(ss(.0,.36,e),.55),g=fbm(u,v,40,9,4);let t=.18+id*.42+(g-.5)*.4+h*.16;let c=id>.5?R(CT,t):M(R(CT,t),R(SL,t),.7);return[M(R(EA,.1),c,ss(.01,.09,e)),h*.95+g*.05]},
+ (u,v)=>{const g=fbm(u,v,18,2,6),b=fbm(u,v,5,9,4),f=vn(u*90,v*90,90,4)*.5+vn(u*150,v*150,150,5)*.5;return[R(MO,g*.75+b*.35+(f-.5)*.4-.18),g*.6+f*.4]},
+ (u,v)=>{const r=Math.floor(v*8),f=v*8-r,x=u*8+(r&1)*.5,q=x-Math.floor(x),g=fbm(u,v,24,3);return[R(SL,.2+H(Math.floor(x)%8,r,4)*.3+g*.4),1-f*.5]}];
+const N=512,W=N*4,Q=N*2,A=new Uint8ClampedArray(W*Q*4),B=new Uint8ClampedArray(W*Q*4);
+T.forEach((fn,k)=>{const ox=(k%4)*N,oy=(k>>2)*N,h=new Float32Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const[c,z]=fn((x+.5)/N,(y+.5)/N);h[y*N+x]=z;const i=((oy+y)*W+ox+x)*4;A[i]=c[0];A[i+1]=c[1];A[i+2]=c[2];A[i+3]=255}
+ const g=(x,y)=>h[((y+N)%N)*N+(x+N)%N],S=new Float32Array((N+1)*(N+1));const bl=new Float32Array(N*N);const r=7;const tmp=new Float32Array(N*N);for(let y=0;y<N;y++){let s=0;for(let i=-r;i<=r;i++)s+=g(i,y);for(let x=0;x<N;x++){tmp[y*N+x]=s/(2*r+1);s+=g(x+r+1,y)-g(x-r,y)}}for(let x=0;x<N;x++){let s=0;for(let i=-r;i<=r;i++)s+=tmp[((i+N)%N)*N+x];for(let y=0;y<N;y++){bl[y*N+x]=s/(2*r+1);s+=tmp[((y+r+1)%N)*N+x]-tmp[((y-r+N)%N)*N+x]}}
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const dx=(g(x-1,y)-g(x+1,y))*2.6+(g(x-2,y)-g(x+2,y))*1.2,dy=(g(x,y-1)-g(x,y+1))*2.6+(g(x,y-2)-g(x,y+2))*1.2,l=Math.hypot(dx,dy,1),i=((oy+y)*W+ox+x)*4;B[i]=dx/l*127+128;B[i+1]=dy/l*127+128;B[i+2]=cl(.8+(g(x,y)-bl[y*N+x])*1.3)*255;B[i+3]=255}});
+png('out/mat.png',W,Q,A);png('out/matn.png',W,Q,B);

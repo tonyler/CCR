@@ -1,0 +1,28 @@
+// ---- where to go next: one waypoint, shown on the small map and the big one
+const WAY={t:null,len:0};
+const nice=s=>s.toLowerCase().replace(/(^|[ -])[a-z]/g,m=>m.toUpperCase()).replace('Of','of');
+// the story's own next step
+function story(){const f=G.lit&&G.lit[3];if(!f)return{x:BF[3][0],z:BF[3][1]+1,id:'story',n:hero.x<4.5&&hero.z>-8?'Follow the stone road east, over the bridge':hero.x<21?'Keep to the road. The forge gate is ahead':'Rest at the bonfire by the forge gate'};
+ if(!G.felled)return{x:47.4,z:2,id:'story',n:'Go in and beat the Warden of the Forge'};return chest()||{id:'story',n:'The forge is quiet. Every chest is open'}}
+function chest(){let b=null,bd=1e9;for(const c of CH)if(!c.open){const d=Math.hypot(c.x-hero.x,c.z-hero.z)+(G.felled?0:0);if(d<bd){bd=d;b=c}}return b?{x:b.x,z:b.z+.7,c:L.inCave(b.x,b.z,b.y)?1:0,id:'chest',n:'Find the chest in '+nice(PL[where(b.x,b.z,b.y)][0]).replace(/^The /,'the ')}:null}
+const spot=i=>{const q=NM[i];return{x:q[0],z:q[1],c:q[2]===6||q[2]===7?1:0,id:'p'+q[2],n:'Go to '+nice(PL[q[2]][0]).replace(/^The /,'the '),b:nice(PL[q[2]][0])}};
+function targets(){const c=chest();return[{id:'story',b:G.felled?'Story done':'Story: the forge'},...(c?[{...c,b:'Nearest chest'}]:[]),...NM.map((_,i)=>spot(i))]}
+function setTo(id){G.to=id==='story'?null:id;goal()}
+let gTx='';function goal(){let t;if(G.state==='title'){WAY.t=null;gTx='';$('#ot').textContent='';$('#od').textContent='';return}if(G.to==='chest'){t=chest();if(!t)G.to=null}else if(G.to)t=spot(NM.findIndex(q=>'p'+q[2]===G.to));if(!t)t=story();WAY.t=t.x===undefined?null:t;if(gTx!==t.n){gTx=t.n;$('#ot').textContent=t.n}$('#obj').classList.toggle('free',!WAY.t)}
+let gdT=0;
+function guide(raw){gdT-=raw;if(gdT>0||G.state!=='play')return;gdT=.2;goal();const T=WAY.t;let m='';if(T){const d=WAY.len=Math.hypot(T.x-hero.x,T.z-hero.z);if(G.to&&G.to!=='chest'&&d<2.4&&!!T.c===!!inn1()){G.to=null;goal()}else m=Math.round(d)+' m'}if($('#od').textContent!==m)$('#od').textContent=m;mini()}
+// ---- the small round map, and the big one
+const CAV=(x,s,x0,z0)=>{x.lineCap=x.lineJoin='round';for(const c of L.CAVES){for(const[w,col]of[[1.1,'#120d16'],[0,'#7a6550']])for(let i=0;i<c.p.length-1;i++){const a=c.p[i],b=c.p[i+1];x.strokeStyle=col;x.lineWidth=((a[3]+b[3])*.85+w)*s;x.beginPath();x.moveTo((a[0]-x0)*s,(a[1]-z0)*s);x.lineTo((b[0]-x0)*s,(b[1]-z0)*s);x.stroke()}}};
+const heroMark=(x,p,q,r)=>{const a=Math.atan2(hero.az||0,hero.ax||hero.face);x.save();x.translate(p,q);x.rotate(a);x.beginPath();x.moveTo(r*1.35,0);x.lineTo(-r*.9,r*.9);x.lineTo(-r*.45,0);x.lineTo(-r*.9,-r*.9);x.closePath();x.lineWidth=r*.7;x.lineJoin='round';x.strokeStyle='#120d16';x.stroke();x.fillStyle='#fff';x.fill();x.restore()};
+const goalMark=(x,p,q,r)=>{x.beginPath();x.arc(p,q,r,0,7);x.fillStyle='#120d16';x.fill();x.beginPath();x.arc(p,q,r*.68,0,7);x.fillStyle='#ffc34d';x.fill()};
+function mini(){if(!mapI)return;const v=$('#mm'),x=v.getContext('2d'),N=v.width,{c,s,x0,z0}=mapI,U1=34,k=N/U1,X0=hero.x-U1/2,Z0=hero.z-U1/2;x.setTransform(1,0,0,1,0,0);x.fillStyle='#17121d';x.fillRect(0,0,N,N);x.imageSmoothingEnabled=true;x.drawImage(c,(X0-x0)*s,(Z0-z0)*s,U1*s,U1*s,0,0,N,N);if(inn1()){x.fillStyle='#120d16b0';x.fillRect(0,0,N,N);CAV(x,k,X0,Z0)}
+ const P2=(a,b)=>[(a-X0)*k,(b-Z0)*k];if(WAY.t){let[p,q]=P2(WAY.t.x,WAY.t.z);const dx=p-N/2,dy=q-N/2,d=Math.hypot(dx,dy),m=N/2-16;if(d>m){p=N/2+dx/d*m;q=N/2+dy/d*m}goalMark(x,p,q,13)}heroMark(x,N/2,N/2,11)}
+let mapPt=[];function bigMap(){const v=$('#mc'),{c,s,x0,z0}=mapI;v.width=c.width;v.height=c.height;const x=v.getContext('2d'),f=c.width/Math.max(220,v.getBoundingClientRect().width||c.width);x.drawImage(c,0,0);if(inn1()||WAY.t&&WAY.t.c)CAV(x,s,x0,z0);const P2=(a,b)=>[(a-x0)*s,(b-z0)*s];
+ BF.forEach(([a,b],i)=>{if(!G.lit[i])return;const[p,q]=P2(a,b),r=f*.9;x.fillStyle='#120d16';x.beginPath();x.arc(p,q,6*r,0,7);x.fill();x.fillStyle='#ff9a3c';x.beginPath();x.moveTo(p-3.4*r,q+3*r);x.quadraticCurveTo(p-3*r,q-1.5*r,p,q-5*r);x.quadraticCurveTo(p+3*r,q-1.5*r,p+3.4*r,q+3*r);x.fill()});
+ mapPt=[];const fs=Math.round(10.5*f);x.textAlign='center';x.textBaseline='middle';x.font='600 '+fs+'px "Palatino Linotype",Palatino,Georgia,serif';x.lineJoin='round';for(let n=0;n<NM.length;n++){const[a,b,i]=NM[n],w=nice(PL[i][0]).replace(/^The /,''),tw=x.measureText(w).width;let[p,q]=P2(a,b);p=cl(p,tw/2+4*f,v.width-tw/2-4*f);q+=(MO[i]||0)*f;mapPt.push([p,q,'p'+i]);x.lineWidth=3*f;x.strokeStyle='#120d16dd';x.strokeText(w,p,q);x.fillStyle=WAY.t&&WAY.t.id==='p'+i?'#ffc34d':seen[i]?'#fff1cf':'#c9bda6';x.fillText(w,p,q)}
+ for(const h of CH)if(h.open){const[p,q]=P2(h.x,h.z);x.fillStyle='#e6c67c';x.fillRect(p-3*f,q-2*f,6*f,4*f)}if(WAY.t&&WAY.t.x!==undefined)goalMark(x,...P2(WAY.t.x,WAY.t.z),6*f);heroMark(x,...P2(hero.x,hero.z),5.5*f);
+ const box=$('#to'),cur=G.to||'story';box.textContent='';for(const t of targets()){const b=document.createElement('button');b.textContent=t.b;b.className=t.id===cur?'on':'';b.dataset.t=t.id;box.append(b)}}
+const MO={0:11,2:-12,3:-11,4:-3,6:7};
+function toggleMap(){if(G.state!=='play')return;G.map=!G.map;$('#map').classList.toggle('on',!!G.map);if(!G.map)return;goal();if(mapI)bigMap()}
+function mapKeys(){const re=()=>{goal();bigMap()};$('#map').addEventListener('pointerdown',e=>{if(e.target.id==='map'){toggleMap()}});$('#cl').addEventListener('click',()=>G.map&&toggleMap());$('#to').addEventListener('click',e=>{const t=e.target.dataset.t;if(t){setTo(t);re()}});
+ $('#mc').addEventListener('click',e=>{const r=e.target.getBoundingClientRect(),k=e.target.width/r.width,x=(e.clientX-r.left)*k,y=(e.clientY-r.top)*k;let b=null,bd=46*k;for(const[p,q,i]of mapPt){const d=Math.hypot((p-x)*.6,q-y);if(d<bd){bd=d;b=i}}if(b){setTo(b);re()}})}
