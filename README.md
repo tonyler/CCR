@@ -16,7 +16,7 @@ This is an early prototype, shared to get honest opinions on the idea before mor
 |---|---|---|---|
 | Move | WASD or arrow keys | Left thumb | Left stick |
 | Attack | Click or J | Attack | X or RB |
-| Roll | Space or Shift | Roll | B |
+| Roll. Hold to sprint | Space or Shift | Roll | B |
 | Block: hold. Parry: press just before a blow lands | Right click or K | Block | LB |
 | Heal | F | Flask | Y |
 | Rest, open, read | E | Button appears when close | A |
@@ -28,10 +28,11 @@ This is an early prototype, shared to get honest opinions on the idea before mor
 ## What is in it now
 
 - **One connected map**, walked in every direction with no loading between areas: riverside, autumn woods, snow and ice, a crystal cave and a lava forge. Caves have more than one way out.
-- **Fighting** with three-hit combos, a dodge roll, stamina and limited healing. Attacks are announced before they land.
+- **Fighting** with three-hit combos, a dodge roll, sprint, block, parry, stamina and limited healing. Attacks are announced before they land.
 - **Five opponents:** hollow soldiers, archers, shield bearers, wolves and one boss, the Warden of the Forge.
 - **Kael**, a companion who follows and fights beside you.
 - **Bonfires** to rest at and return to, chests, signs, and a map where you choose your next place.
+- **Sparring** with Kael and wooden swords, for practice: [add `?spar` to the address](https://tonyler.github.io/CCR/?spar). It will open the story later.
 - **Mirror-like water** that ripples when you wade through it.
 
 | | |

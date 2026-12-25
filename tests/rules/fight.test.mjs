@@ -164,8 +164,7 @@ test('the same dice give the same fight, other dice another', async () => {
 test('actions last as long as their pictures', () => {
   const { atlas } = JSON.parse(fs.readFileSync(new URL('../../assets/assets.json', import.meta.url)));
   for (const t in DUR) for (const a in DUR[t]) if (!FIT[t]?.[a] && a !== 'open') assert.equal(DUR[t][a], atlas[t].d[a], `${t} ${a}`);
-  const elsewhere = ['kneel', 'sky_vow', 'slump', 'block', 'block_hit', 'open']; // cutscenes, and the shield, which src/poses.js shows
-  for (const t in atlas) for (const a in atlas[t].d) if (t !== 'arrow' && !elsewhere.includes(a)) assert.ok(DUR[t][a], `${t} ${a} is drawn but has no length`);
+  for (const t in atlas) for (const a in atlas[t].d) if (t !== 'arrow') assert.ok(DUR[t][a], `${t} ${a} is drawn but has no length`);
 });
 test('every action has a picture at every moment, and a swing shows its blow when it lands', () => {
   const { atlas } = JSON.parse(fs.readFileSync(new URL('../../assets/assets.json', import.meta.url)));
@@ -173,8 +172,6 @@ test('every action has a picture at every moment, and a swing shows its blow whe
     const [b, u] = pose(t, a, s);
     assert.ok(atlas[t][b + 0] && u >= 0 && u <= atlas[t].d[b] + .01, `${t} ${a} at ${s}: ${b} ${u}`);
   }
-  for (const [a, b] of [['parry', 'parry'], ['deflect', 'parry'], ['guard', 'block'], ['jolt', 'block_hit'], ['joltBig', 'block_hit'], ['broken', 'open']])
-    for (let s = 0; s < .9; s += .05) assert.equal(pose('hero', a, s)[0], b, `${a} shows the shield's own picture`);
   for (const [a, hit] of [['atk1', .075], ['atk2', .075], ['atk3', .15]]) near(pose('hero', a, ATK.hero[a].hit)[1], hit); // where the drawn blade meets
 });
 test('what the game draws from a report names every part of it that it uses', () => {

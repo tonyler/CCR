@@ -3,6 +3,7 @@ import { FOES } from './places.mjs';
 
 export const dice = seed => () => (seed = seed * 16807 % 2147483647) / 2147483647;
 const none = [0, 0, 0], KINDS = ['hollow', 'archer', 'sentinel', 'wolf', 'warden'];
+const tap = s => { s.press('roll'); s.release('roll'); }; // rolls, and does not run on
 const SPOT = [-38, 2.5]; // open, level, dry ground in the west
 
 // hero at SPOT; Kael is taken out unless the fight wants him
@@ -17,7 +18,7 @@ const attack = (kind, a, dist, roll) => ({ steps: 300, setup(s) { setup(s, [[kin
   const e = s.E[1];
   if (i === 1) { e.a = 'idle'; e.back = false; e.face = -1; e.tg = s.hero; if (kind === 'archer') { e.play(a); e.did = new Set(); } else s.swing(e, a); }
   if (i > 1) e.cd = 99;
-  if (i === roll) s.press('roll');
+  if (i === roll) tap(s);
   return none;
 } });
 
@@ -28,9 +29,9 @@ for (const [k, a, d] of ATTACKS) {
   scenarios[`${k} ${a}`] = attack(k, a, d);
   for (const r of [20, 40, 50, 75, 90, 95]) scenarios[`${k} ${a}, roll at step ${r}`] = attack(k, a, d, r);
 }
-scenarios['stamina: roll until empty, then wait'] = { steps: 900, setup(s) { setup(s, []); }, play(s, i) { if (i < 500 && i % 5 === 0) s.press('roll'); return i < 250 ? [1, 0, 1] : [-1, 0, 1]; } };
+scenarios['stamina: roll until empty, then wait'] = { steps: 900, setup(s) { setup(s, []); }, play(s, i) { if (i < 500 && i % 5 === 0) tap(s); return i < 250 ? [1, 0, 1] : [-1, 0, 1]; } };
 scenarios['stamina: attack until empty, then wait'] = { steps: 1200, setup(s) { setup(s, []); }, play(s, i) { if (i < 800 && i % 5 === 0) s.press('atk'); return none; } };
-scenarios.flask = { steps: 900, setup(s) { setup(s, []); s.hero.hp = 20; }, play(s, i) { if (i % 150 === 5) s.press('flask'); if (i === 315) s.press('roll'); return i > 100 ? [.5, .5, .7] : none; } };
+scenarios.flask = { steps: 900, setup(s) { setup(s, []); s.hero.hp = 20; }, play(s, i) { if (i % 150 === 5) s.press('flask'); if (i === 315) tap(s); return i > 100 ? [.5, .5, .7] : none; } };
 scenarios['death of the hero'] = { steps: 900, setup(s) { setup(s, [['hollow', 1.4, 0], ['sentinel', -1.6, 0]], { hp: 40 }); }, play: () => none };
 scenarios['Warden under half health leaps'] = { steps: 1500, setup(s) { setup(s, [['warden', 5, 0]], { hp: 400 }); s.E[1].hp = 300; }, play: () => none };
 scenarios['Warden falls'] = { steps: 1200, setup(s) { setup(s, [['warden', 1.8, 0], ['archer', 6, 0]], { hp: 4000 }); s.E[1].hp = 60; }, play(s, i) { if (i % 12 === 0) s.press('atk'); return none; } };
@@ -54,10 +55,20 @@ function brawl(n, at, world) {
   }, play(s) {
     if (hold-- <= 0) { hold = 15 + r() * 90; const a = r() * 6.283, m = r() < .25 ? 0 : .3 + r() * .7; w = m ? [Math.cos(a) * m, Math.sin(a) * m, m] : none; }
     const q = r();
-    if (q < .05) s.press('atk'); else if (q < .058) s.press('roll'); else if (q < .06) s.press('flask'); else if (q < .07) s.press('block'); else if (q < .085) s.release('block');
+    if (q < .05) s.press('atk'); else if (q < .058) tap(s); else if (q < .06) s.press('flask'); else if (q < .07) s.press('block'); else if (q < .085) s.release('block');
     return w;
   } };
 }
+
+// sprint, the other ways to defend, and sparring
+scenarios['sprint until empty, then wait'] = { steps: 1200, setup(s) { setup(s, []); }, play(s, i) { if (i === 5) s.press('roll'); if (i === 900) s.release('roll'); if (i === 1000) s.press('roll'); return i < 600 ? [1, 0, 1] : [-.6, .8, 1]; } };
+scenarios['sprint with Kael, away from a Hollow and back into it'] = { steps: 900, setup(s) { setup(s, [['hollow', -3, 0]], { kael: true }); }, play(s, i) { if (i === 5 || i === 420) s.press('roll'); if (i === 300 || i === 600) s.release('roll'); if (i > 600 && i % 50 === 0) s.press('atk'); return i < 300 ? [1, 0, 1] : i < 600 ? [-1, 0, 1] : none; } };
+for (const gear of ['two', 'wood']) for (const how of ['parry', 'block']) { const c = scenarios[`hollow atk1, ${how}`]; scenarios[`hollow atk1, ${how}, ${gear}`] = { ...c, setup(s) { c.setup(s); s.hero.gear = gear; } }; }
+scenarios['sparring with random buttons'] = { steps: 6000, seed: 31, setup(s) { setup(s, [], { kael: true }); s.startSpar(); this.r = dice(77); }, play(s) {
+  const q = this.r(), d = s.kael.x - s.hero.x;
+  if (q < .012) s.press('atk'); else if (q < .018) tap(s); else if (q < .03) s.press('block'); else if (q < .05) s.release('block');
+  return Math.abs(d) > 1.6 ? [Math.sign(d), 0, 1] : none;
+} };
 
 const T = 1 / 120;
 // plays one, calling look after every step

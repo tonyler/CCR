@@ -2,11 +2,12 @@
 // so the browser and a server can run the same rules, and a test can repeat a fight exactly.
 import { ai, type Spot } from './ai.ts';
 import { Body } from './body.ts';
-import { BUFFER, HERO, KAEL, STAMINA, TY, type Foe } from './data.ts';
+import { BUFFER, GUARD, HERO, KAEL, STAMINA, TY, type Foe, type Gear } from './data.ts';
 import type { Event } from './events.ts';
 import { atkStep, shotGone, stepShots, stepWaves, type Shot, type Wave } from './fight.ts';
 import { DECKS, ground, groundOrDeck, mix, ss, type Around } from './ground.ts';
 import { heroStep } from './hero.ts';
+import { alarm, learn, startSpar, stopSpar, watch, type Spar } from './spar.ts';
 
 export type Button = 'atk' | 'roll' | 'block' | 'flask' | 'use';
 export type Wish = [x: number, z: number, amount: number]; // where the stick points, and how far, 0 to 1
@@ -31,26 +32,44 @@ export class Sim {
   buf: Button | '' = '';
   bufT = 0;
   hold = false; // the block button is down
+  down = false; // the roll button is down
+  run = false; // and its roll goes on into a sprint
+  spar: Spar | null = null; // sparring with Kael
+  gear0: Gear = 'shield'; // what the hero carried before sparring
   ly = 99; // height of whoever is acting
 
   constructor(o: { rnd: () => number; around?: Around; on?: (ev: Event) => void }) {
     this.rnd = o.rnd;
     this.around = o.around || (() => []);
-    this.on = o.on || (() => {});
+    const on = o.on || (() => {});
+    this.on = ev => { on(ev); learn(this, ev); };
   }
 
   // a press a little too early is kept until the current move lets go of the player
-  press(k: Button) { this.buf = k; this.bufT = BUFFER; if (k === 'block') this.hold = true; }
-  // only the block button cares about being let go
-  release(k: Button) { if (k === 'block') this.hold = false; }
+  press(k: Button) { this.buf = k; this.bufT = BUFFER; if (k === 'block') this.hold = true; if (k === 'roll') this.down = true; }
+  // only block and roll care about being let go
+  release(k: Button) { if (k === 'block') this.hold = false; if (k === 'roll') this.down = this.run = false; }
+
+  // change what the hero defends with. Not in a fight, not in the middle of a move, not while sparring
+  equip(g: Gear): boolean {
+    const h = this.hero;
+    if (this.spar || h.dead || h.busy || alarm(this)) return false;
+    h.gear = g;
+    return true;
+  }
+  startSpar(): boolean { return startSpar(this); }
+  stopSpar() { stopSpar(this); }
 
   // a new life: hero and Kael, nobody else yet
-  begin(hero: { x: number; z: number; hp?: number; fl?: number }, kael: { x: number; z: number }) {
+  begin(hero: { x: number; z: number; hp?: number; fl?: number; gear?: Gear }, kael: { x: number; z: number }) {
+    stopSpar(this);
+    this.run = false;
     for (const e of this.E) this.on({ k: 'gone', e });
     this.E = [];
     for (const o of [...this.shots]) shotGone(this, o);
     this.waves = []; this.crumbs.length = 0; this.ly = 99; this.kills = 0; this.slow = 0;
     this.hero = new Body(this, 'hero', hero.x, hero.z, { hp: hero.hp ?? HERO.hp, team: 0, st: STAMINA.max, fl: hero.fl ?? HERO.flasks });
+    this.hero.gear = hero.gear ?? 'shield';
     this.kael = new Body(this, 'kael', kael.x, kael.z, { hp: KAEL.hp, team: 0 });
     this.put(this.hero, hero.x, hero.z);
     this.put(this.kael, kael.x, kael.z);
@@ -107,7 +126,7 @@ export class Sim {
         e.steer(0, 0, dt, 20);
         if (e !== hero && e.t >= e.dur) { e.dt += dt; if (e.team) e.alpha = 1 - (e.type === 'warden' ? ss(3, 6, e.dt) : ss(1.0, 2.4, e.dt)); }
       } else {
-        if ((e.busy || e.a === 'stop' || e.a === 'rst') && e.t >= e.dur) e.play(e === hero && this.hold && e.a.startsWith('jolt') ? 'guard' : e.a === 'roll' ? e === hero && wish[2] ? 'rgo' : 'rst' : 'idle');
+        if ((e.busy || e.a === 'stop' || e.a === 'rst') && e.t >= e.dur) if (e === hero && this.hold && e.a.startsWith('jolt')) e.play('guard', GUARD.up); else e.play(e.a === 'roll' ? e === hero && wish[2] ? 'rgo' : 'rst' : 'idle');
         if (e === hero) heroStep(e, dt, wish);
         else if (this.state === 'play' || this.state === 'dead' && e.team) ai(e, dt);
         else if (!e.busy) e.move(0, 0, 0, dt);
@@ -137,5 +156,6 @@ export class Sim {
     }
     stepShots(this, dt);
     stepWaves(this, dt);
+    watch(this);
   }
 }

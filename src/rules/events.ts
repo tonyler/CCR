@@ -1,6 +1,6 @@
 // What the rules report. The game draws and plays sound from these; a server could send them on.
 // They are handed over the moment they happen, so everything on `e` is as it was right then.
-import type { Attack } from './data.ts';
+import type { Attack, Lesson } from './data.ts';
 import type { Body } from './body.ts';
 import type { Shot, Source } from './fight.ts';
 
@@ -11,6 +11,7 @@ export type Event =
   | { k: 'turn'; e: Body; s: number } // turned round on its feet; s is the new side
   | { k: 'halt'; e: Body; v: number } // stopped from this speed
   | { k: 'roll'; e: Body }
+  | { k: 'sprint'; e: Body } // a held roll runs on
   | { k: 'tired'; e: Body } // not enough stamina for what was pressed
   | { k: 'raise'; e: Body } // the shield comes up, and may parry
   | { k: 'parry'; e: Body; from: Source; c: Blow; dmg: number; open: boolean } // a blow turned away; open when it leaves the attacker open
@@ -29,6 +30,7 @@ export type Event =
   | { k: 'land'; o: Shot } // an arrow meets the ground
   | { k: 'notice'; e: Body } // an enemy sees someone
   | { k: 'growl'; e: Body }
+  | { k: 'spar'; lesson: Lesson | 'done' | 'stop'; n: number; need: number } // sparring: a lesson starts, moves on, or all of it ends
   | { k: 'vanish'; e: Body }; // Kael is about to catch up in one jump
 
 export type Blow = Pick<Attack, 'kb' | 'st' | 'hit' | 'wt' | 'big' | 'up'> & { low?: 1 }; // low: runs along the ground, cannot be parried

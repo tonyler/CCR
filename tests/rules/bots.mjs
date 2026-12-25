@@ -20,7 +20,7 @@ export const spam = () => s => { const e = nearest(s); if (!e) return [0, 0, 0];
 export const hitAndRoll = () => { let n = 0; return (s, i) => {
   const h = s.hero, e = nearest(s); if (!e) return [0, 0, 0];
   if (Math.hypot(e.x - h.x, e.z - h.z) > SWING[e.type] + .4) return to(h, e, SWING[e.type] - .3);
-  if (i % 40 === 0) { if (++n % 3) s.press('atk'); else { s.press('roll'); return away(h, e); } }
+  if (i % 40 === 0) { if (++n % 3) s.press('atk'); else { s.press('roll'); s.release('roll'); return away(h, e); } }
   return n % 3 ? [0, 0, 0] : away(h, e);
 }; };
 // Holds the shield up and only strikes back now and then
@@ -42,7 +42,7 @@ export const careful = (how, r, off = how === 'parry' ? .12 : .08, keep = false)
     if (!c) done = null;
     else if (done !== c && e.t < c.hit) { done = c; act = how === 'block' && wave ? 'roll' : how; at = s.t + c.hit - e.t - LEAD[act] + (r() - .5) * 2 * off; }
     if (at && s.t >= at) {
-      at = 0; s.press(act === 'roll' ? 'roll' : 'block');
+      at = 0; s.press(act === 'roll' ? 'roll' : 'block'); s.release('roll'); // a tap
       if (act === 'parry') up = s.t + .05; else if (act === 'block') up = s.t + .5;
       if (act === 'roll') return [Math.sign(e.x - h.x) || 1, 0, 1];
     }

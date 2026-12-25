@@ -7,7 +7,8 @@
 - Equipment changes stats. XP and skill trees are [undecided](README.md). Separate a weapon's attack speed, stamina use per hit, reach and effects. Support one-handed and two-handed use where applicable.
 - Both stances are supported, in the style of Dark Souls: one-handed (weapon and shield) and two-handed. The player chooses in the inventory as part of the loadout. One-handed sword and shield is the default test loadout for block and parry.
 - The stance changes only in the inventory, never during a fight. It is part of the loadout, so it is locked in the Dark Zone.
-- A two-handed weapon has a weak block: it stops less damage and costs more stamina than a shield. It cannot parry. Parry belongs to the shield. Exact numbers come from testing.
+- A two-handed weapon has a weak block: it stops less damage and costs more stamina than a shield. It cannot parry. Exact numbers come from testing.
+- Parry belongs to the shield, with one exception: the wooden training sword blocks and parries by itself, because Hero and Kael start in Varnholde without armor or shields.
 - No passive shield protection from carrying a shield on the back. A shield parry can cost some health based on shield protection and stamina based on the enemy weapon.
 - Snapshot the equipped items and resulting power on Dark Zone entry. The player cannot equip loot or substitute items during the run. See [run rules](dark-zone.md).
 
@@ -17,7 +18,7 @@ Every number is in `src/rules/data.ts`. Times are in seconds.
 
 **Commitment.** A started attack is finished. It can be left only late in its recovery: the light blows from .42 for a roll or the shield and from .38 for the next blow, the third blow from .70 for anything. A roll can become an attack or a block from .40 and another roll only at its end, .46. Drinking takes 1 second and holds until .92. A press up to .18 early is remembered.
 
-**Shield.** One input. Pressing it opens a parry, holding it keeps the shield up. Keyboard K, right mouse button, gamepad LB. For touch, any element with `data-k="block"` works; there is no such button on the screen yet.
+**Shield.** One input. Pressing it opens a parry, holding it keeps the shield up. Keyboard K, right mouse button, gamepad LB. On a phone, the Block button. It has a bright ring for as long as a press would parry.
 
 | Moment after the press | What happens |
 |---|---|
@@ -29,10 +30,22 @@ Every number is in `src/rules/data.ts`. Times are in seconds.
 - **Parry.** No damage, 20% of the stamina a block would cost, and the attacker stands open: Hollow 1.3, archer 1.3 (arrows are turned away too, which does not open an archer far off), wolf 1.2, Sentinel 1.5. Open enemies take 35% more damage.
 - **Warden.** A parry ends his blow, fills his stagger by 80 of 150 and gives 25 stamina. Two parries, or one and enough damage, open him for 1.6. The shock wave of his slam can be blocked, not parried. Whoever the hammer itself struck is spared the wave.
 - **Block.** Front half only. Walking 1.5 m/s. The shield takes 90% of the damage and 40% of the weight; the rest of the weight is stamina.
-- **Guard break.** When a block costs more stamina than is left: half the damage comes through and the player stands open for .9. It leaves the player spent to nothing, see Stamina.
+- **Guard break.** When a block costs more stamina than is left: half the damage comes through and the player stands open for .9. It leaves the player spent to nothing, see Stamina. The same for every kind of gear.
 - **Stamina.** Nothing comes back during an attack, roll, drink, parry or guard break, nor for .6 after. Then 26 a second, a fifth of that behind the shield. Spent to nothing, also by a broken guard: 1 second of rest, and no move that costs stamina until 15 is back. The shield cannot be raised either.
 
-These are the rules of the default stance, one-handed sword and shield. The shield's protection and stability are one set of values (`SHIELD`), so gear and the two-handed stance can bring their own. The two-handed stance is not built yet.
+**What you defend with** (`GEAR`):
+
+| | Damage stopped by a block | Weight it takes (the rest is stamina) | Parry |
+|---|---|---|---|
+| Shield, one-handed weapon | 90% | 40% | Yes |
+| Two-handed weapon | 60% | 15% | No, the button only blocks |
+| Wooden sword | 50% | 10% | Yes, same timing as the shield |
+
+It changes only with free hands and no enemy near (`Sim.equip`). There is no inventory yet, so players always have the shield outside sparring. Attack speed and damage do not depend on it yet.
+
+**Sprint.** Hold Roll: the roll starts on the press and runs on into a sprint at 6.2 m/s (running is 4.4) for 18 stamina a second. It ends on release, when the stick is let go, during any other move, and at no stamina. After running out, a new press is needed. Kael keeps up.
+
+**Sparring.** Hero against Kael with wooden swords (`src/rules/spar.ts`). Blows push and stagger but take no health; stamina is real. Lessons in order: hit 3 times, block 2, parry 2, roll through 2. Kael stands still for the first, then swings every 1.6 with .5 of warning. A parry opens him for 1. After the last lesson it goes on until stopped. An enemy coming near stops it at once. Try it with `?spar` in the address. Kael's lines are placeholders for the story.
 
 ## Tuning, before and after
 
@@ -79,6 +92,6 @@ Test a light and a heavy incoming attack against the same shield, then repeat wi
 
 ## Open
 
-- Parry, block and stamina are defined above for sword and shield, and need a playtest by people. Still open: the numbers of the two-handed stance.
+- Parry, block and stamina are defined above and need a playtest by people. Still open: a picture of its own for the guard (it borrows frames of the first swing).
 - Set gear power weights only after testing reach, effects, burst damage and protection together. A cheap armor set must not hide an overpowering weapon.
 - Decide Kael's role in competitive areas, if any. Avoid assuming solo companion behavior transfers to PvP.

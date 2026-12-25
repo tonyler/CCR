@@ -1,10 +1,11 @@
 // What the player's buttons and stick do.
 import type { Body } from './body.ts';
-import { ATK, CUT, GUARD, HERO, PARRY, RUN, STAMINA } from './data.ts';
+import { ATK, CUT, GEAR, GUARD, HERO, PARRY, RUN, SPRINT, STAMINA } from './data.ts';
 import { swing } from './fight.ts';
 import { depth, mix, ss } from './ground.ts';
 import { faceThreat, guarding, spend } from './shield.ts';
 import type { Wish } from './sim.ts';
+import { against } from './spar.ts';
 
 // where a blow goes: the stick decides; without it, straight ahead, or at the nearest enemy if nobody is ahead
 function aim(h: Body, mx: number, mz: number, ml: number) {
@@ -14,7 +15,7 @@ function aim(h: Body, mx: number, mz: number, ml: number) {
   };
   if (ml) set(mx, mz, 1.5); else { const w = h.vw; h.back = false; h.vw = w; }
   let bd = 2.3, b: Body | null = null;
-  for (const o of h.sim.E) if (o.team && !o.dead && Math.abs(o.y - h.y) < 1.2) {
+  for (const o of h.sim.E) if (o !== h && against(h.sim, h, o) && !o.dead && Math.abs(o.y - h.y) < 1.2) {
     const X = o.x - h.x, Z = o.z - h.z, al = X * h.ax + Z * h.az, la = Math.abs(h.vw ? X : Z);
     if (al > -.3 && al < 2.8 && la < 1.05) return;
     const d = Math.hypot(X, Z);
@@ -36,6 +37,7 @@ function breathe(h: Body, dt: number) {
 export function heroStep(h: Body, dt: number, [mx, mz, ml]: Wish) {
   const sim = h.sim;
   breathe(h, dt);
+  if (h.ex) sim.run = false; // spent to nothing: only a new roll sprints again
   h.inv = Math.max(0, h.inv - dt);
   if (h.a === 'parry' && h.t >= PARRY.to && !h.wh) { // the parry caught nothing
     h.pr = sim.t + PARRY.again;
@@ -45,10 +47,11 @@ export function heroStep(h: Body, dt: number, [mx, mz, ml]: Wish) {
 
   const was = h.a, free = !h.busy, cut = CUT[h.a], can = (k: 'atk' | 'roll' | 'block' | 'walk') => free || !!cut && h.t >= (cut[k] ?? Infinity);
   const b = sim.buf, move = b === 'atk' || b === 'roll' || b === 'block' ? b : '', ready = !h.ex && h.st > STAMINA.low;
-  if (move && can(move) && !ready) { sim.buf = ''; sim.on({ k: 'tired', e: h }); }
+  if (move && can(move) && !ready) { sim.buf = ''; sim.run = false; sim.on({ k: 'tired', e: h }); }
   else if (move === 'roll' && can('roll')) {
     sim.buf = '';
     spend(h, STAMINA.cost.roll);
+    sim.run = sim.down && !h.ex; // still held: this roll runs on
     h.rx = ml ? mx / ml : h.face; h.rz = ml ? mz / ml : 0;
     const up = ml ? Math.abs(h.rz) > Math.abs(h.rx) * 1.5 : !!h.vw;
     if (!ml && h.vw) { h.rx = 0; h.rz = h.az; }
@@ -66,7 +69,7 @@ export function heroStep(h: Body, dt: number, [mx, mz, ml]: Wish) {
     swing(h, n, Math.max(Math.abs(mx), Math.abs(mz)));
   } else if (move === 'block' && can('block')) {
     sim.buf = '';
-    if (sim.t >= h.pr) { // too soon after a miss, and the shield only comes up below, without a parry
+    if (sim.t >= h.pr && GEAR[h.gear].parries) { // too soon after a miss, or nothing to parry with: the guard comes up below
       faceThreat(h, mx, mz, ml);
       spend(h, STAMINA.cost.parry);
       h.play('parry'); h.wh = false;
@@ -84,7 +87,17 @@ export function heroStep(h: Body, dt: number, [mx, mz, ml]: Wish) {
     const q = h.t, v = q < .07 ? mix(h.v0, 8.7, ss(-.03, .07, q)) : RUN * .96 + (8.7 - RUN * .96) * (1 - ss(.07, .46, q));
     const e = ml ? 1 : 1 - ss(.24, .50, q) * .80, w = !h.br && depth(h.x, h.z, sim.ly) > .06 ? .85 : 1;
     h.vx = h.rx * v * e * w; h.vz = h.rz * v * e * w;
-  } else if (!h.busy) h.move(mx, mz, RUN, dt);
+  } else if (!h.busy) {
+    const on = sim.run && !h.ex && ml >= SPRINT.tilt;
+    if (on && !h.sprint) sim.on({ k: 'sprint', e: h });
+    h.sprint = on;
+    h.move(mx, mz, on ? SPRINT.speed : RUN, dt);
+    if (on) {
+      spend(h, SPRINT.drain * dt);
+      h.rd = h.ex ? STAMINA.empty.delay : STAMINA.delay;
+      if (h.ex) { sim.run = h.sprint = false; sim.on({ k: 'tired', e: h }); } // out of breath: on at a run, and only a new roll sprints again
+    }
+  }
   else if (h.a === 'drink') h.move(mx, mz, HERO.sipWalk, dt);
   else if (h.a === 'guard') h.move(mx, mz, GUARD.walk, dt);
   else h.steer(0, 0, dt, 30);
