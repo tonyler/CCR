@@ -1,4 +1,4 @@
-// Plays a share of the fights again and compares them with golden.json, which the game wrote before the rules moved out.
+// Plays a share of the fights again and compares them with golden.json, which `record.mjs --write` wrote when the fights last changed on purpose.
 // Shared out over golden-*.test.mjs so they run at the same time.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -11,7 +11,7 @@ const golden = JSON.parse(fs.readFileSync(new URL('./golden.json', import.meta.u
 const words = s => s.split(/[ ,]+/);
 export function share(n) {
   if (n === 0) test('golden.json has every fight', () => assert.deepEqual(Object.keys(golden), Object.keys(scenarios)));
-  for (const name of Object.keys(scenarios).filter((_, i) => i % SHARES === n)) test('as before: ' + name, () => {
+  for (const name of Object.keys(scenarios).filter((_, i) => i % SHARES === n)) test('as recorded: ' + name, () => {
     const now = record(newGame, name), was = golden[name];
     assert.deepEqual(now.log, was.log);
     assert.equal(now.poses.length, was.poses.length);

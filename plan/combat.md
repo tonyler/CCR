@@ -11,6 +11,64 @@
 - No passive shield protection from carrying a shield on the back. A shield parry can cost some health based on shield protection and stamina based on the enemy weapon.
 - Snapshot the equipped items and resulting power on Dark Zone entry. The player cannot equip loot or substitute items during the run. See [run rules](dark-zone.md).
 
+## Rules now in the game
+
+Every number is in `src/rules/data.ts`. Times are in seconds.
+
+**Commitment.** A started attack is finished. It can be left only late in its recovery: the light blows from .42 for a roll or the shield and from .38 for the next blow, the third blow from .70 for anything. A roll can become an attack or a block from .40 and another roll only at its end, .46. Drinking takes 1 second and holds until .92. A press up to .18 early is remembered.
+
+**Shield.** One input. Pressing it opens a parry, holding it keeps the shield up. Keyboard K, right mouse button, gamepad LB. For touch, any element with `data-k="block"` works; there is no such button on the screen yet.
+
+| Moment after the press | What happens |
+|---|---|
+| 0 to .04 | Shield on its way up |
+| .04 to .22 | A blow from the front is parried |
+| .22 to .62 | Missed: open and stuck, unless the button is still held, then the shield is up and blocks |
+| .62 | Free again. A press within .4 only blocks |
+
+- **Parry.** No damage, 20% of the stamina a block would cost, and the attacker stands open: Hollow 1.3, archer 1.3 (arrows are turned away too, which does not open an archer far off), wolf 1.2, Sentinel 1.5. Open enemies take 35% more damage.
+- **Warden.** A parry ends his blow, fills his stagger by 80 of 150 and gives 25 stamina. Two parries, or one and enough damage, open him for 1.6. The shock wave of his slam can be blocked, not parried. Whoever the hammer itself struck is spared the wave.
+- **Block.** Front half only. Walking 1.5 m/s. The shield takes 90% of the damage and 40% of the weight; the rest of the weight is stamina.
+- **Guard break.** When a block costs more stamina than is left: half the damage comes through and the player stands open for .9.
+- **Stamina.** Nothing comes back during an attack, roll, drink, parry or guard break, nor for .6 after. Then 26 a second, a fifth of that behind the shield. Spent to nothing: 1 second of rest, and no move that costs stamina until 15 is back.
+
+These are the rules of the default stance, one-handed sword and shield. The shield's protection and stability are one set of values (`SHIELD`), so gear and the two-handed stance can bring their own. The two-handed stance is not built yet.
+
+## Tuning, before and after
+
+| | Before | Now |
+|---|---|---|
+| Player health | 120 | 100 |
+| Flask | 58 at .34 | 40 at .55 |
+| Attack damage | 21 / 24 / 38 | 20 / 22 / 34 |
+| Attack lands at | .075 / .075 / .15 | .16 / .15 / .28 |
+| Next blow from | .20 / .20 / .36 | .38 / .38 / .70 |
+| Attack stamina | 15 each | 18 / 20 / 30 |
+| Roll | 22 stamina, safe for .32 | 28 stamina, safe for .24 |
+| Stamina for a dodged blow | 22 | 12 |
+| Stamina a second | 42, and 8 during moves, at once | 26 after .6, none during moves |
+| Early press remembered | .25 | .18 |
+| Hollow | 68 health, 14 damage | 100 health, 25 damage |
+| Archer | 46, 12 | 60, 22 |
+| Wolf | 42, 15 | 56, 25 |
+| Sentinel | 170, 20 and bash 11 | 210, 40 and bash 24 |
+| Warden | 820, slam 34, sweep 25, wave 16 | 580, slam 42, sweep 32, wave 14 |
+| Kael | 140 health, 10 and 11 damage | 120 health, 5 and 6 damage |
+
+A Hollow, archer or wolf kills in 4 or 5 unblocked hits, the Sentinel and Warden in 3. The Warden has less health because the player hits less often.
+
+Pretend players measure the balance (`tests/rules/bots.mjs`, 20 to 24 fights each, no Kael unless noted). They are not people; a playtest must confirm this.
+
+| Fight | Mashing attack | Parry with human timing errors | Careful blocking |
+|---|---|---|---|
+| One Hollow | wins 96%, 23% health left | 100%, 95% left | |
+| Two Hollows | 13% | 100% | |
+| Sentinel | 0% | 100% | 100% |
+| Warden | 0% | 80% | 100%, but 2.6 times as long |
+| Warden with Kael | 0% | 85% | 90% |
+
+Before, mashing won against one to three Hollows and the Sentinel with about all health left, and against the Warden half the time with Kael. Known weak spot: two wolves with Kael still fall to mashing, with 69% health left.
+
 ## Proposed first playable comparison
 
 Keep the existing bridge, companion, enemy tells and flask controls as a baseline. Use the same encounter for both loadouts. Start with one quick short weapon and one slow long weapon. Show reach, attack commitment and stamina cost in the equipment preview.
@@ -21,6 +79,6 @@ Test a light and a heavy incoming attack against the same shield, then repeat wi
 
 ## Open
 
-- Define parry timing, failed parries, stamina exhaustion, unshielded reactions and any separate block action.
+- Parry, block and stamina are defined above for sword and shield, and need a playtest by people. Still open: the numbers of the two-handed stance.
 - Set gear power weights only after testing reach, effects, burst damage and protection together. A cheap armor set must not hide an overpowering weapon.
 - Decide Kael's role in competitive areas, if any. Avoid assuming solo companion behavior transfers to PvP.
