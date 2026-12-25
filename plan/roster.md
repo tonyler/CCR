@@ -19,7 +19,8 @@ CCR is built by six AI agents: a director and five created only for this game. T
 2. Open a pull request. Say what changed, how you checked it and what you did not check.
 3. Another role checks it. Nobody approves their own work.
 4. The director plays it, compares it with the current version and merges it.
-5. **Merging to `main` changes the live game.** Anything that changes the game itself needs the owner's yes first.
+5. Saves, loot, trading, login and payments also need a review by a person before real players use them, as the [build rules](../buildrules.md) say. An agent's check does not replace it.
+6. **Merging to `main` changes the live game.** Anything that changes the game itself needs the owner's yes first.
 
 Only one role edits a file at a time. For anything outside your files, ask its owner. Combat has `src/game.js` alone until the split is merged. Never edit `index.html` by hand: the build writes it.
 

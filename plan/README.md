@@ -23,7 +23,7 @@ Owner discussion through 2026-12-25. Planning baseline for the browser prototype
 - USDC and NFTs come only when the game is close to finished. Until then Gold is plain game currency with no real value.
 - Players can trade functional gear with each other. Include purchased equipment in the same power checks as earned equipment.
 - The Dark Zone death rule is settled. Outside it, what a player loses is open.
-- Existing engineering safeguards apply throughout. No stack, token network, vendor, fee schedule or launch date is selected here.
+- Existing engineering safeguards apply throughout. The proposed tools are listed in the build rules. No token network, vendor, fee schedule or launch date is selected.
 
 ## Build order
 
