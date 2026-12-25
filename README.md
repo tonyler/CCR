@@ -80,7 +80,6 @@ A free action RPG in the browser. Alone or with Kael, you explore, fight and fol
 ### Still open
 
 - Should there be XP and skill trees, or should only equipment make you stronger?
-- Does a shield need both hands, or do you hold it together with a weapon?
 - What do you lose when you die outside the Dark Zone?
 
 More detail: [product plan](plan/README.md), [who builds what](plan/roster.md) and [build rules](buildrules.md).

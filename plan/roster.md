@@ -50,4 +50,4 @@ Proposed common records: item ID, owner, type, durability, uses left and reserva
 2. Connect one solo encounter to one extraction and one repair. Then test a contested extraction, stealth and a failed run.
 3. Test a simulated player sale and failure recovery. Observe whether players voluntarily return after a loss and whether buyers actually need the goods.
 
-**Owner decisions needed before affected work:** XP and skill trees, shield stance, non-zone death rules and population triggers. Other isolated tests can proceed independently.
+**Owner decisions needed before affected work:** XP and skill trees, non-zone death rules and population triggers. Other isolated tests can proceed independently.
