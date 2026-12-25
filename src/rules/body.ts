@@ -24,6 +24,7 @@ export class Body {
   hp = 0; mhp = 0; st = 0; fl = 0;
   face = 1; vw = 0; _b = false;
   a = 'idle'; t: number; // action, and how long it has run
+  post = false; // true: stays where he is and waits
   rp = 0; tn = 0; hop = 0; alpha = 1; // pose: run cycle, turn, height of a jump, fading after death
   fc = 0; // cannot turn yet
   stop = 0; // frozen by contact

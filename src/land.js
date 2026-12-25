@@ -80,16 +80,20 @@ export const depth=(x,z)=>isWet(x,z)===1?Math.max(0,wl(x,z)-top(x,z)):0;
 export const steep=(x,z)=>BT[Math.round((z-WX[1])*G)*NX+Math.round((x-WX[0])*G)]||0;
 // the layer an actor at height ly is on: 1 = inside a cave
 export const inCave=(x,z,ly)=>{if(z>-7.6||x>30)return 0;const d=cdist(x,z);if(d>.25)return 0;const f=cfloor(x,z);return ly<f+1.5&&top(x,z)>f+.7?1:0};
-export const inIce=(x,z)=>z<-34&&z>-46&&x>-5&&x<15&&eF(x,z)<.6;
+export const inIce=(x,z)=>!flat&&z<-34&&z>-46&&x>-5&&x<15&&eF(x,z)<.6;
 export const surf=(x,z,ly)=>{if(inCave(x,z,ly))return cfloor(x,z);const t=top(x,z);return inIce(x,z)?Math.max(ICE,t):t};
-export const bio=(x,z)=>{const w=(vn(x*.22+5,z*.22)-.5)*5+(vn(x*.9,z*.9)-.5)*1.4;const s=ss(-23.5,-28.2,z+w*.55),g=(1-ss(-21.5,-16.5,x+w*.7))*(1-ss(-13,-22,z+w)),c=ss(25,29.2,x+w*.6)*(1-ss(-9,-14,z+w*.6))*(1-ss(13,18,z+w*.6));return[g*(1-s),s,c*(1-s)*(1-g)]};
+let flat=0;export const bio=(x,z)=>{if(flat)return[0,0,0];const w=(vn(x*.22+5,z*.22)-.5)*5+(vn(x*.9,z*.9)-.5)*1.4;const s=ss(-23.5,-28.2,z+w*.55),g=(1-ss(-21.5,-16.5,x+w*.7))*(1-ss(-13,-22,z+w)),c=ss(25,29.2,x+w*.6)*(1-ss(-9,-14,z+w*.6))*(1-ss(13,18,z+w*.6));return[g*(1-s),s,c*(1-s)*(1-g)]};
 export const pathMask=(x,z)=>1-ss(.75,1.75,pdist(x,z)+(vn(x*1.6,z*1.6)-.5)*.5);
 
 // ---- walking. WD: distance to the nearest place a body cannot stand (negative inside it), so walls are smooth to slide along
 export const EDGE=[-57,-51.6,57,31.5];const WD=new Float32Array(NX*NZ);
 function walls(){const B=new Uint8Array(NX*NZ);for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const x=wx(i),z=wz(j),k=j*NX+i;B[k]=x<EDGE[0]||x>EDGE[2]||z<EDGE[1]||z>EDGE[3]||BT[k]||WT[k]===1&&wl(x,z)-TG[k]>(z>19?.40:.74)||x>27&&z>3&&z<14&&eC(x,z)<.1?1:0}
- const N=7;WD.fill(N/G);for(let j=1;j<NZ-1;j++)for(let i=1;i<NX-1;i++){const k=j*NX+i,b=B[k];if(B[k-1]===b&&B[k+1]===b&&B[k-NX]===b&&B[k+NX]===b)continue;for(let q=-N;q<=N;q++)for(let p=-N;p<=N;p++){const u=i+p,v=j+q;if(u<0||v<0||u>=NX||v>=NZ)continue;const m=v*NX+u;if(B[m]===b)continue;const d=Math.hypot(p,q)/G;if(d<Math.abs(WD[m]))WD[m]=d}}
+ field(B)}
+function field(B){const N=7;WD.fill(N/G);for(let j=1;j<NZ-1;j++)for(let i=1;i<NX-1;i++){const k=j*NX+i,b=B[k];if(B[k-1]===b&&B[k+1]===b&&B[k-NX]===b&&B[k+NX]===b)continue;for(let q=-N;q<=N;q++)for(let p=-N;p<=N;p++){const u=i+p,v=j+q;if(u<0||v<0||u>=NX||v>=NZ)continue;const m=v*NX+u;if(B[m]===b)continue;const d=Math.hypot(p,q)/G;if(d<Math.abs(WD[m]))WD[m]=d}}
  for(let k=0;k<NX*NZ;k++)if(B[k])WD[k]*=-1}
+// another place on the same grid, instead of build(): height(x,z), path(x,z) metres from the middle of a path, blocked(x,z)
+export function lay(o){flat=1;EG.fill(9);const B=new Uint8Array(NX*NZ);for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const x=wx(i),z=wz(j),k=j*NX+i;TG[k]=HG[k]=o.height(x,z);B[k]=o.blocked(x,z)?1:0}
+ for(let j=0;j<PZ;j++)for(let i=0;i<PX;i++)PD[j*PX+i]=o.path(WX[0]+i/2,WX[1]+j/2);field(B)}
 export const wdist=(x,z)=>bil(WD,x,z),MFL=[.32,.32,2.55,6.35],OUT=[0,0];
 export const mouth=(x,z,y)=>{for(let i=0;i<4;i++){const m=MOUTHS[i];if(Math.abs(x-m[0])<2.2&&z>m[1]-1.7&&z<m[1]+.7&&Math.abs(y-MFL[i])<1.3)return m}return null};
 // nearest place to (x,z) where someone at height y can stand; false if there is none close by
