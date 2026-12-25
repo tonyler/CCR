@@ -1,0 +1,32 @@
+// What the rules report. The game draws and plays sound from these; a server could send them on.
+// They are handed over the moment they happen, so everything on `e` is as it was right then.
+import type { Attack } from './data.ts';
+import type { Body } from './body.ts';
+import type { Shot, Source } from './fight.ts';
+
+export type Event =
+  | { k: 'spawn' | 'gone'; e: Body | Shot } // a body or an arrow appears, or is taken away
+  | { k: 'put'; e: Body } // moved somewhere at once
+  | { k: 'step'; e: Body } // a foot comes down
+  | { k: 'turn'; e: Body; s: number } // turned round on its feet; s is the new side
+  | { k: 'halt'; e: Body; v: number } // stopped from this speed
+  | { k: 'roll'; e: Body }
+  | { k: 'tired'; e: Body } // not enough stamina for what was pressed
+  | { k: 'drink'; e: Body } // the flask takes effect
+  | { k: 'use'; e: Body } // the use button, with free hands
+  | { k: 'swing'; e: Body; c: Attack } // the weapon starts to move, just before it can land
+  | { k: 'thud'; e: Body } // a heavy blow meets the ground
+  | { k: 'slam'; e: Body; x: number } // the Warden's hammer; x is where the shock wave starts
+  | { k: 'dodge'; e: Body } // rolled through a blow
+  | { k: 'hit'; e: Body; from: Source; c: Blow; dmg: number; dead: boolean }
+  | { k: 'block'; e: Body; from: Source; c: Blow } // a shield takes it
+  | { k: 'guardbreak'; e: Body; from: Source; c: Blow; dmg: number } // and opens
+  | { k: 'death'; e: Body; from: Source }
+  | { k: 'bow'; e: Body; o: Shot } // an arrow leaves
+  | { k: 'cutdown'; o: Shot } // an arrow is struck out of the air
+  | { k: 'land'; o: Shot } // an arrow meets the ground
+  | { k: 'notice'; e: Body } // an enemy sees someone
+  | { k: 'growl'; e: Body }
+  | { k: 'vanish'; e: Body }; // Kael is about to catch up in one jump
+
+export type Blow = Pick<Attack, 'kb' | 'st' | 'hit' | 'big' | 'up'>;

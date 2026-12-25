@@ -2,6 +2,7 @@
   "name": "ashen-path",
   "private": true,
   "type": "module",
-  "scripts": { "build": "node build.mjs" },
+  "engines": { "node": ">=22.18" },
+  "scripts": { "build": "node build.mjs", "test": "node --test \"tests/rules/*.test.mjs\"" },
   "devDependencies": { "esbuild": "^0.24.2", "three": "^0.170.0" }
 }
