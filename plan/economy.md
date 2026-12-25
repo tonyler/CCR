@@ -1,0 +1,25 @@
+# Items and economy
+
+## Decisions
+
+- Gold represents USDC. No separate game token. Free players earn Gold exclusively by selling goods to other players. Monsters, quests, NPC vendors and extraction never generate Gold.
+- A player may acquire strong equipment from another player and use it to pursue valuable loot in the appropriate bracket. Purchases cannot guarantee profit. A sale requires a willing buyer.
+- Gear wears down and can be repaired. Blueprints have limited crafting uses. Exact costs, use counts and recipes remain open.
+- Resource specialization should give players reasons to visit particular areas. Zone-exclusive ores are a candidate design. No specific ore table is approved.
+
+## Proposed loop
+
+A new player brings starter gear into a low-power zone, extracts ore and chooses between repairing, crafting or listing it. A veteran needs the same ore for advanced maintenance. This gives newer players a potential customer even after veterans progress. Test the reverse direction too, where newcomers buy crafted gear to save time.
+
+Keep a usable starter set available at zero Gold. Test free starter repairs and non-transferable starter items. Prefer material repairs with no permanent destruction at zero durability. Confirm these rules before applying them to purchased equipment.
+
+**Example simulation only.** A blueprint with two uses and enough material for one craft produces one item, consumes the recipe quantity and leaves one use. A failed craft consumes nothing. Listing the blueprint must expose remaining uses. A simultaneous craft and sale must resolve only once.
+
+## What to measure
+
+- Compare low-zone ore used by beginners alone with ore also used in advanced repairs. Track actual sales, time to sale, unsold inventory and concentration among sellers.
+- Count equipment produced versus equipment retired. Repairs consume materials but keep weapons circulating. Limited blueprints slow supply without removing existing weapons.
+- Test zero buyers, abundant farmers and highly concentrated buyers. A new player must still be able to play with no sale. Separate hypothetical prices from completed trades.
+- A marketplace fee is proposed. Model gross fees as settled trade volume times fee rate. Test thin markets, small trades and external transfers. No fee rate or earnings target is a gameplay rule.
+
+Open decisions include material fungibility, blueprint exhaustion, any recycling mechanism, first buyers' funding path and whether materials can be traded before crafting. See [ownership](ownership.md) for settlement boundaries.
