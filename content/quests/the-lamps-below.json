@@ -1,0 +1,136 @@
+{
+  "id": "the-lamps-below",
+  "title": "The Lamps Below",
+  "summary": "Someone still lights the lamps under the river. His sister went for oil and never came back.",
+  "start": "sign",
+  "flags": { "osk": ["told", "lied"] },
+  "speakers": {
+    "kael": { "name": "KAEL", "look": "kael" },
+    "osk": { "name": "OSK", "look": "hollow" },
+    "stone": { "name": "WEATHERED STONE", "look": null },
+    "note": { "name": "MAREN'S NOTE", "look": null }
+  },
+  "steps": {
+    "sign": { "goal": "Read the sign at the Under-Road", "place": "underroad_sign", "on": "read", "scene": "sign" },
+    "grave": { "goal": "Follow the lamps underground", "place": "underroad_grave", "on": "read", "scene": "grave" },
+    "keeper": { "goal": "Find who lights the lamps", "place": "underroad_statue", "on": "talk", "scene": "keeper" },
+    "arch": { "goal": "Look for Maren's mark on the terrace", "place": "terrace_arch", "on": "read", "scene": "arch" },
+    "island": { "goal": "Follow Maren to the Stillmere", "place": "stillmere_statue", "on": "read", "scene": "island" },
+    "return": { "goal": "Go back to Osk", "place": "underroad_statue", "on": "talk", "scene": "return" },
+    "shore": { "goal": "Meet Osk by the boat", "place": "stillmere_boat", "on": "talk", "scene": "shore" },
+    "fire": { "goal": "Rest at the bonfire by the forge gate", "place": "cinder_bonfire", "on": "rest", "scene": "fire" }
+  },
+  "scenes": {
+    "sign": {
+      "lines": [
+        { "who": "stone", "text": "The Under-Road. It comes out by the forge, if you do." },
+        { "who": "kael", "text": "Somebody lights the lamps down there. I never asked who." }
+      ],
+      "to": "step:grave"
+    },
+    "grave": {
+      "lines": [
+        { "who": "stone", "text": "OSK AND MAREN. THEY KEPT THE LAMPS." },
+        { "who": "kael", "text": "Two names, and nobody buried. There is fresh oil on the stone." }
+      ],
+      "to": "step:keeper"
+    },
+    "keeper": {
+      "lines": [
+        { "who": "osk", "text": "Mind the jar. It is the last one." },
+        { "who": "kael", "text": "This one talks. Keep your blade low." },
+        { "who": "osk", "text": "My sister went up for more oil. Maren. Have you seen her?" }
+      ],
+      "choices": [
+        { "text": "When did she leave?", "to": "scene:keeper_when" },
+        { "text": "What do you need?", "to": "scene:keeper_need" }
+      ]
+    },
+    "keeper_when": {
+      "lines": [
+        { "who": "osk", "text": "The leaves had just started to fall." },
+        { "who": "kael", "text": "They have been falling for a hundred years." }
+      ],
+      "to": "scene:keeper_ask"
+    },
+    "keeper_need": {
+      "lines": [{ "who": "osk", "text": "Oil. And Maren. Mostly Maren." }],
+      "to": "scene:keeper_ask"
+    },
+    "keeper_ask": {
+      "lines": [
+        { "who": "osk", "text": "She took the terrace road. She scratches a lamp wherever she stops." },
+        { "who": "osk", "text": "Find her. I have to stay. She needs the light to get home." }
+      ],
+      "to": "step:arch"
+    },
+    "arch": {
+      "lines": [
+        { "who": "stone", "text": "A small lamp, and under it: OSK, I TRIED THE LAKE. HOME BY DARK." },
+        { "who": "kael", "text": "She meant to come back. The lake, then." }
+      ],
+      "to": "step:island"
+    },
+    "island": {
+      "lines": [
+        { "who": "stone", "text": "A jar of lamp oil, still full. A note is tied to the neck." },
+        { "who": "note", "text": "Osk. Nobody uses the road now. I cannot tell you to your face." },
+        { "who": "note", "text": "Put out the lamps. Go and live somewhere. I have." },
+        { "who": "kael", "text": "She left him there. Some people would rather not know." }
+      ],
+      "choices": [
+        { "text": "Would you want to know?", "to": "scene:island_you" },
+        { "text": "He should hear it.", "to": "scene:island_him" }
+      ]
+    },
+    "island_you": {
+      "lines": [{ "who": "kael", "text": "Ask me another day. Bring the jar." }],
+      "to": "step:return"
+    },
+    "island_him": {
+      "lines": [{ "who": "kael", "text": "Then you say it. I will carry the jar." }],
+      "to": "step:return"
+    },
+    "return": {
+      "lines": [{ "who": "osk", "text": "That is her jar! Is she behind you?" }],
+      "choices": [
+        { "text": "She left you. Read this.", "set": { "osk": "told" }, "to": "scene:told" },
+        { "text": "She is coming. Keep them lit.", "set": { "osk": "lied" }, "to": "scene:lied" }
+      ]
+    },
+    "told": {
+      "lines": [
+        { "who": "osk", "text": "That is her writing. How long have I been down here?" },
+        { "who": "kael", "text": "Long enough." },
+        { "who": "osk", "text": "Then I am done. Meet me by the boat. I want to see the lake." }
+      ],
+      "to": "step:shore"
+    },
+    "lied": {
+      "lines": [
+        { "who": "osk", "text": "I knew it. I will light the stairs too. She trips on the stairs." },
+        { "who": "kael", "text": "Let us go. Please." }
+      ],
+      "to": "step:fire"
+    },
+    "shore": {
+      "lines": [
+        { "who": "osk", "text": "She left the boat. So she walked, and I can walk." },
+        { "who": "kael", "text": "To forgive her?" },
+        { "who": "osk", "text": "To shout at her. Then we will see." }
+      ],
+      "to": "end:told"
+    },
+    "fire": {
+      "lines": [
+        { "who": "kael", "text": "He thanked you. That was the worst part." },
+        { "who": "kael", "text": "If it is ever me down there, tell me." }
+      ],
+      "to": "end:lied"
+    }
+  },
+  "endings": {
+    "told": { "title": "THE LAST LAMP", "text": "Osk has stopped waiting" },
+    "lied": { "title": "THE LAMPS BELOW", "text": "Osk is still waiting" }
+  }
+}

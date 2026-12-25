@@ -1,0 +1,13 @@
+{
+  "areas": ["ASHEN RIVER", "GRAVEWOOD", "FROSTFALL PASS", "CINDER HALL", "THE OLD TERRACE", "THE STILLMERE", "THE UNDER-ROAD", "WOLFSROOT HOLLOW", "THE FORGOTTEN VALE"],
+  "looks": ["hero", "kael", "hollow", "archer", "sentinel", "wolf", "warden"],
+  "places": {
+    "underroad_sign": { "area": "GRAVEWOOD", "at": [-22.6, -5.6], "what": "Sign at the west mouth of the Under-Road" },
+    "underroad_grave": { "area": "THE UNDER-ROAD", "at": [-3, -12.6], "what": "Gravestone in the middle cavern" },
+    "underroad_statue": { "area": "THE UNDER-ROAD", "at": [17.6, -18.8], "what": "Statue in the east cavern" },
+    "terrace_arch": { "area": "THE OLD TERRACE", "at": [33, -19.4], "what": "Ruined arches at the east end" },
+    "stillmere_statue": { "area": "THE STILLMERE", "at": [17, 28.75], "what": "Statue on the island, beside the chest" },
+    "stillmere_boat": { "area": "THE STILLMERE", "at": [21.6, 24.1], "what": "Boat on the east shore" },
+    "cinder_bonfire": { "area": "CINDER HALL", "at": [29.2, -0.4], "what": "Bonfire by the forge gate" }
+  }
+}
