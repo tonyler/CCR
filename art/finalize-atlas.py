@@ -155,7 +155,7 @@ def load_baked_frames(spr_dir):
     return frames
 
 
-def build_palette(frames):
+def build_palette(frames, protected_rgb=()):
     """Build deterministic luminance-sorted <=256 RGBA palette (a=255 => emissive)."""
     counts = Counter()
     for f in frames:
@@ -176,7 +176,8 @@ def build_palette(frames):
     remap = {}
     if len(unique) > MAX_PAL - 1:
         emissives = [c for c in unique if c[3] > 127]
-        non_em = sorted([c for c in unique if c[3] <= 127], key=lambda c: -counts[c])
+        non_em = sorted((c for c in unique if c[3] <= 127),
+                        key=lambda c: (c[:3] not in protected_rgb, -counts[c]))
         budget = (MAX_PAL - 1) - len(emissives)
         if budget < 1:
             raise ValueError(f"Too many emissive colors ({len(emissives)}) for 256-entry palette")
@@ -292,6 +293,7 @@ def main():
     ap.add_argument("--gap", type=int, default=2, help="Minimum gap between frames in px (default 2)")
     ap.add_argument("--webp-quality", type=int, default=80, help="WebP lossless compression effort (0-100)")
     ap.add_argument("--webp-method", type=int, default=5, help="WebP compression method (0-6)")
+    ap.add_argument("--protect-rgb", help="JSON list of priority RGB colors, e.g. eyes and skin highlights")
     args = ap.parse_args()
 
     if not args.spr_dir and not args.base:
@@ -319,7 +321,11 @@ def main():
     if not frames:
         sys.exit("No frames found to pack.")
 
-    pal, lut, merged_colors = build_palette(frames)
+    protected_rgb = set()
+    if args.protect_rgb:
+        with open(args.protect_rgb, encoding="utf-8") as fh:
+            protected_rgb = {tuple(rgb) for rgb in json.load(fh)}
+    pal, lut, merged_colors = build_palette(frames, protected_rgb)
     ordered, width, height = pack_shelf(frames, args.width, align=args.align, gap=args.gap)
     ix_im, h4_im, atlas = render_sheets(ordered, width, height, lut)
 
