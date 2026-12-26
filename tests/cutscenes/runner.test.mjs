@@ -85,3 +85,17 @@ test('the check names what is wrong', () => {
   const bad = check({ id: 'x', cast: { a: { spawn: 'y' } }, segments: [{ id: 's', cues: [{ type: 'dance' }, { type: 'move', actor: 'b', to: [[0, 0]], speed: 0 }, { type: 'say', who: 'a', text: 'w'.repeat(99) }] }] });
   for (const part of ['needs "bind"', 'unknown cue', 'not in the cast', 'speed above 0', 'letters', '"wait": "input"']) assert.ok(bad.some(b => b.includes(part)), part);
 });
+
+test('holding skip cannot get past a question, and works again once it is answered', () => {
+  const ask = { type: 'choice', options: [{ text: 'Stay', setFlags: { stay: true } }] };
+  const J = { id: 'ask', cast: {}, segments: [
+    { id: 'a', cues: [{ type: 'say', text: 'Well?', wait: 'input' }] },
+    { id: 'b', cues: [ask] },
+    { id: 'c', cues: [{ type: 'wait', dur: 5 }] },
+  ] };
+  const { s, log } = stage(J);
+  const holdFor = secs => { s.hold(true); for (let t = 0; t < secs; t += 1 / 60) s.step(1 / 60); s.hold(false); };
+  holdFor(HOLD * 2); assert.ok(!s.done, 'not before the question');
+  s.press(); holdFor(HOLD * 2); assert.ok(!s.done, 'not on the question');
+  s.pick(0); holdFor(HOLD * 2); assert.ok(s.done); assert.equal(log.skipped, true); assert.equal(log.flags.stay, true);
+});

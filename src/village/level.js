@@ -1,6 +1,6 @@
 // Sequence 1, the living village: ?seq1 in the address. Everything about Varnholde that the page sees is in here; game.js only asks.
 // ?seq1=dusk starts after the raid, to look at that mood on its own.
-import*as L from'../land.js';import{DECKS,cl}from'../rules/ground.ts';import{plan}from'./plan.js';import{Folk}from'./folk.js';import{SMOKE,shapes}from'./shapes.js';import{Scene,talk}from'../cutscenes/runner.js';
+import*as L from'../land.js';import{DECKS,cl}from'../rules/ground.ts';import{plan}from'./plan.js';import{Folk}from'./folk.js';import{SMOKE,shapes,unpack}from'./shapes.js';import{talk}from'../cutscenes/runner.js';import{open as openScene}from'../cutscenes/bridge.js';
 const DAY={dead:'',skt:[1.10,.98,.84],ray:[1,.72,.40],grade:[1.02,1,.96],sun:[3.6,2.5,1.42],sky:[.235,.300,.385],gnd:[.115,.095,.085],fog:[.150,.120,.100]},
 DUSK={dead:'',skt:[.62,.74,1.12],ray:[.62,.62,.95],grade:[.90,.93,1.04],sun:[.62,.60,.92],sky:[.120,.155,.270],gnd:[.050,.055,.085],fog:[.055,.065,.115]};
 // which pictures an actor of a scene file wears
@@ -8,7 +8,7 @@ const WEAR=a=>({kael_family_hanged_7:'hanged',cinder_hound:'hound'}[a]||a.replac
 const FACES='assets/chapter1/portraits/',face=p=>FACES+p.toLowerCase().replaceAll(' ','_')+'.webp',$=q=>document.querySelector(q);
 export async function open({img}){
  const get=async u=>{const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);return r.json()};
- const[J,T,raid,square,cast,pic,picN]=await Promise.all([...['src/village/varnholde','src/village/story','content/scenes/prologue-yard-raid','content/scenes/prologue-square','assets/chapter1/cast'].map(u=>get(u+'.json')),img('assets/chapter1/cast.webp'),img('assets/chapter1/cast_n.webp')]);
+ const[J,T,raid,square,cast,yardJ,pic,picN]=await Promise.all([...['src/village/varnholde','src/village/story','content/scenes/prologue-yard-raid','content/scenes/prologue-square','assets/chapter1/cast','assets/chapter1/yard'].map(u=>get(u+'.json')),img('assets/chapter1/cast.webp'),img('assets/chapter1/cast_n.webp')]);
  for(const p of['hero','kael calm','kael grief','kael sky vow','father','mother','grandpa','captain'])img(face(p)).catch(()=>{});
  const pl=plan(J),dusk0=new URLSearchParams(location.search).get('seq1')==='dusk',trig=id=>J.triggers.find(t=>t.id===id),trig2=J.stages.square.at,yardless=(x,z,u,w)=>z>-23.8&&w<-24&&Math.min(Math.abs(x),Math.abs(u))<2.7?(u<0||u===0&&x<0?-1:1):0,yard=J.stages.yard.at;let g,f,folk,lit=[],shut=[],smoke=[],tags=[],smT=0,frame3,scene=null,step=dusk0?'go':'arrive',at=0,mood='day',calm=0,first=true;
  // step: arrive, yard, spar, spared, raid, go (on the way to fight number at), fight, felled, square, end
@@ -21,7 +21,7 @@ export async function open({img}){
   where:(x,z)=>Math.max(0,names.indexOf((s=>s.name||s.id)(pl.at(x,z)))),
   lay(){for(const d of DECKS)d[0]=d[1]=1e4;for(const m of L.MOUTHS)m[0]=m[1]=1e4;L.lay(pl)},
   // ---- what stands in the village. h: game.js's own ways to put things down
-  world(h){g=h;Object.assign(g.shapes,shapes());Object.assign(g.RG[0],DAY);
+  world(h){g=h;Object.assign(g.shapes,shapes(),unpack(yardJ));Object.assign(g.RG[0],DAY);
    for(const o of[...J.buildings,...J.props]){const n=o.n||1,[x,z]=o.at,r=o.rot||0,c=Math.cos(r),s=Math.sin(r),at=(a,b)=>[x+c*a+s*b,z-s*a+c*b];if(o.asset==='v_lamp'){g.lamp(x,z,r);continue}if(!g.shapes[o.asset])continue;
     for(let i=0;i<n;i++){const[px,pz]=at((i-(n-1)/2)*2,0),big=/house|gate/.test(o.asset),y=big?Math.min(...[[-3,-2],[3,-2],[-3,2],[3,2]].map(q=>L.top(...at(...q)))):undefined,put=(k)=>g.prop(k,px,pz,r,1,{y,ao:big?3.4:1.1,na:k!==o.asset});const m=put(o.asset);if(o.asset==='v_gallows')V.gallows=m;
      if(big){g.fade(m);const H=g.shapes[o.asset].boundingBox.max.y;for(const q of[-2,0,2])for(const v of[.35,.75])g.hides.push([...(p=>[p[0],m.position.y+H*v,p[1]])(at(q,0)),1.9])}
@@ -61,7 +61,7 @@ export async function open({img}){
   eye(){const e=scene&&scene.eye();return e&&{x:e.x,z:e.z,y:L.top(e.x,e.z)+e.y,zoom:e.zoom,pitch:e.pitch,snap:veil.v>.95}},
   press(){scene&&scene.press()},
   play(J1,at1,then){tags.forEach(q=>q.t=0);g.pause(true);document.body.classList.add('cutscene');$('#skip').hidden=J1.skippable===false;say(null);
-   scene=new Scene(J1,at1,{fade:fadeTo,say,sfx:g.sfx,shake:g.shake,music:g.music,
+   scene=openScene(J1,at1,{fade:fadeTo,say,sfx:g.sfx,shake:g.shake,music:g.music,
     bind:id=>{const b=id==='hero'?f.hero:id==='kael'?f.kael:still.find(p=>p.id===id)||f.E.find(e=>e.team)||f.kael;b.tn=0;b.back=false;return b},
     spawn(asset){const look=WEAR(asset),a={x:0,z:0,px:0,pz:0,face:1,vw:0,a:'idle',t:Math.random(),rp:0,look,s:V.dress(look,look==='hanged'?1.5:1),stays:look==='hanged'};if(look==='hanged')V.gallows.visible=false;temps.push(a);return a},
     drop(a){a.s.kill();temps.splice(temps.indexOf(a),1)},stride:(a,v)=>a.look==='cavalry'?3.4:/merchant|elder|mother|grandpa/.test(a.look||'')?1.5:1.92,
@@ -87,7 +87,7 @@ export async function open({img}){
    if(step==='arrive'){if(calm>.5)V.say(T.arrive,'salt',()=>to('yard'))}
    else if(step==='yard'){if(near(trig('yard').at,trig('yard').r)&&!h.busy)V.say(T.yard,'kael',()=>{f.kael.post=false;to('spar');f.startSpar()},{focus:{x:yard[0]+2.4,z:yard[1]-1.6},zoom:1,pitch:.46})}
    else if(step==='spared'){if(calm>1.5&&veil.to===0)fadeTo(1,.5);if(veil.v===1){f.stopSpar();step='raid';f.put(h,yard[0]-.7,yard[1]-.3);f.put(f.kael,yard[0]+1.7,yard[1]-.4);V.play(raid,yard,()=>{V.set('dusk');fadeTo(0,1);V.say(T.after,'kael',()=>{f.kael.post=false;at=0;V.wave();to('go')})})}}
-   else if(step==='go'){const F=T.fights[at];if(near(F.at,F.r)&&!h.busy)V.say(F.open,F.open[0][0],()=>{for(const e of f.E)e.post=false;to('fight')},{focus:{x:(F.foes[0][1]+h.x)/2,z:(F.foes[0][2]+h.z)/2},zoom:1})}
+   else if(step==='go'){const F=T.fights[at];if((near(F.at,F.r)||f.E.some(e=>e.team&&!e.post))&&!h.busy)V.say(F.open,F.open[0][0],()=>{for(const e of f.E)e.post=false;to('fight')},{focus:{x:(F.foes[0][1]+h.x)/2,z:(F.foes[0][2]+h.z)/2},zoom:1})}
    else if(step==='fight'){if(!f.E.some(e=>e.team&&!e.dead))to('felled')}
    else if(step==='felled'){if(calm>1.3&&!h.dead&&!h.busy)V.say(T.fights[at].won,T.fights[at].won[0][0],()=>{h.hp=h.mhp;h.fl=3;f.kael.hp=f.kael.mhp;if(++at<T.fights.length){V.wave();to('go')}else to('square')})}
    else if(step==='square'){const t=trig('square');if(near(t.at,t.r)&&!h.busy){fadeTo(1,.35);to('bell')}}

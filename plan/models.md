@@ -147,7 +147,7 @@ Run Sprint 1 as a tight, visually verified **Combat + Cutscenes P0 + Pipeline Gl
 
 ## Sequence 1: Kael's yard
 
-Dressing for the sparring yard, built in `src/village/shapes.js` (`yard()`), placed by `src/village/varnholde.json`.
+Dressing for the sparring yard, built by `node art/yard.mjs` (bundle with esbuild first) into `assets/chapter1/yard.json`, loaded only for `?seq1`, placed by `src/village/varnholde.json`.
 
 | Asset | What it is | Triangles |
 | --- | --- | --- |
@@ -159,4 +159,4 @@ Dressing for the sparring yard, built in `src/village/shapes.js` (`yard()`), pla
 | `v_bench` | bench with supper set out | 168 |
 | `v_hay` | straw bales | 900 |
 
-The south house at `[-35.4,17.4]` is removed: its roof hid the sparring, and `sequence-1.md` asks for low things on the south side. Material id 14 in the prop shader is bare earth (the dirt picture without moss). Screenshots: `media/models/seq1-yard/`.
+The five houses on the south side are replaced by fences or open ground: their roofs filled the view and hid the sparring, and `sequence-1.md` asks for low things there. Material id 14 in the prop shader is bare earth (the dirt picture without moss). Screenshots: `media/models/seq1-yard/`.

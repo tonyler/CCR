@@ -1,9 +1,8 @@
 // The things Varnholde is built from, made once when the village loads: houses, stalls, walls, gates and what tells its story.
 import*as THREE from'three';
-import{vn}from'../land.js';
-const STONE=0,PLASTER=1,WOOD=2,BARK=3,EARTH=14,MOSS=6,SLATE=7,IRON=8,LIT=10,CLOTH=11,BONE=12;
+const STONE=0,PLASTER=1,WOOD=2,BARK=3,MOSS=6,SLATE=7,IRON=8,LIT=10,CLOTH=11,BONE=12;
 let seed=5;const rnd=()=>(seed=seed*16807%2147483647)/2147483647,j=(a=1)=>(rnd()-.5)*a;
-class Shape{constructor(){this.P=[];this.N=[];this.M=[];this.I=[];this.top=0}
+export class Shape{constructor(){this.P=[];this.N=[];this.M=[];this.I=[];this.top=0}
  // four corners, counter-clockwise from outside
  face(q,id,tint,ao){const[a,b,c]=q,u=b.map((v,i)=>v-a[i]),v=c.map((w,i)=>w-a[i]),n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...n)||1,k=this.P.length/4;
   q.forEach((p,i)=>{this.P.push(...p.map(v=>Math.round(v*2000)),0);this.N.push(...n.map(v=>Math.round(v/l*127)),0);this.M.push(Math.round(255*(Array.isArray(ao)?ao[i]:ao)),id,Math.round(255*tint),0)});this.I.push(k,k+1,k+2);if(q.length>3)this.I.push(k,k+2,k+3)}
@@ -11,8 +10,11 @@ class Shape{constructor(){this.P=[];this.N=[];this.M=[];this.I=[];this.top=0}
  box(x,y,z,w,h,d,id,{t=.5+j(.3),ao=1,low=ao,rz=0,rx=0,ry=0}={}){const m=new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx,ry,rz,'YXZ')),c=(a,b,e)=>{const p=new THREE.Vector3(a*w/2,b*h/2,e*d/2).applyMatrix4(m);return[p.x+x,p.y+y,p.z+z]};
   const F=[[[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]],[[1,-1,-1],[-1,-1,-1],[-1,1,-1],[1,1,-1]],[[1,-1,1],[1,-1,-1],[1,1,-1],[1,1,1]],[[-1,-1,-1],[-1,-1,1],[-1,1,1],[-1,1,-1]],[[-1,1,1],[1,1,1],[1,1,-1],[-1,1,-1]],[[-1,-1,-1],[1,-1,-1],[1,-1,1],[-1,-1,1]]];
   for(const f of F)this.face(f.map(p=>c(...p)),id,t,f.map(p=>p[1]<0?low:ao));return this}
- done(){const g=new THREE.BufferGeometry(),add=(n,A,T)=>g.setAttribute(n,new THREE.BufferAttribute(new T(A),4,true));add('position',this.P,Int16Array);add('aN',this.N,Int8Array);add('aM',this.M,Uint8Array);g.setIndex(this.I);
-  const b=g.boundingBox=new THREE.Box3(),v=new THREE.Vector3();for(let i=0;i<this.P.length;i+=4)b.expandByPoint(v.set(this.P[i],this.P[i+1],this.P[i+2]).divideScalar(2000));g.boundingSphere=b.getBoundingSphere(new THREE.Sphere());g.near=g.far=g.rf=g;return g}}
+ done(){return geo(this.P,this.N,this.M,this.I)}}
+function geo(P,N,M,I){const g=new THREE.BufferGeometry(),add=(n,A,T)=>g.setAttribute(n,new THREE.BufferAttribute(new T(A),4,true));add('position',P,Int16Array);add('aN',N,Int8Array);add('aM',M,Uint8Array);g.setIndex(I);
+ const b=g.boundingBox=new THREE.Box3(),v=new THREE.Vector3();for(let i=0;i<P.length;i+=4)b.expandByPoint(v.set(P[i],P[i+1],P[i+2]).divideScalar(2000));g.boundingSphere=b.getBoundingSphere(new THREE.Sphere());g.near=g.far=g.rf=g;return g}
+// shapes made ahead of time by art/yard.mjs, so only ?seq1 downloads them
+export const unpack=J=>Object.fromEntries(Object.entries(J).map(([n,q])=>{const[p,a,m,i]=q.map(t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)).buffer);return[n,geo(new Int16Array(p),new Int8Array(a),new Uint8Array(m),[...new Uint16Array(i)])]}))
 // a house: floors [[width,depth,height]...], roof, windows. W are its windows, once lit and once shuttered
 function house({floors,roof=SLATE,pitch=.95,door=0,chim=1,side=0,tint=.5}){const s=new Shape(),lit=new Shape(),shut=new Shape();let y=0,smoke;
  const f0=floors[0];s.box(0,-.05,0,f0[0]+.24,1.3,f0[1]+.24,STONE,{t:.35,low:.5});y=.6;
@@ -41,47 +43,6 @@ const wheel=(s,x,y,z,r)=>{for(let i=0;i<8;i++){const a=i*Math.PI/4;s.box(x+Math.
 function stall(k){const s=new Shape();for(const x of[-1.15,1.15])for(const z of[-.45,.5])s.box(x,1.15,z,.1,2.4-z*.3,.1,WOOD,{t:.4,rz:j(.05)});s.box(0,.86,.1,2.5,.09,1.05,WOOD,{t:.7});s.box(0,.45,.55,2.3,.7,.06,WOOD,{t:.45,low:.5});
  for(let i=0;i<7;i++)s.box(-1.14+i*.38,2.28,.12,.37,.05,1.6,(i+k)%2?CLOTH:BONE,{rx:.24+j(.03)});for(let i=0;i<7;i++)s.box(-1.14+i*.38,2.0,.9,.36,.22+j(.08),.03,(i+k)%2?CLOTH:BONE);
  for(let i=0;i<5;i++){const x=-.95+i*.47;if(k)s.box(x,1.02,.2+j(.2),.34,.26,.4,WOOD,{t:.8,ry:j(.4)});else{s.box(x,1,.15,.4,.18,.5,WOOD,{t:.35});for(let q=0;q<5;q++)s.box(x+j(.26),1.12,.15+j(.3),.13,.13,.13,q%2?CLOTH:BONE,{ry:j(3),rx:j(1)})}}s.box(1.5,.35,.3,.6,.7,.6,WOOD,{t:.6,ry:.3,low:.5});return s.done()}
-// ---- Kael's yard: the worn earth the two of them spar on, and what a family leaves lying about
-// the middle of the earth patch; its entry in the layout file must say the same place
-const YARD=[-33,4.4];
-function yard(O){const at=(x,z)=>(vn(x*.35+2,z*.35)-.5)*.10+(vn(x*.9,z*.9)-.5)*.02,mid=at(...YARD);
- // trodden earth, cell by cell so it lies on the uneven paving, with a ragged rim
- {const s=new Shape(),n=.36,edge=(x,z)=>Math.hypot(x/3.5,z/2.7)+(vn(x*1.3+9,z*1.3)-.5)*.42+(vn(x*3.1,z*3.1+4)-.5)*.2,Y=(x,z)=>at(YARD[0]+x,YARD[1]+z)-mid+.035;
-  for(let x=-4.3;x<4.3;x+=n)for(let z=-3.4;z<3.4;z+=n){const e=edge(x+n/2,z+n/2);if(e>1)continue;const q=[[x,z+n],[x+n,z+n],[x+n,z],[x,z]],worn=Math.hypot((x+.2)/2,z/1.4)<1?.16:0;
-   s.face(q.map(([a,b])=>[a,Y(a,b),b]),EARTH,.66+worn+(vn(x*.8,z*.8)-.5)*.3,q.map(([a,b])=>edge(a,b)>.86?.72:.95))}
-  // stones kicked to the rim, and straw that blew off the bales
-  for(let i=0;i<46;i++){const a=i*2.4,k=.96+j(.18),x=Math.cos(a)*3.5*k,z=Math.sin(a)*2.7*k,w=.09+rnd()*.14;s.box(x,Y(x,z)+w*.2,z,w,w*.55,w*(1+j(.5)),STONE,{t:.45+j(.5),ry:j(3),low:.55})}
-  for(let i=0;i<28;i++){const x=1.4+j(3.8)+j(1.2),z=j(4.4);if(edge(x,z)<1.05)s.box(x,Y(x,z)+.012,z,.2+j(.1),.012,.022,BARK,{ry:j(3.1),t:1.4})}
-  O.v_yard_ground=s.done()}
- // a wooden practice sword, hilt up
- const sword=(s,x,y,z,rz)=>{const u=Math.sin(-rz),v=Math.cos(rz),p=(d,w,h,dp,id,t)=>s.box(x+u*d,y+v*d,z,w,h,dp,id,{t,rz});p(0,.085,.86,.045,WOOD,.95);p(.47,.34,.07,.08,WOOD,.6);p(.64,.07,.28,.07,BARK,.75);p(.82,.11,.1,.09,WOOD,.5)};
- // rack: two posts and two rails, three swords, a padded coat over one end
- {const s=new Shape();for(const q of[-1,1]){s.box(q*.95,.72,0,.14,1.5,.14,WOOD,{t:.3,low:.5});s.box(q*.95,.08,0,.2,.16,.7,WOOD,{t:.2});s.box(q*.95,1.5,0,.19,.08,.19,WOOD,{t:.6})}
-  for(const y of[.42,1.12])s.box(0,y,0,2.05,.1,.1,WOOD,{t:.4});[[-.5,.1],[-.12,-.06],[.27,.13]].forEach(([x,r])=>sword(s,x,.6,.11,r));
-  s.box(.72,1.0,.09,.46,.5,.07,CLOTH,{t:.4,rz:.04});s.box(.72,1.19,.02,.48,.12,.24,CLOTH,{t:.55});for(let i=0;i<3;i++)s.box(.6+i*.12,.98,.135,.025,.44,.015,BARK,{t:.8});O.v_rack=s.done()}
- // the post they have both been hitting since they could lift a stick
- {const s=new Shape();for(let i=0;i<7;i++){const a=i*.9;s.box(Math.cos(a)*.34,.08,Math.sin(a)*.34,.26,.2,.22,STONE,{ry:-a,t:.5+j(.4),low:.55})}
-  for(const r of[0,.785])s.box(0,.82,0,.27,1.66,.27,BARK,{t:.65,ry:r,low:.55});s.box(0,1.67,0,.3,.06,.3,WOOD,{t:.75,ry:.4});
-  for(const[y,n]of[[1.28,4],[.72,3]])for(let i=0;i<n;i++)s.box(0,y+i*.07,0,.37+j(.02),.05,.37+j(.02),BONE,{ry:.4+j(.2),t:.3});
-  s.box(0,1.05,.02,.92,.1,.1,WOOD,{t:.45,rz:-.06});for(const[y,r]of[[1.48,.5],[1.0,-.4],[.56,.3]])s.box(.02,y,.19,.22,.03,.02,WOOD,{t:.95,rz:r});O.v_pell=s.done()}
- // split logs stacked for winter, and the block with the hatchet left in it
- {const s=new Shape(),log=(x,y)=>{const d=.25+j(.05);for(const r of[0,.785])s.box(x,y,j(.05),d,d,.72,BARK,{t:.55+j(.4),rz:r,low:.7});s.box(x,y,.365+j(.03),d*.72,d*.72,.02,WOOD,{t:.85+j(.2),rz:j(1.5)})};
-  [7,6,5,3].forEach((n,k)=>{for(let i=0;i<n;i++)log(-1.15+(i+(7-n)/2)*.29+j(.04),.15+k*.25)});for(const q of[-1,1])s.box(q*1.12-.28,.5,0,.1,1.05,.1,WOOD,{t:.25,rz:q*-.04});
-  for(const r of[0,.785])s.box(1.3,.24,.15,.5,.5,.5,BARK,{t:.4,ry:r,low:.5});s.box(1.3,.5,.15,.46,.03,.46,WOOD,{t:.8,ry:.4});s.box(1.42,.72,.15,.07,.56,.07,WOOD,{t:.55,rz:-.55});s.box(1.28,.56,.15,.2,.2,.05,IRON,{rz:-.55});
-  for(let i=0;i<5;i++)s.box(1.05+j(.9),.06,.6+j(.3),.34,.09,.11,WOOD,{t:.7+j(.4),ry:j(2)});O.v_woodpile=s.done()}
- // two rain barrels and a bucket
- {const s=new Shape(),barrel=(x,z,r,h,t)=>{for(let i=0;i<10;i++){const a=i*Math.PI/5;for(const[y,k,q]of[[.17,.9,1],[.5,1,0],[.83,.9,-1]])s.box(x+Math.cos(a)*r*k,y*h,z+Math.sin(a)*r*k,.07,h*.35,r*.66*k,WOOD,{t:t+j(.3),ry:-a,low:q>0?.55:.9})}
-   for(const[y,k]of[[.12,.93],[.34,1.02],[.66,1.02],[.9,.93]])for(let i=0;i<10;i++){const a=i*Math.PI/5;s.box(x+Math.cos(a)*(r*k+.035),y*h,z+Math.sin(a)*(r*k+.035),.02,.05,r*.68*k,IRON,{ry:-a})}
-   for(const a of[0,.785])s.box(x,h*.93,z,r*1.35,.04,r*1.35,IRON,{ry:a})};
-  barrel(-.42,0,.36,1,.4);barrel(.36,-.08,.31,.86,.55);s.box(.42,.14,.46,.3,.28,.3,WOOD,{t:.65,ry:.4,low:.6});s.box(.42,.26,.46,.33,.035,.33,IRON,{ry:.4});s.box(.42,.38,.46,.34,.02,.02,IRON,{ry:.4});O.v_barrels=s.done()}
- // the bench by the door, with supper half carried out
- {const s=new Shape();s.box(0,.46,0,1.8,.09,.48,WOOD,{t:.65});for(const q of[-1,1]){s.box(q*.72,.22,0,.13,.44,.42,WOOD,{t:.3,low:.5})}s.box(0,.2,0,1.44,.07,.07,WOOD,{t:.3});
-  s.box(.42,.515,0,.62,.015,.5,BONE,{t:.6});s.box(.42,.45,.25,.62,.14,.012,BONE,{t:.45});for(const[x,y,w,h]of[[.26,.6,.2,.16],[.26,.72,.11,.08],[.26,.78,.14,.04]])s.box(x,y,-.04,w,h,w,BARK,{t:.95,ry:.5});
-  for(const x of[.52,.67])s.box(x,.55,.08,.12,.06,.12,WOOD,{t:.95,ry:x*3});s.box(-.34,.57,0,.38,.13,.2,WOOD,{t:1,ry:-.3});s.box(-.34,.64,0,.3,.05,.14,WOOD,{t:.85,ry:-.3});s.box(-.68,.53,.03,.34,.05,.36,CLOTH,{t:.5,ry:.2});O.v_bench=s.done()}
- // straw bales
- {const s=new Shape(),bale=(x,y,z,ry)=>{s.box(x,y,z,.92,.46,.56,BARK,{t:1.3,ry,low:.6});for(const q of[-.24,.24])s.box(x+Math.cos(ry)*q,y,z-Math.sin(ry)*q,.04,.48,.58,WOOD,{t:.25,ry});
-    for(let i=0;i<22;i++){const u=j(.9),w=j(.52);s.box(x+Math.cos(ry)*u+Math.sin(ry)*w,y+.235+j(.03),z-Math.sin(ry)*u+Math.cos(ry)*w,.18+j(.08),.012,.02,BONE,{ry:ry+j(1.2),t:.6})}};
-  bale(-.45,.23,0,.12);bale(.5,.23,.06,-.2);bale(.02,.68,0,.04);O.v_hay=s.done()}}
 export function shapes(){const O={},put=(n,h)=>{if(h.s){O[n]=h.s;O[n+'_lit']=h.lit;O[n+'_shut']=h.shut;SMOKE[n]=h.smoke}else O[n]=h};
  put('v_house_a',house({floors:[[5.5,4.2,1.9],[5.9,4.6,1.7]],door:-1.3,chim:1,side:1,tint:.75}));
  put('v_house_b',house({floors:[[6.5,4.2,2.2]],roof:BARK,pitch:1.15,door:.2,chim:-1,tint:.55}));
@@ -98,12 +59,13 @@ export function shapes(){const O={},put=(n,h)=>{if(h.s){O[n]=h.s;O[n+'_lit']=h.l
  {const s=new Shape();s.box(0,.15,0,4.2,.9,2.4,WOOD,{t:.4,low:.5});for(let i=0;i<9;i++)s.box(-1.9+i*.475,.65,0,.45,.1,2.5,WOOD,{t:.5+j(.4)});for(const q of[-1,1]){s.box(q*1.5,2.2,0,.2,3.2,.2,WOOD,{t:.3});s.box(q*1.15,3.35,0,.14,1.1,.14,WOOD,{rz:q*.8,t:.3})}s.box(0,3.8,0,3.6,.2,.2,WOOD,{t:.35});for(const x of[-.7,.7])s.box(x,3.3,0,.04,1,.04,BONE);O.v_gallows=s.done()}
  // washing on a line between two posts
  {const s=new Shape();for(const q of[-1,1])s.box(q*1.8,1.1,0,.1,2.3,.1,WOOD,{t:.4});s.box(0,2.1,0,3.6,.02,.02,BONE);[[-1.2,.7,BONE],[-.4,.55,CLOTH],[.35,.8,BONE],[1.15,.6,BONE]].forEach(([x,h,m])=>s.box(x,2.1-h/2,0,.62,h,.03,m,{rx:j(.2)}));O.v_line=s.done()}
+ // a broken column of the old world: kings with no faces under a crown of leaves
+ {const s=new Shape();s.box(0,.12,0,1.1,.5,1.1,STONE,{t:.35,low:.5});s.box(0,.45,0,.9,.2,.9,STONE,{t:.6});for(let i=0;i<8;i++)for(let k=0;k<4-(i>5?1:0);k++){const a=i*Math.PI/4;s.box(Math.cos(a)*.24,.8+k*.52,Math.sin(a)*.24,.25,.52,.25,STONE,{ry:-a,t:.6+j(.2)})}for(let i=0;i<4;i++){const a=i*Math.PI/2+.4,c=Math.cos(a),n=Math.sin(a);s.box(c*.4,1.42,n*.4,.12,.36,.26,STONE,{ry:-a,t:.9});for(const q of[-.1,0,.1])s.box(c*.44-n*q,1.66+(q?0:.05),n*.44+c*q,.05,.17,.08,MOSS,{ry:-a,t:.8})}s.box(.62,.2,.42,.42,.36,.4,STONE,{rz:.5,ry:.6,t:.6});O.v_relic_column=s.done()}
  // the root cellar by Kael's house: a bolt on the outside, and old planks that have put out leaves
  {const s=new Shape();for(const q of[-1,1])s.box(q*.95,.3,0,.3,.9,1.8,STONE,{t:.4+j(.2),low:.5});s.box(0,.62,-.85,2.1,.75,.35,STONE,{t:.5});for(let i=0;i<6;i++)s.box(-.7+i*.28,.58,.02,.26,.08,1.75,WOOD,{t:.4+j(.5),rx:.3});for(const z of[-.4,.45])s.box(0,.64-z*.3,z,1.65,.06,.12,IRON,{rx:.3});s.box(0,.72,.1,.9,.09,.11,IRON,{rx:.3});s.box(.3,.6,.32,.2,.22,.08,IRON,{rx:.3});for(let i=0;i<15;i++){const x=-.75+rnd()*1.5,z=-.75+rnd()*1.5;s.box(x,.70-z*.3,z,.17,.04,.11,MOSS,{t:1,ry:rnd()*6,rx:.3+j(.8),rz:j(.8)})}O.v_cellar=s.done()}
  // the notice board: the order, and papers nobody took down
  {const s=new Shape();for(const q of[-1,1])s.box(q*.7,1,0,.13,2.1,.13,WOOD,{t:.35,low:.5});for(let i=0;i<4;i++)s.box(0,.95+i*.27,.04,1.5,.25,.06,WOOD,{t:.4+j(.4)});for(const q of[-1,1])s.box(0,2.12,q*.17,1.8,.07,.42,WOOD,{t:.3,rx:q*.5});s.box(-.22,1.42,.09,.5,.68,.02,BONE,{rz:.03});s.box(-.22,1.24,.11,.13,.13,.02,CLOTH);s.box(.4,1.55,.09,.3,.36,.02,BONE,{rz:-.1});s.box(.36,1.12,.09,.34,.26,.02,BONE,{rz:.08});for(let i=0;i<5;i++)s.box(-.22,1.66-i*.07,.105,.36-(i%2)*.09,.022,.01,IRON);O.v_board=s.done()}
  // grandfather's crow
  {const s=new Shape();s.box(0,.15,0,.17,.16,.3,IRON,{rx:-.3});s.box(0,.26,.14,.13,.13,.14,IRON);s.box(0,.25,.25,.04,.04,.1,BARK);s.box(0,.12,-.22,.12,.04,.22,IRON,{rx:-.2});for(const q of[-1,1]){s.box(q*.1,.16,-.05,.04,.13,.3,IRON,{rx:-.3});s.box(q*.04,.03,0,.02,.1,.02,BARK)}O.v_crow=s.done()}
- yard(O);
  return O}
 export const SMOKE={};

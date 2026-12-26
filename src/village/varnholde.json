@@ -32,13 +32,13 @@
   {"asset":"v_house_a","at":[-8,-27.8],"rot":0},
   {"asset":"v_house_tall","at":[14.8,-27.6],"rot":0},
   {"asset":"v_house_b","at":[7.6,-27.8],"rot":0},
-  {"asset":"v_house_a","at":[15,-19],"rot":-1.5708},
-  {"asset":"v_house_c","at":[15.5,14.6],"rot":0},
-  {"asset":"v_house_a","at":[21.6,14.4],"rot":0.05},
-  {"asset":"v_house_b","at":[28.4,14.8],"rot":0},
-  {"asset":"v_house_c","at":[-24.6,13.6],"rot":0}
+  {"asset":"v_house_a","at":[15,-19],"rot":-1.5708}
  ],
  "props": [
+  {"asset":"v_fence","at":[-24.6,11.6],"rot":0.04,"n":3},
+  {"asset":"v_fence","at":[15.5,12.4],"rot":-0.05,"n":2},
+  {"asset":"v_fence","at":[21.6,12.2],"rot":0.03,"n":3},
+  {"asset":"v_fence","at":[28.4,12.6],"rot":0,"n":2},
   {"asset":"v_yard_ground","at":[-33,4.4],"rot":0},
   {"asset":"v_rack","at":[-37.2,3.0],"rot":0.45},
   {"asset":"v_pell","at":[-30.1,6.7],"rot":0},

@@ -75,3 +75,17 @@ test('seq1: a gentler place takes less health from hero and Kael, and enemies ar
     s.hero.hurt(20, f, c); s.kael.hurt(20, f, c); f.hurt(20, s.hero, c); return [s.hero.mhp - s.hero.hp, s.kael.mhp - s.kael.hp, f.mhp - f.hp]; };
   assert.deepEqual(taken(1), [20, 20, 20]); assert.deepEqual(taken(.55), [11, 11, 20]);
 });
+test('seq1: striking one waiting enemy wakes all of them, and they fight back', () => {
+  for (const f of T.fights) for (let i = 0; i < f.foes.length; i++) {
+    const s = new Sim({ rnd: dice(4) }); s.begin({ x: f.back[0], z: f.back[1] }, { x: f.back[0], z: f.back[1] }); s.state = 'play'; s.kael.post = true; s.foes(f.foes.map(q => q.slice(0, 3)));
+    const foes = s.E.filter(e => e.team); for (const e of foes) { e.post = true; e.hp = e.mhp = 1e4; }
+    const e = foes[i]; s.put(s.hero, e.x + e.face * 1.2, e.z); s.hero.face = -e.face; s.hero.hp = 1e4; s.hero.mhp = 1e4;
+    for (let n = 0; n < 1 / STEP; n++) s.step(STEP, [0, 0, 0]); assert.ok(foes.every(q => q.post), f.id + ' waits until then');
+    s.press('atk'); for (let n = 0; n < 8 / STEP; n++) s.step(STEP, [0, 0, 0]);
+    assert.ok(foes.every(q => !q.post), `${f.id} ${i}`); assert.equal(s.kael.post, true); assert.ok(s.hero.hp < 1e4, `${f.id} ${i} struck back`);
+  }
+});
+test('seq1: everything that blocks the way has a shape to see', async () => {
+  const { shapes, unpack } = await import('../../src/village/shapes.js'), made = { ...shapes(), ...unpack(JSON.parse(fs.readFileSync(new URL('../../assets/chapter1/yard.json', import.meta.url)))) };
+  for (const o of [...J.buildings, ...J.props]) if (o.asset !== 'v_lamp') assert.ok(made[o.asset], o.asset);
+});
