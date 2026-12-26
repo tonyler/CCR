@@ -16,7 +16,7 @@
   "cast": {
     "hero": { "bind": "hero", "variant": "unarmored" },
     "kael": { "bind": "kael", "variant": "unarmored" },
-    "captain": { "spawn": "army_captain", "at": [0.0, -4.5], "face": 1, "temp": true },
+    "captain": { "spawn": "army_captain", "at": [0.0, -4.2], "face": 1, "temp": true },
     "soldier_1": { "spawn": "army_levy", "at": [-1.8, -4.2], "face": 1, "temp": true },
     "soldier_2": { "spawn": "army_pikeman", "at": [1.8, -4.2], "face": -1, "temp": true },
     "soldier_3": { "spawn": "army_bulwark", "at": [-3.0, -3.5], "face": 1, "temp": true },
