@@ -1,0 +1,342 @@
+/// Builds the whole village once and writes it into buffers the page hands to WebGL.
+namespace ashen;
+
+const HEADER: u64 = 80
+
+/// writing places in the six output buffers
+struct At { dir: u64 = 80, f: u64 = 0, u: u64 = 0, h: u64 = 0, s: u64 = 0, ix: u64 = 0 }
+
+/// note where section `slot` starts and how many numbers it holds
+fn section(mut dir: [u32], slot: u64, start: u64, len: u64) {
+    dir[slot * 2] = start.to_u32()
+    dir[slot * 2 + 1] = len.to_u32()
+}
+
+fn chunk_key(x: f32, z: f32, size: f64) -> u64 { (floor(x.to_f64() / size) + 500.0).to_u64() * 1000 + (floor(z.to_f64() / size) + 500.0).to_u64() }
+
+/// sort `keys` (group * 2^21 + position) and hand back where each group starts
+fn group_starts(mut keys: Vec<u64>) -> Vec<u64> {
+    keys.sort()
+    let starts = Vec.new<u64>()
+    for i: u64 in 0..keys.len() {
+        if i == 0 || keys[i] / 2097152 != keys[i - 1] / 2097152 { starts.push(i) }
+    }
+    starts.push(keys.len())
+    starts
+}
+
+/// write instances grouped by ground square: values (slot), first/count (slot+1), bounds (slot+2)
+fn chunks(items: [[f32; 12]], width: u64, size: f64, slot: u64, mut at: At, mut dir: [u32], mut f: [f32]) {
+    let keys = Vec.new<u64>()
+    for i: u64 in 0..items.len() { keys.push(chunk_key(items[i][0], items[i][2], size) * 2097152 + i) }
+    let starts = group_starts(mut keys)
+    let first = at.f
+    for i: u64 in 0..keys.len() {
+        let k = keys[i] % 2097152
+        for c: u64 in 0..width { f[at.f + c] = items[k][c] }
+        at.f += width
+    }
+    section(mut dir, slot, first, items.len() * width)
+    let rec = at.dir
+    for g: u64 in 0..starts.len() - 1 {
+        dir[at.dir] = starts[g].to_u32()
+        dir[at.dir + 1] = (starts[g + 1] - starts[g]).to_u32()
+        at.dir += 2
+    }
+    section(mut dir, slot + 1, rec, at.dir - rec)
+    let boxes = at.f
+    for g: u64 in 0..starts.len() - 1 {
+        let lo: [f32; 3] = [1.0e9f32; 3]
+        let hi: [f32; 3] = [-1.0e9f32; 3]
+        for i: u64 in starts[g]..starts[g + 1] {
+            let k = keys[i] % 2097152
+            for c: u64 in 0..3 {
+                lo[c] = std.num.min(lo[c], items[k][c] - 1.3f32)
+                hi[c] = std.num.max(hi[c], items[k][c] + 1.3f32)
+            }
+        }
+        for c: u64 in 0..3 {
+            f[at.f + c] = lo[c]
+            f[at.f + 3 + c] = hi[c]
+        }
+        at.f += 6
+    }
+    section(mut dir, slot + 2, boxes, at.f - boxes)
+}
+
+fn widen(plants: [Plant]) -> Vec<[f32; 12]> {
+    let out = Vec.new<[f32; 12]>()
+    for i: u64 in 0..plants.len() {
+        let v = plants[i].v
+        let w: [f32; 12] = [v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], 0.0f32, 0.0f32, 0.0f32, 0.0f32]
+        out.push(w)
+    }
+    out
+}
+
+/// The layout file as numbers: streets (from x,z, to x,z, width), things (shape, x, z, turn, count),
+/// and the bounds of the shapes the page unpacks itself (shape, lowest x,y,z, highest x,y,z).
+@export("a_build")
+pub fn build(input: [f64], low: u32, mut dir: [u32], mut f: [f32], mut u: [u8], mut h: [i16], mut s: [i8], mut ix: [u32]) {
+    let at = At {}
+    let p = 0
+    let streets = Vec.new<Street>()
+    let ns = input[p].to_u64()
+    p += 1
+    for i: u64 in 0..ns {
+        streets.push(Street { fx: input[p], fz: input[p + 1], tx: input[p + 2], tz: input[p + 3], width: input[p + 4] })
+        p += 5
+    }
+    let things = Vec.new<Thing>()
+    let feet = Vec.new<Foot>()
+    let nt = input[p].to_u64()
+    p += 1
+    for i: u64 in 0..nt {
+        let o = Thing { id: input[p].to_i64(), x: input[p + 1], z: input[p + 2], rot: input[p + 3], n: input[p + 4].to_u64() }
+        p += 5
+        let size = size_of(o.id)
+        if size[0] >= 0.0 {
+            feet.push(Foot { x: o.x, z: o.z, c: cos(o.rot), s: sin(o.rot), w: size[0] * o.n.to_f64() / 2.0, d: size[1] / 2.0, way: size[2] / 2.0 })
+        }
+        things.push(o)
+    }
+    let plan = Plan { streets: streets, feet: feet }
+
+    // shapes: the village's own are built here; the page's own only report their bounds
+    let lo = Vec.filled<[f64; 3]>(SHAPES, [1.0e9; 3])
+    let hi = Vec.filled<[f64; 3]>(SHAPES, [-1.0e9; 3])
+    let made = village_shapes()
+    let records = at.dir
+    let pos0 = at.h
+    let nrm0 = at.s
+    let mat0 = at.u
+    let ix0 = at.ix
+    for n: u64 in 0..made.len() {
+        let nv = made[n].p.len() / 4
+        let ni = made[n].i.len()
+        dir[at.dir] = ((at.h - pos0) / 4).to_u32()
+        dir[at.dir + 1] = nv.to_u32()
+        dir[at.dir + 2] = (at.ix - ix0).to_u32()
+        dir[at.dir + 3] = ni.to_u32()
+        at.dir += 4
+        for i: u64 in 0..nv * 4 {
+            h[at.h + i] = made[n].p[i]
+            s[at.s + i] = made[n].n[i]
+            u[at.u + i] = made[n].m[i]
+        }
+        at.h += nv * 4
+        at.s += nv * 4
+        at.u += nv * 4
+        for i: u64 in 0..ni { ix[at.ix + i] = made[n].i[i].to_u32() }
+        at.ix += ni
+        for i: u64 in 0..nv {
+            for c: u64 in 0..3 {
+                let v = made[n].p[i * 4 + c].to_f64() / 2000.0
+                lo[n][c] = minf(lo[n][c], v)
+                hi[n][c] = maxf(hi[n][c], v)
+            }
+        }
+    }
+    section(mut dir, 0, records, at.dir - records)
+    section(mut dir, 1, pos0, at.h - pos0)
+    section(mut dir, 2, nrm0, at.s - nrm0)
+    section(mut dir, 3, mat0, at.u - mat0)
+    section(mut dir, 4, ix0, at.ix - ix0)
+    let ne = input[p].to_u64()
+    p += 1
+    for i: u64 in 0..ne {
+        let n = input[p].to_u64()
+        for c: u64 in 0..3 {
+            lo[n][c] = input[p + 1 + c]
+            hi[n][c] = input[p + 4 + c]
+        }
+        p += 7
+    }
+    let top = Vec.new<f64>()
+    for n: u64 in 0..SHAPES { top.push(hi[n][1]) }
+
+    // the land
+    let tg = Vec.filled<f32>(NX * NZ, 0.0f32)
+    let pd = Vec.filled<f32>(PX * PZ, 0.0f32)
+    let wd = Vec.filled<f32>(NX * NZ, 0.0f32)
+    lay(plan, mut tg, mut pd, mut wd)
+    for i: u64 in 0..NX * NZ {
+        f[at.f + i] = tg[i]
+        f[at.f + NX * NZ + i] = wd[i]
+    }
+    section(mut dir, 28, at.f, NX * NZ)
+    section(mut dir, 29, at.f + NX * NZ, NX * NZ)
+    at.f += 2 * NX * NZ
+
+    // what stands on it
+    let w = World { g: Rng { seed: 7 }, props: Vec.new<Placed>(), leaves: Vec.new<[f32; 12]>(), needles: Vec.new<[f32; 12]>(), ao: Vec.new<[f64; 4]>(), glow: Vec.new<[f64; 4]>(), lamps: Vec.new<[f64; 3]>(), hiders: Vec.new<[f64; 4]>() }
+    w.build(plan, tg.view_of(), pd.view_of(), things.view_of(), top.view_of())
+
+    // props in batches: same shape, same ground square
+    let keys = Vec.new<u64>()
+    for i: u64 in 0..w.props.len() {
+        keys.push((w.props[i].shape * 10000 + w.props[i].cell) * 2097152 + i)
+    }
+    let starts = group_starts(mut keys)
+    let mats = at.f
+    for i: u64 in 0..keys.len() {
+        let k = keys[i] % 2097152
+        for c: u64 in 0..16 { f[at.f + c] = w.props[k].m[c] }
+        at.f += 16
+    }
+    section(mut dir, 6, mats, at.f - mats)
+    let batches = at.dir
+    for g: u64 in 0..starts.len() - 1 {
+        let k = keys[starts[g]] % 2097152
+        dir[at.dir] = w.props[k].shape.to_u32()
+        dir[at.dir + 1] = if w.props[k].cut { 1 } else { 0 }
+        dir[at.dir + 2] = starts[g].to_u32()
+        dir[at.dir + 3] = (starts[g + 1] - starts[g]).to_u32()
+        at.dir += 4
+    }
+    section(mut dir, 5, batches, at.dir - batches)
+    let boxes = at.f
+    for g: u64 in 0..starts.len() - 1 {
+        let bl: [f64; 3] = [1.0e9; 3]
+        let bh: [f64; 3] = [-1.0e9; 3]
+        for i: u64 in starts[g]..starts[g + 1] {
+            let k = keys[i] % 2097152
+            let shape = w.props[k].shape
+            let m = w.props[k].m
+            for corner: u64 in 0..8 {
+                let cx = if corner % 2 == 0 { lo[shape][0] } else { hi[shape][0] }
+                let cy = if (corner / 2) % 2 == 0 { lo[shape][1] } else { hi[shape][1] }
+                let cz = if corner / 4 == 0 { lo[shape][2] } else { hi[shape][2] }
+                for c: u64 in 0..3 {
+                    let v = m[c].to_f64() * cx + m[4 + c].to_f64() * cy + m[8 + c].to_f64() * cz + m[12 + c].to_f64()
+                    bl[c] = minf(bl[c], v)
+                    bh[c] = maxf(bh[c], v)
+                }
+            }
+        }
+        for c: u64 in 0..3 {
+            f[at.f + c] = bl[c].to_f32()
+            f[at.f + 3 + c] = bh[c].to_f32()
+        }
+        at.f += 6
+    }
+    section(mut dir, 7, boxes, at.f - boxes)
+
+    // lamps and what can hide the walker
+    let lamps = at.f
+    for i: u64 in 0..w.lamps.len() {
+        for c: u64 in 0..3 { f[at.f + c] = w.lamps[i][c].to_f32() }
+        at.f += 3
+    }
+    section(mut dir, 30, lamps, at.f - lamps)
+    let hiders = at.f
+    for i: u64 in 0..w.hiders.len() {
+        for c: u64 in 0..4 { f[at.f + c] = w.hiders[i][c].to_f32() }
+        at.f += 4
+    }
+    section(mut dir, 31, hiders, at.f - hiders)
+
+    // ground shading
+    let mask = at.u
+    masks(pd.view_of(), w.ao.view_of(), mut u[mask..mask + MW * MH * 4])
+    section(mut dir, 26, mask, MW * MH * 4)
+    at.u += MW * MH * 4
+    light_map(pd.view_of(), w.glow.view_of(), mut u[at.u..at.u + 280 * 220 * 4])
+    section(mut dir, 27, at.u, 280 * 220 * 4)
+    at.u += 280 * 220 * 4
+
+    // the terrain, in pieces of 14 by 13.75 metres
+    let verts = at.f
+    let tri0 = at.ix
+    let pieces = at.dir
+    let bounds = Vec.new<[f32; 6]>()
+    let nx: u64 = 56
+    let nz: u64 = 55
+    for row: u64 in 0..8 {
+        for col: u64 in 0..10 {
+            let px = WX0 + col.to_f64() * 14.0
+            let pz = WZ0 + row.to_f64() * 13.75
+            let base = ((at.f - verts) / 6).to_u32()
+            let ylo: f64 = 1.0e9
+            let yhi: f64 = -1.0e9
+            for j: u64 in 0..nz + 1 {
+                for i: u64 in 0..nx + 1 {
+                    let x = px + i.to_f64() * 0.25
+                    let z = pz + j.to_f64() * 0.25
+                    let y = bil(tg.view_of(), x, z)
+                    let a = bil(tg.view_of(), x - 0.18, z) - bil(tg.view_of(), x + 0.18, z)
+                    let b = bil(tg.view_of(), x, z - 0.18) - bil(tg.view_of(), x, z + 0.18)
+                    let l = hypot3(a, 0.36, b)
+                    f[at.f] = x.to_f32()
+                    f[at.f + 1] = y.to_f32()
+                    f[at.f + 2] = z.to_f32()
+                    f[at.f + 3] = (a / l).to_f32()
+                    f[at.f + 4] = (0.36 / l).to_f32()
+                    f[at.f + 5] = (b / l).to_f32()
+                    at.f += 6
+                    ylo = minf(ylo, y)
+                    yhi = maxf(yhi, y)
+                }
+            }
+            dir[at.dir] = (at.ix - tri0).to_u32()
+            dir[at.dir + 1] = (nx * nz * 6).to_u32()
+            at.dir += 2
+            for j: u64 in 0..nz {
+                for i: u64 in 0..nx {
+                    let a = base + (j * (nx + 1) + i).to_u32()
+                    let b = a + (nx + 1).to_u32()
+                    ix[at.ix] = a
+                    ix[at.ix + 1] = b
+                    ix[at.ix + 2] = a + 1
+                    ix[at.ix + 3] = b
+                    ix[at.ix + 4] = b + 1
+                    ix[at.ix + 5] = a + 1
+                    at.ix += 6
+                }
+            }
+            let bb: [f32; 6] = [px.to_f32(), ylo.to_f32(), pz.to_f32(), (px + 14.0).to_f32(), yhi.to_f32(), (pz + 13.75).to_f32()]
+            bounds.push(bb)
+        }
+    }
+    section(mut dir, 8, verts, at.f - verts)
+    section(mut dir, 9, tri0, at.ix - tri0)
+    section(mut dir, 10, pieces, at.dir - pieces)
+    let ground_boxes = at.f
+    for i: u64 in 0..bounds.len() {
+        for c: u64 in 0..6 { f[at.f + c] = bounds[i][c] }
+        at.f += 6
+    }
+    section(mut dir, 11, ground_boxes, at.f - ground_boxes)
+
+    // grass and flowers
+    let small = low != 0
+    let tufts = Vec.new<Plant>()
+    let flowers = Vec.new<Plant>()
+    grass(mut w.g, tg.view_of(), u[mask..mask + MW * MH * 4], small, mut tufts, mut flowers)
+    // the game shuffles tufts by their random kind, so thinning a square stays even
+    let order = Vec.new<u64>()
+    for i: u64 in 0..tufts.len() { order.push(tufts[i].key * 1048576 + i) }
+    order.sort()
+    let shuffled = Vec.new<[f32; 12]>()
+    for i: u64 in 0..order.len() {
+        let v = tufts[order[i] % 1048576].v
+        let t: [f32; 12] = [v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], 0.0f32, 0.0f32, 0.0f32, 0.0f32]
+        shuffled.push(t)
+    }
+    chunks(shuffled.view_of(), 8, 5.5, 12, mut at, mut dir, mut f)
+    let fl = widen(flowers.view_of())
+    chunks(fl.view_of(), 8, 12.0, 15, mut at, mut dir, mut f)
+    let bv = at.f
+    let bi = at.ix
+    let (nbv, nbi) = blades(mut w.g, small, mut f[bv..bv + 500], mut ix[bi..bi + 300])
+    section(mut dir, 24, bv, nbv * 7)
+    section(mut dir, 25, bi, nbi)
+    at.f += nbv * 7
+    at.ix += nbi
+    chunks(w.leaves.view_of(), 12, 10.0, 18, mut at, mut dir, mut f)
+    chunks(w.needles.view_of(), 12, 10.0, 21, mut at, mut dir, mut f)
+    // the page draws the leaf pictures, carrying on the same random numbers
+    dir[at.dir] = w.g.seed.to_u32()
+    section(mut dir, 32, at.dir, 1)
+    at.dir += 1
+}

@@ -1,0 +1,89 @@
+/// A shape made of quads, packed the way src/village/shapes.js packs it.
+namespace ashen;
+
+struct Shape { p: Vec<i16>, n: Vec<i8>, m: Vec<u8>, i: Vec<u16> }
+fn Shape.new() -> Shape { Shape { p: Vec.new<i16>(), n: Vec.new<i8>(), m: Vec.new<u8>(), i: Vec.new<u16>() } }
+
+/// options of a box; -999 means "not given"
+struct B { t: f64 = -999.0, ao: f64 = 1.0, low: f64 = -999.0, rz: f64 = 0.0, rx: f64 = 0.0, ry: f64 = 0.0 }
+
+fn q16(v: f64) -> i16 { jsround(v * 2000.0).to_i32().to_i16() }
+fn q8(v: f64) -> i8 { jsround(v).to_i32().to_i8() }
+fn u8t(v: f64) -> u8 { v.to_i32().to_u8() }
+
+/// `count` corners (3 or 4), counter-clockwise from outside
+fn Shape.face(mut s: Shape, q: [[f64; 3]; 4], count: u64, id: u8, tint: f64, ao: [f64; 4]) {
+    let ux = q[1][0] - q[0][0]
+    let uy = q[1][1] - q[0][1]
+    let uz = q[1][2] - q[0][2]
+    let vx = q[2][0] - q[0][0]
+    let vy = q[2][1] - q[0][1]
+    let vz = q[2][2] - q[0][2]
+    let nx = uy * vz - uz * vy
+    let ny = uz * vx - ux * vz
+    let nz = ux * vy - uy * vx
+    let len = hypot3(nx, ny, nz)
+    let l = if len == 0.0 { 1.0 } else { len }
+    let k = (s.p.len() / 4).to_u16()
+    for c: u64 in 0..count {
+        s.p.push(q16(q[c][0]))
+        s.p.push(q16(q[c][1]))
+        s.p.push(q16(q[c][2]))
+        s.p.push(0)
+        s.n.push(q8(nx / l * 127.0))
+        s.n.push(q8(ny / l * 127.0))
+        s.n.push(q8(nz / l * 127.0))
+        s.n.push(0)
+        s.m.push(u8t(jsround(255.0 * ao[c])))
+        s.m.push(id)
+        s.m.push(u8t(jsround(255.0 * tint)))
+        s.m.push(0)
+    }
+    s.i.push(k)
+    s.i.push(k + 1)
+    s.i.push(k + 2)
+    if count > 3 {
+        s.i.push(k)
+        s.i.push(k + 2)
+        s.i.push(k + 3)
+    }
+}
+
+/// a box round (x,y,z), turned by rz, then rx, then ry. y is its middle
+fn Shape.bx(mut s: Shape, mut g: Rng, x: f64, y: f64, z: f64, w: f64, h: f64, d: f64, id: u8, o: B) {
+    let tint = if o.t == -999.0 { 0.5 + g.j(0.3) } else { o.t }
+    let low = if o.low == -999.0 { o.ao } else { o.low }
+    let a = cos(o.rx)
+    let b = sin(o.rx)
+    let c = cos(o.ry)
+    let dd = sin(o.ry)
+    let e = cos(o.rz)
+    let f = sin(o.rz)
+    let ce = c * e
+    let cf = c * f
+    let de = dd * e
+    let df = dd * f
+    let m: [f64; 9] = [ce + df * b, de * b - cf, a * dd, a * f, a * e, -b, cf * b - de, df + ce * b, a * c]
+    let faces: [[[f64; 3]; 4]; 6] = [
+        [[-1.0, -1.0, 1.0], [1.0, -1.0, 1.0], [1.0, 1.0, 1.0], [-1.0, 1.0, 1.0]],
+        [[1.0, -1.0, -1.0], [-1.0, -1.0, -1.0], [-1.0, 1.0, -1.0], [1.0, 1.0, -1.0]],
+        [[1.0, -1.0, 1.0], [1.0, -1.0, -1.0], [1.0, 1.0, -1.0], [1.0, 1.0, 1.0]],
+        [[-1.0, -1.0, -1.0], [-1.0, -1.0, 1.0], [-1.0, 1.0, 1.0], [-1.0, 1.0, -1.0]],
+        [[-1.0, 1.0, 1.0], [1.0, 1.0, 1.0], [1.0, 1.0, -1.0], [-1.0, 1.0, -1.0]],
+        [[-1.0, -1.0, -1.0], [1.0, -1.0, -1.0], [1.0, -1.0, 1.0], [-1.0, -1.0, 1.0]],
+    ]
+    for face: u64 in 0..6 {
+        let q: [[f64; 3]; 4] = [[0.0; 3]; 4]
+        let ao: [f64; 4] = [0.0; 4]
+        for v: u64 in 0..4 {
+            let px = faces[face][v][0] * w / 2.0
+            let py = faces[face][v][1] * h / 2.0
+            let pz = faces[face][v][2] * d / 2.0
+            q[v][0] = m[0] * px + m[1] * py + m[2] * pz + x
+            q[v][1] = m[3] * px + m[4] * py + m[5] * pz + y
+            q[v][2] = m[6] * px + m[7] * py + m[8] * pz + z
+            ao[v] = if q[v][1] < 0.0 { low } else { o.ao }
+        }
+        s.face(q, 4, id, tint, ao)
+    }
+}

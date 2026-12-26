@@ -1,0 +1,11 @@
+/// Ashen Path, Sequence 1, ported to Blood. See README.md.
+Package {
+    name: "ashen"
+    version: "0.1.0"
+    src: "src"
+    entry: "ashen.root"
+    deps: []
+    caps: []
+    test_caps: []
+    ffi: Ffi { symbols: ["a_*"] }
+}
