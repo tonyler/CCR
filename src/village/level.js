@@ -2,7 +2,7 @@
 // ?seq1=dusk starts after the raid, to look at that mood on its own.
 import*as L from'../land.js';import{DECKS,cl}from'../rules/ground.ts';import{plan}from'./plan.js';import{Folk}from'./folk.js';import{SMOKE,shapes,unpack}from'./shapes.js';import{talk}from'../cutscenes/runner.js';import{open as openScene}from'../cutscenes/bridge.js';
 const DAY={dead:'',skt:[1.10,.98,.84],ray:[1,.72,.40],grade:[1.02,1,.96],sun:[3.6,2.5,1.42],sky:[.235,.300,.385],gnd:[.115,.095,.085],fog:[.150,.120,.100]},
-DUSK={dead:'',skt:[.62,.74,1.12],ray:[.62,.62,.95],grade:[.90,.93,1.04],sun:[.62,.60,.92],sky:[.120,.155,.270],gnd:[.050,.055,.085],fog:[.055,.065,.115]};
+DUSK={dead:'',skt:[.70,.84,1.18],ray:[.62,.62,.95],grade:[1.04,1.05,1.14],sun:[1.25,1.30,1.90],sky:[.300,.370,.600],gnd:[.150,.140,.190],fog:[.090,.110,.190]};
 // which pictures an actor of a scene file wears
 const WEAR=a=>({kael_family_hanged_7:'hanged',cinder_hound:'hound'}[a]||a.replace(/^kael_sibling_/,'sib_').replace(/^(kael|army|villager)_/,''));
 const FACES='assets/chapter1/portraits/',face=p=>FACES+p.toLowerCase().replaceAll(' ','_')+'.webp',$=q=>document.querySelector(q);
