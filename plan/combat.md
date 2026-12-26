@@ -90,6 +90,10 @@ In the first 30 seconds, approach one enemy, read the wind-up, choose a defense 
 
 Test a light and a heavy incoming attack against the same shield, then repeat with another shield. Record health lost, stamina spent, time to recover and whether the next input was accepted. Check keyboard, touch and gamepad separately. Avoid changing enemy timing between tests.
 
+## Sequence 1
+
+Varnholde (`?seq1`) uses the same rules. It is the first fight a player sees and neither Hero nor Kael has armor, so a blow takes only 55% of its usual damage from them. Its three fights are in `src/village/story.json`: two Husks, a hound with a Husk, then three soldiers who sit down beaten and live. Falling in a fight brings the player back just before it.
+
 ## Open
 
 - Parry, block and stamina are defined above and need a playtest by people. Still open: a picture of its own for the guard (it borrows frames of the first swing).

@@ -29,6 +29,7 @@ export class Sim {
   slow = 0; // slow motion left
   kills = 0;
   felled = false; // the Warden is beaten
+  ease = 1; // how hard enemies hit: 1 as written, less for a gentler place
   buf: Button | '' = '';
   bufT = 0;
   hold = false; // the block button is down

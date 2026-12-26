@@ -1,0 +1,70 @@
+{
+ "note": "What is said and fought in Varnholde around the two scenes in content/scenes. Lines: [who, portrait or '', text], 76 letters at most.",
+ "names": { "kael": "KAEL", "father": "KAEL'S FATHER", "mother": "KAEL'S MOTHER", "grandpa": "KAEL'S GRANDFATHER", "captain": "CAPTAIN", "soldier": "SOLDIER", "soldier_1": "SOLDIER", "salt": "SALT SELLER", "elder": "OLD MAN", "weaver": "WEAVER", "child": "CHILD", "mason": "MASON" },
+ "arrive": [
+  ["salt", "", "Runner! You came in by the night road? On your own?"],
+  ["salt", "", "Then the Wayfires still burn. I lost two mules past the last one."],
+  ["salt", "", "Kael is in his yard. Down the street, past the well. Bring your bruises."]
+ ],
+ "stand": [
+  { "id": "salt", "look": "merchant", "at": [24.6, -1.7], "face": 1, "lines": [
+   ["salt", "", "Lamp oil? The Archon's men bought the lot. Forty jars, for one night."],
+   ["salt", "", "I asked what needs so much light. They asked where I live."]] },
+  { "id": "mason", "look": "labourer_b", "at": [16.4, -2.4], "face": -1, "lines": [
+   ["mason", "", "A Husk got in by the north ditch. The captain burned it before breakfast."],
+   ["mason", "", "Curse the levy all you like. The old lords took it too, and never came."]] },
+  { "id": "elder", "look": "elder", "at": [4.7, 3.2], "face": -1, "lines": [
+   ["elder", "", "Two hands were carved here once. One of iron, one of thorn."],
+   ["elder", "", "Varos had the thorn hand scraped away. He left the iron one. Neat work."],
+   ["elder", "", "My mother buried four children. I have buried none. So I say nothing."]] },
+  { "id": "weaver", "look": "woman_b", "at": [-15.8, -2.2], "face": -1, "lines": [
+   ["weaver", "", "Thorn over the door, salt on the step. My gran did it, so I do it."],
+   ["weaver", "", "Soldiers came and counted doors last week. They wrote some of them down."]] },
+  { "id": "child", "look": "child_b", "at": [-26.2, 2.9], "face": -1, "lines": [
+   ["child", "", "Kael's grandpa hums, and the crow hums back. I heard it!"],
+   ["child", "", "Mother says crows don't hum. Mother never stays to listen."]] }
+ ],
+ "family": [
+  { "id": "father", "look": "father", "at": [4.2, -3.5], "face": -1 }, { "id": "mother", "look": "mother", "at": [2.8, -4.1], "face": -1 },
+  { "id": "grandpa", "look": "grandpa", "at": [5.6, -2.4], "face": -1 }, { "id": "sib_1", "look": "sib_old_a", "at": [1.8, -3.8], "face": 1 },
+  { "id": "sib_2", "look": "sib_old_b", "at": [1.1, -3.3], "face": 1 }, { "id": "sib_3", "look": "sib_young_a", "at": [3.5, -4.7], "face": -1 },
+  { "id": "sib_4", "look": "sib_young_b", "at": [4.9, -4.4], "face": -1 }
+ ],
+ "yard": [
+  ["grandpa", "GRANDPA", "Hm, hm-hmm... There. She likes that one. Look at her listening."],
+  ["mother", "MOTHER", "Runner. You are thinner every road. Sit with us after, there is bread."],
+  ["father", "FATHER", "Kael. Away from the cellar. How many times?"],
+  ["kael", "KAEL CALM", "It's a door, Father. It is only a door."],
+  ["father", "FATHER", "And it stays bolted."],
+  ["kael", "KAEL CALM", "Come on, Runner. Wooden swords. You still owe me a bruise."]
+ ],
+ "after": [
+  ["kael", "KAEL GRIEF", "Up. Get up. They took them to the square."],
+  ["kael", "KAEL GRIEF", "Varos's own men. For us? Father pays the levy early. He always has."],
+  ["kael", "KAEL CALM", "Take your wooden sword. It's all we have. Stay close to me."]
+ ],
+ "fights": [
+  { "id": "well", "at": [-21.5, 1], "r": 7, "goal": "Go back up the street", "back": [-30, 3.6],
+   "foes": [["hollow", -20.6, 1.9, "", 56], ["hollow", -16.2, 1.6, "", 56]],
+   "open": [["kael", "KAEL CALM", "Husks. Inside the walls. They never come past the doors."], ["kael", "KAEL CALM", "Look at the lintels. Someone tore the thorn down. Every house."]],
+   "won": [["kael", "KAEL CALM", "That one wore a mason's apron. He had a name, once."], ["kael", "KAEL GRIEF", "Grandpa's crow is gone too. She never leaves him."]] },
+  { "id": "cross", "at": [-6.5, 0], "r": 6.5, "goal": "Reach the Great Crossroads", "back": [-15.4, 1.2],
+   "foes": [["wolf", -2.6, 1.9, "hound", 60], ["hollow", 2.6, 1.6, "", 56]],
+   "open": [["kael", "KAEL CALM", "That's an army hound. They left it here to hold the road."], ["kael", "KAEL CALM", "It leaps when you stand still. Roll, then hit it."]],
+   "won": [["kael", "KAEL GRIEF", "Hounds. They brought hounds, for my grandfather. For children."], ["kael", "KAEL CALM", "And no bell. They ring the bell every night. Come on."]] },
+  { "id": "street", "at": [0, -5.4], "r": 3.4, "goal": "Turn north, to the square", "back": [0.4, -2.6],
+   "foes": [["hollow", -1.2, -9.4, "levy", 60], ["hollow", 1.3, -9.8, "levy", 60], ["archer", 0.4, -12.6, "crossbow", 44]],
+   "open": [["soldier", "", "Street's closed. Captain's order."], ["kael", "KAEL GRIEF", "My family is down there."], ["soldier", "", "I know who is down there. Go home, boy. Please."], ["kael", "KAEL GRIEF", "Move."]],
+   "won": [["soldier", "", "Enough! Enough. I have a boy your size."], ["soldier", "", "They told us seven. They told us not to meet their eyes after dark."], ["kael", "KAEL GRIEF", "What does that mean? What does that mean?"], ["soldier", "", "Go and see it, then. I am done standing here."]] }
+ ],
+ "squareGoal": "Go to the square",
+ "looks": [
+  { "at": [-30, -1.2], "name": "THE ROOT CELLAR", "day": "The bolt is on the outside. The old planks have put out green leaves.", "dusk": "They never opened it. The leaves have all turned towards the square." },
+  { "at": [5.6, 3.1], "name": "BY ORDER OF ARCHON VAROS", "day": "Report thorn above a door. Report light without fire. The peace is kept.", "dusk": "A list has been nailed over the order. Seven lines. The ink is still wet." },
+  { "at": [-18, 1.4], "name": "THE OLD WELL", "day": "Coins at the bottom, and small rings of thorn. Someone still pays the Pact.", "dusk": "The water is moving, although there is no wind." },
+  { "at": [-9.9, -12.2], "name": "BROKEN COLUMN", "day": "Kings, crowned with leaves. The faces were chiselled off with great care.", "dusk": "Kings, crowned with leaves. In this light they still have faces." }
+ ],
+ "dead": "Kael drags you back to the last lamp",
+ "again": "Press attack to stand up",
+ "end": { "big": "VARNHOLDE", "sub": "They left one alive. He means to ask why.", "again": "Press attack to walk it again", "on": "Go on to the Ashen River" }
+}

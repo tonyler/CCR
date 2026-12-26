@@ -155,6 +155,7 @@ export class Body {
       }
       return false;
     }
+    if (from.team && !this.team && sim.ease !== 1) dmg = dmg * sim.ease | 0;
     if (harmless(sim, from, this)) dmg = 0;
     if (this === sim.hero && defend(this, dmg, from, c)) return true;
     if (this.type === 'sentinel' && this.guard(from) && !this.block(dmg, from, c)) return true;

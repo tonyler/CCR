@@ -9,8 +9,8 @@ import { STEP } from '../../src/rules/data.ts';
 import { Folk } from '../../src/village/folk.js';
 import { plan } from '../../src/village/plan.js';
 
-const url = n => new URL('../../' + n, import.meta.url), real = url('content/village/varnholde.json');
-const J = JSON.parse(fs.readFileSync(fs.existsSync(real) ? real : url('src/village/stand-in.json')));
+const url = n => new URL('../../' + n, import.meta.url);
+const J = JSON.parse(fs.readFileSync(url('src/village/varnholde.json')));
 const dice = (s = 9) => () => (s = s * 16807 % 2147483647) / 2147483647;
 for (const m of L.MOUTHS) m[0] = m[1] = 1e4;
 for (const d of DECKS) d[0] = d[1] = 1e4;
