@@ -160,3 +160,13 @@ Dressing for the sparring yard, built by `node art/yard.mjs` (bundle with esbuil
 | `v_hay` | straw bales | 900 |
 
 The five houses on the south side are replaced by fences or open ground: their roofs filled the view and hid the sparring, and `sequence-1.md` asks for low things there. Material id 14 in the prop shader is bare earth (the dirt picture without moss). Screenshots: `media/models/seq1-yard/`.
+
+## Wooden-sword sparring pack (`?spar`, armoured Hero and Kael)
+
+Build: `bash art/build-spar.sh` (clips in `art/sparring.mjs`). Output: `assets/spar/cast.json` (`{pal, atlas}`), `cast.webp`, `cast_n.webp`, the same layout as the Sequence 1 chapter pack. It has its own palette, so it needs its own `tPal`, `tSp`, `tSpN`, `uAtl`. Fetch it only for sparring; the default download does not grow.
+
+Hooks: actors `hero` and `kael`; track names are `wood_<clip><view>`:
+`wood_idle`, `wood_run`, `wood_go`, `wood_stop`, `wood_turn`, `wood_roll`, `wood_rgo`, `wood_rst`, `wood_atk1`, `wood_atk2`, `wood_atk3` (views 0-3); `wood_hurt`, `wood_drink`, `wood_block`, `wood_block_hit`, `wood_parry`, `wood_open` (views 0-1).
+Kael has no `wood_drink` or `wood_atk3` (he has no such moves).
+
+Wiring (Combat): while `fight.spar` and the gear is `wood`, draw these two from this pack with the `wood_` prefix, and let block, block_hit, parry and open use `FIT.hero` in `src/poses.js`, not the `BLADE` stand-ins.

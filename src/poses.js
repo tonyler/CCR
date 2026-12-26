@@ -16,7 +16,7 @@ export const FIT={
   broken:t=>['open',line(t,[0,0],[GUARD.broken,.85])]},
  kael:{atkw:t=>['atk1',line(t,[0,0],[.3,.045],[ATK.kael.atkw.hit-.03,.05],[ATK.kael.atkw.hit,.075],[ATK.kael.atkw.end,.13],[DUR.kael.atkw,.42])],stun:t=>['hurt',line(t,[0,0],[.1,.12],[SPAR.stun-.2,.12],[SPAR.stun,.29])]},
  hollow:{stun:stun('hollow',.12,.29)},archer:{stun:stun('archer',.12,.29)},wolf:{stun:stun('wolf',.12,.31)},warden:{stun:stun('warden',.3,.69)}};
-// no shield: the blade itself is held out. Wooden sword and two-handed weapon borrow until they have pictures of their own
+// no shield: the blade itself is held out. The two-handed weapon borrows until it has pictures of its own, and so does the wooden sword until its pack is loaded
 export const BLADE={
  parry:t=>t<PARRY.to?['atk1',line(t,[0,0],[PARRY.from,.045])]:['atk2',line(t,[PARRY.to,.24],[PARRY.end,.41])],
  deflect:t=>['atk2',line(t,[0,.085],[.1,.16],[DUR.hero.deflect,.4])],
@@ -26,3 +26,5 @@ export const BLADE={
  broken:t=>['hurt',line(t,[0,0],[.12,.12],[GUARD.broken-.2,.15],[GUARD.broken,.29])]};
 // the picture for action a of a body, t seconds in, defending with gear: [name in the atlas, time in it]
 export const pose=(type,a,t,gear)=>{const f=type==='hero'&&gear&&gear!=='shield'&&BLADE[a]||FIT[type]&&FIT[type][a];return f?f(t):[a,t]};
+// the same with a wooden sword in hand, from the sparring pack: it has its own block and parry. Null when it has no such picture
+export const wooden=(type,a,t,atlas)=>{const[n,u]=pose(type,a,t);return atlas['wood_'+n+'0']?['wood_'+n,u]:null};
