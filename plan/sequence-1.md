@@ -1,15 +1,6 @@
-# Sequence 1: Varnholde
+# Sequences 1 and 2 · Varnholde
 
-**Status: first version is live at `/seq1`. Second version is in production, top priority.** Owned by the director. This is the shared contract for everyone building it.
-
-## Owner direction (second version)
-
-- Less fighting at the start. The friends do not fight Varos's forces until they want revenge.
-- After the deaths they go home for real weapons and armour. Picking them up and equipping them teaches the inventory.
-- A cutscene explains how to reach Varos.
-- Then the game proper: reach a guarded way out, fight, climb the hills as night falls, and get completely outside the city walls.
-- The sequence must be longer.
-- Dialogue uses normal, modern English that is easy to understand.
+The [accepted roadmap](roadmap.md) supersedes the earlier combined chapter. The live demo remains the reference until revised work passes review. Part A is Sequence 1. Parts B and C open Sequence 2.
 
 ## Player flow
 
@@ -19,18 +10,18 @@
 | | 2 | Sparring with wooden swords | Playable tutorial |
 | | 3 | Cavalry raid | Cutscene |
 | | 4 | Shuttered streets to the square. Soldiers and closed doors, no fights | Playable, no combat |
-| | 5 | Hanging and sky-vow | Cutscene |
-| B. Gear up | 6 | Go back home at dusk | Playable, no combat |
-| | 7 | Take a real weapon and armour; the game shows them entering the inventory | Tutorial |
+| | 5 | Hanging, Kael’s vow, silent hand on shoulder and fade. No travel decision | Cutscene |
+| B. Gear up | 6 | Search the empty family home at dusk | Playable, no combat |
+| | 7 | Help the smith prepare gear for both. Kael first asks the hero to stay. The hero refuses out of love for their friend | Tutorial |
 | | 8 | Open the inventory and equip them; the change shows on the characters | Tutorial |
-| | 9 | How to reach Varos: out of the city, over the hills, past the walls | Cutscene |
-| C. Break out | 10 | Cross the city to the guarded gate to the hills. First real fights | Playable |
+| | 9 | How to reach Varos: out of the village, over the hills, past the walls | Cutscene |
+| C. Break out | 10 | Cross the village to the guarded gate to the hills. First real fights | Playable |
 | | 11 | Climb through terraces and farms as night falls | Playable |
-| | 12 | Get through the outer wall. End card | Playable, short scene |
+| | 12 | Get through the outer wall. Continue to the Ashen River | Playable, short scene |
 
-Director's proposals, open to the owner's change:
+Encounter design targets for Sequence 2:
 
-- **Length:** 20 to 30 minutes for a first play, mostly in part C. Measure it in play-throughs.
+- **Length:** Leave room for the river, caravan, city, mines and border within the first 60 minutes of active play.
 - **Fights:** the five fights now in parts A move to part C, reworked for their new places. Part C adds hill and farm fights and a guard captain at the outer wall.
 - **Husks before the vow:** none. The first blade drawn in anger comes after part B.
 - **Sparring** stays as the only combat lesson before the vow. Part C's first fight is small, so the real weapon can be learned safely.
@@ -61,15 +52,15 @@ Village (parts A, B and the start of C): unchanged. Metres, x east, z south. The
 | Kael's yard and house | -34, 4 | Stage origin `yard` |
 | Side lanes | from both crossroads | At least two dead ends or loops worth a look |
 
-New for part C, laid out by Story with Combat: the guarded hill gate, the climb (farm terraces, barns, orchards, field walls, still inside the city), and the outer wall gate. Checkpoints at each.
+New for part C, laid out by Story with Combat: the guarded hill gate, the climb (farm terraces, barns, orchards, field walls, inside the patrol perimeter), and the outer wall gate. Checkpoints at each.
 
 ## Look
 
-- Weathered walled town built over the fallen world: timber and old stone, slate and thatch, reused scrap metal, broken old columns.
+- Small weathered village built over the fallen world: timber and old stone, slate and thatch, reused scrap metal, broken old columns.
 - North side of a street: tall facades. South side: low walls, fences and stalls, so nothing hides the player.
 - Before the raid: warm late afternoon, lit windows, smoke, laundry, people working and talking.
 - After the raid: cold dusk, shutters closed, few people, a dropped lantern, distant drums.
-- The climb: dusk turns to night as the player goes up. Moonlight, lanterns, farm fires, the city lights falling away below.
+- The climb: dusk turns to night as the player goes up. Moonlight, lanterns, farm fires, the village lights falling away below.
 - No grey boxes, flat ground or placeholder shapes in anything shown to the owner.
 
 ## Words
@@ -86,7 +77,7 @@ New for part C, laid out by Story with Combat: the guarded hill gate, the climb 
 
 ## Budget
 
-- The default first load grows by at most 20 KB gzip. About 18 KB is already used, so new sequence code and data **load only for `/seq1`**. Combat does this first.
+- The default first load grows by at most 20 KB gzip. Measure against main again. Load chapter-specific code and data on demand. Combat does this first.
 - Art stays in chapter packs under `assets/chapter1/`, at most 2 MB gzip per pack. The hills may be a second pack, loaded when needed.
 - Phone view must not draw more than the heaviest place in today's map (`tools/measure/baseline.md`).
 

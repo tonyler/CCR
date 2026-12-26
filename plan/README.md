@@ -1,6 +1,6 @@
 # CCR · Ashen Path | Product plan
 
-Owner discussion through 2026-12-25. Planning baseline for the browser prototype at 60f832a. Read [the prototype overview](../README.md) and [build rules](../buildrules.md) first. These documents describe intended behavior. They do not authorize deployment, purchases, wallet creation or real transactions.
+**Start with the [accepted roadmap](roadmap.md) (26 December 2026).** It sets chapter boundaries, mobile requirements, responsibilities and acceptance criteria for #52–59. Read [the prototype overview](../README.md) and [build rules](../buildrules.md) first. These documents describe intended behavior. They do not authorize deployment, purchases, wallet creation or real transactions.
 
 **Direction.** A free browser action RPG with pixel characters in a richly lit 3D world, with a story mode and a shared Dark Zone where other players can help or betray you. Learn a few actions, master timing, choose equipment and decide how much loot to risk. A player should enjoy the game without paying, trading or knowing what a blockchain is.
 
@@ -25,7 +25,9 @@ Owner discussion through 2026-12-25. Planning baseline for the browser prototype
 - The Dark Zone death rule is settled. Outside it, what a player loses is open.
 - Existing engineering safeguards apply throughout. The proposed tools are listed in the build rules. No token network, vendor, fee schedule or launch date is selected.
 
-## Build order
+## Long-term systems order
+
+For the immediate production order follow the [campaign and device milestones](roadmap.md#production-order).
 
 1. Separate the combat rules from the drawing, with tests. Behavior stays identical.
 2. Sprint, block, parry and two distinct weapons. First quest content alongside.

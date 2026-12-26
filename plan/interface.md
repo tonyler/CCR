@@ -1,8 +1,8 @@
 # Interface: phone controls and menus
 
-**Status: proposal.** Nothing here is in the game yet. [Clickable concept](../media/interface/index.html). [Review of today's screens](../media/interface/review.md).
+**[Portrait gameplay](roadmap.md#playable-checks) is approved.** Layout details below are design targets. [Clickable concept](../media/interface/index.html). [Review of today's screens](../media/interface/review.md).
 
-Main target: a phone held upright, 412x915 and 360x740. Every distance below is in screen points from the nearest edge. The thumb controls keep the same places on both sizes and held sideways.
+Main target: a phone held upright, 412x915 and 360x740. Every distance below is in screen points from the nearest edge. On a sideways phone, release held controls and block input behind a rotate-to-portrait prompt. Keep the online world running. Desktop stays landscape.
 
 ## Fighting
 
@@ -26,7 +26,7 @@ Attack, Roll and the stick stay exactly where they are today. Flask moves outwar
 
 - **Left:** health and stamina. No name and no portrait. Kael's bar appears only when Kael is hurt.
 - **Below it:** the goal on one line, with a gold arrow that turns towards it and the distance.
-- **Right:** the small map, 88 wide, and a Bag button (88x48) under it. Held sideways, Bag sits left of the map.
+- **Right:** the small map, 88 wide, and a Bag button (88x48) under it.
 - **Boss bar:** under the goal. A place name waits until the boss bar is gone, so they never print over each other.
 - **Kael's short remarks** move up under the goal (under the boss bar in a boss fight). Anything important waits for a tap instead, outside a fight.
 - Text is at least 14. Anything to read in a sentence is 16 to 18.
@@ -84,7 +84,7 @@ Quick slots, a target lock, a chat, a team list, damage numbers for other player
 
 ## Closer view
 
-In the concept, the planned 15% zoom does not push the hero under a button upright (412x915, 360x740) or sideways. It shows about 13% less to each side, so an archer can shoot from outside the picture sooner.
+In the historical concept, an experimental 15% zoom does not push the hero under a button upright (412x915, 360x740) or sideways. It shows about 13% less to each side, so an archer can shoot from outside the picture sooner.
 
 ## Open for the owner
 
