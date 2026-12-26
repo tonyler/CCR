@@ -1,6 +1,6 @@
 // Sequence 1, the living village: ?seq1 in the address. Everything about Varnholde that the page sees is in here; game.js only asks.
 // ?seq1=dusk starts after the raid, to look at that mood on its own.
-import*as L from'../land.js';import{DECKS,cl}from'../rules/ground.ts';import{plan}from'./plan.js';import{Folk}from'./folk.js';import{SMOKE,shapes}from'./shapes.js';import{talk}from'../cutscenes/runner.js';import{open as openScene}from'../cutscenes/bridge.js';
+import*as L from'../land.js';import{DECKS,cl}from'../rules/ground.ts';import{plan}from'./plan.js';import{Folk}from'./folk.js';import{SMOKE,shapes,unpack}from'./shapes.js';import{talk}from'../cutscenes/runner.js';import{open as openScene}from'../cutscenes/bridge.js';
 const DAY={dead:'',skt:[1.10,.98,.84],ray:[1,.72,.40],grade:[1.02,1,.96],sun:[3.6,2.5,1.42],sky:[.235,.300,.385],gnd:[.115,.095,.085],fog:[.150,.120,.100]},
 DUSK={dead:'',skt:[.62,.74,1.12],ray:[.62,.62,.95],grade:[.90,.93,1.04],sun:[.62,.60,.92],sky:[.120,.155,.270],gnd:[.050,.055,.085],fog:[.055,.065,.115]};
 // which pictures an actor of a scene file wears
@@ -8,7 +8,7 @@ const WEAR=a=>({kael_family_hanged_7:'hanged',cinder_hound:'hound'}[a]||a.replac
 const FACES='assets/chapter1/portraits/',face=p=>FACES+p.toLowerCase().replaceAll(' ','_')+'.webp',$=q=>document.querySelector(q);
 export async function open({img}){
  const get=async u=>{const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);return r.json()};
- const[J,T,raid,square,cast,pic,picN]=await Promise.all([...['src/village/varnholde','src/village/story','content/scenes/prologue-yard-raid','content/scenes/prologue-square','assets/chapter1/cast'].map(u=>get(u+'.json')),img('assets/chapter1/cast.webp'),img('assets/chapter1/cast_n.webp')]);
+ const[J,T,raid,square,cast,yardJ,pic,picN]=await Promise.all([...['src/village/varnholde','src/village/story','content/scenes/prologue-yard-raid','content/scenes/prologue-square','assets/chapter1/cast','assets/chapter1/yard'].map(u=>get(u+'.json')),img('assets/chapter1/cast.webp'),img('assets/chapter1/cast_n.webp')]);
  for(const p of['hero','kael calm','kael grief','kael sky vow','father','mother','grandpa','captain'])img(face(p)).catch(()=>{});
  const pl=plan(J),dusk0=new URLSearchParams(location.search).get('seq1')==='dusk',trig=id=>J.triggers.find(t=>t.id===id),trig2=J.stages.square.at,yardless=(x,z,u,w)=>z>-23.8&&w<-24&&Math.min(Math.abs(x),Math.abs(u))<2.7?(u<0||u===0&&x<0?-1:1):0,yard=J.stages.yard.at;let g,f,folk,lit=[],shut=[],smoke=[],tags=[],smT=0,frame3,scene=null,step=dusk0?'go':'arrive',at=0,mood='day',calm=0,first=true;
  // step: arrive, yard, spar, spared, raid, go (on the way to fight number at), fight, felled, square, end
@@ -21,7 +21,7 @@ export async function open({img}){
   where:(x,z)=>Math.max(0,names.indexOf((s=>s.name||s.id)(pl.at(x,z)))),
   lay(){for(const d of DECKS)d[0]=d[1]=1e4;for(const m of L.MOUTHS)m[0]=m[1]=1e4;L.lay(pl)},
   // ---- what stands in the village. h: game.js's own ways to put things down
-  world(h){g=h;Object.assign(g.shapes,shapes());Object.assign(g.RG[0],DAY);
+  world(h){g=h;Object.assign(g.shapes,shapes(),unpack(yardJ));Object.assign(g.RG[0],DAY);
    for(const o of[...J.buildings,...J.props]){const n=o.n||1,[x,z]=o.at,r=o.rot||0,c=Math.cos(r),s=Math.sin(r),at=(a,b)=>[x+c*a+s*b,z-s*a+c*b];if(o.asset==='v_lamp'){g.lamp(x,z,r);continue}if(!g.shapes[o.asset])continue;
     for(let i=0;i<n;i++){const[px,pz]=at((i-(n-1)/2)*2,0),big=/house|gate/.test(o.asset),y=big?Math.min(...[[-3,-2],[3,-2],[-3,2],[3,2]].map(q=>L.top(...at(...q)))):undefined,put=(k)=>g.prop(k,px,pz,r,1,{y,ao:big?3.4:1.1,na:k!==o.asset});const m=put(o.asset);if(o.asset==='v_gallows')V.gallows=m;
      if(big){g.fade(m);const H=g.shapes[o.asset].boundingBox.max.y;for(const q of[-2,0,2])for(const v of[.35,.75])g.hides.push([...(p=>[p[0],m.position.y+H*v,p[1]])(at(q,0)),1.9])}

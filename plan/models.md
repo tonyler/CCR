@@ -145,6 +145,22 @@ Run Sprint 1 as a tight, visually verified **Combat + Cutscenes P0 + Pipeline Gl
 2. **Atlas headroom for Sprint 1:** Prefer widening the single atlas to `4096×2048+` (fast, zero shader changes), trimming Hero's 60 fps in-betweens to stay inside `2048×4096`, or introducing a second atlas immediately?
 3. **Prologue & Army story alignment:** Should the Prologue Family / Dictator's Army / 4 Magical Mobs from `cast.mjs` wait until Story directions (`plan/story.md`) and chapter-atlas loading are decided?
 
+## Sequence 1: Kael's yard
+
+Dressing for the sparring yard, built by `node art/yard.mjs` (bundle with esbuild first) into `assets/chapter1/yard.json`, loaded only for `?seq1`, placed by `src/village/varnholde.json`.
+
+| Asset | What it is | Triangles |
+| --- | --- | --- |
+| `v_yard_ground` | trodden earth, rim stones, straw | 1,324 |
+| `v_rack` | practice-sword rack with a padded coat | 300 |
+| `v_pell` | rope-wrapped striking post | 252 |
+| `v_woodpile` | stacked logs, chopping block, hatchet | 900 |
+| `v_barrels` | two rain barrels and a bucket | 1,764 |
+| `v_bench` | bench with supper set out | 168 |
+| `v_hay` | straw bales | 900 |
+
+The five houses on the south side are replaced by fences or open ground: their roofs filled the view and hid the sparring, and `sequence-1.md` asks for low things there. Material id 14 in the prop shader is bare earth (the dirt picture without moss). Screenshots: `media/models/seq1-yard/`.
+
 ## Wooden-sword sparring pack (`?spar`, armoured Hero and Kael)
 
 Build: `bash art/build-spar.sh` (clips in `art/sparring.mjs`). Output: `assets/spar/cast.json` (`{pal, atlas}`), `cast.webp`, `cast_n.webp`, the same layout as the Sequence 1 chapter pack. It has its own palette, so it needs its own `tPal`, `tSp`, `tSpN`, `uAtl`. Fetch it only for sparring; the default download does not grow.

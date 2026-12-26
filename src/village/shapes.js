@@ -2,7 +2,7 @@
 import*as THREE from'three';
 const STONE=0,PLASTER=1,WOOD=2,BARK=3,MOSS=6,SLATE=7,IRON=8,LIT=10,CLOTH=11,BONE=12;
 let seed=5;const rnd=()=>(seed=seed*16807%2147483647)/2147483647,j=(a=1)=>(rnd()-.5)*a;
-class Shape{constructor(){this.P=[];this.N=[];this.M=[];this.I=[];this.top=0}
+export class Shape{constructor(){this.P=[];this.N=[];this.M=[];this.I=[];this.top=0}
  // four corners, counter-clockwise from outside
  face(q,id,tint,ao){const[a,b,c]=q,u=b.map((v,i)=>v-a[i]),v=c.map((w,i)=>w-a[i]),n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...n)||1,k=this.P.length/4;
   q.forEach((p,i)=>{this.P.push(...p.map(v=>Math.round(v*2000)),0);this.N.push(...n.map(v=>Math.round(v/l*127)),0);this.M.push(Math.round(255*(Array.isArray(ao)?ao[i]:ao)),id,Math.round(255*tint),0)});this.I.push(k,k+1,k+2);if(q.length>3)this.I.push(k,k+2,k+3)}
@@ -10,8 +10,11 @@ class Shape{constructor(){this.P=[];this.N=[];this.M=[];this.I=[];this.top=0}
  box(x,y,z,w,h,d,id,{t=.5+j(.3),ao=1,low=ao,rz=0,rx=0,ry=0}={}){const m=new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx,ry,rz,'YXZ')),c=(a,b,e)=>{const p=new THREE.Vector3(a*w/2,b*h/2,e*d/2).applyMatrix4(m);return[p.x+x,p.y+y,p.z+z]};
   const F=[[[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]],[[1,-1,-1],[-1,-1,-1],[-1,1,-1],[1,1,-1]],[[1,-1,1],[1,-1,-1],[1,1,-1],[1,1,1]],[[-1,-1,-1],[-1,-1,1],[-1,1,1],[-1,1,-1]],[[-1,1,1],[1,1,1],[1,1,-1],[-1,1,-1]],[[-1,-1,-1],[1,-1,-1],[1,-1,1],[-1,-1,1]]];
   for(const f of F)this.face(f.map(p=>c(...p)),id,t,f.map(p=>p[1]<0?low:ao));return this}
- done(){const g=new THREE.BufferGeometry(),add=(n,A,T)=>g.setAttribute(n,new THREE.BufferAttribute(new T(A),4,true));add('position',this.P,Int16Array);add('aN',this.N,Int8Array);add('aM',this.M,Uint8Array);g.setIndex(this.I);
-  const b=g.boundingBox=new THREE.Box3(),v=new THREE.Vector3();for(let i=0;i<this.P.length;i+=4)b.expandByPoint(v.set(this.P[i],this.P[i+1],this.P[i+2]).divideScalar(2000));g.boundingSphere=b.getBoundingSphere(new THREE.Sphere());g.near=g.far=g.rf=g;return g}}
+ done(){return geo(this.P,this.N,this.M,this.I)}}
+function geo(P,N,M,I){const g=new THREE.BufferGeometry(),add=(n,A,T)=>g.setAttribute(n,new THREE.BufferAttribute(new T(A),4,true));add('position',P,Int16Array);add('aN',N,Int8Array);add('aM',M,Uint8Array);g.setIndex(I);
+ const b=g.boundingBox=new THREE.Box3(),v=new THREE.Vector3();for(let i=0;i<P.length;i+=4)b.expandByPoint(v.set(P[i],P[i+1],P[i+2]).divideScalar(2000));g.boundingSphere=b.getBoundingSphere(new THREE.Sphere());g.near=g.far=g.rf=g;return g}
+// shapes made ahead of time by art/yard.mjs, so only ?seq1 downloads them
+export const unpack=J=>Object.fromEntries(Object.entries(J).map(([n,q])=>{const[p,a,m,i]=q.map(t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)).buffer);return[n,geo(new Int16Array(p),new Int8Array(a),new Uint8Array(m),[...new Uint16Array(i)])]}))
 // a house: floors [[width,depth,height]...], roof, windows. W are its windows, once lit and once shuttered
 function house({floors,roof=SLATE,pitch=.95,door=0,chim=1,side=0,tint=.5}){const s=new Shape(),lit=new Shape(),shut=new Shape();let y=0,smoke;
  const f0=floors[0];s.box(0,-.05,0,f0[0]+.24,1.3,f0[1]+.24,STONE,{t:.35,low:.5});y=.6;
