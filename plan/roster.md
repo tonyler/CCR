@@ -15,6 +15,26 @@ CCR is built by eight AI agents: a director and seven specialists created only f
 | Interface | `plan/interface.md`, `media/interface/`, on-screen controls and menus | Phone screen review, layout and clickable concept |
 | Testing | `tests/cheats/`, `tools/measure/`, automatic checks on pull requests once the first tests are merged | Size/drawing baseline, cheat cases and independent PR audits |
 
+## Proposed ninth role: Gore / Dark Fantasy VFX
+
+**Owner proposal for the Indie Director to review and, if accepted, create and delegate a dedicated Gore / Dark Fantasy VFX agent.** Until the role is established, the existing eight-person roster and ownership remain unchanged. The aim is mature, consequential dark-fantasy violence rendered as original pixel-art effects; Ninja Gaiden is an intensity reference only, not a source of assets, animation, or IP.
+
+| Proposed role | Owns (subject to Director boundary review) | First focus |
+| --- | --- | --- |
+| Gore / Dark Fantasy VFX | `plan/gore.md` (new), effect design/specs, isolated gore effect assets and test fixtures in agreed paths; coordinate runtime integration through file owners | Hit feedback, meaningful finishing blows, player death presentation, environmental aftermath |
+
+**Owner's direction:** clean, damaging hits produce small pixelated blood splashes that fall to the ground. Blocked, parried and missed strikes must have distinct feedback. Some appropriate final killing hits can feature stylized decapitation or limb loss; the protagonist's own deaths should also feel violent and consequential. Roadside bodies and traces of previous violence help communicate the dark story. The visuals must fit the established HD-2D style and remain readable at gameplay scale, rather than turning into detailed realistic gore. See [Art/VFX proposal #56](../issues/56) and [Kael/commander encounter #57](../issues/57).
+
+**Responsibilities and boundaries:**
+- Develop an original pixel-art visual language: clean hit splashes, ground contact/stains, a small set of final-hit and player death variations, and environmental aftermath props. Produce a small sample pack and an in-engine comparison before bulk art.
+- Agree the event contract with Combat. Damage outcomes, death, equipment and hit rules remain Combat-owned; effects never create extra hits or change outcomes. Dark Zone clients render only authorized events; Server retains authority.
+- Coordinate shared rigs, layers, silhouettes, animation poses and the asset pipeline with Models; do not overwrite existing sprites or shared assets. Coordinate narrative bodies and placements with Story/World, and critical deaths/camera with Cutscenes. Director resolves file ownership before edits.
+- Preserve mobile performance and readability: simple falling pixels, capped/poolable particles and short-lived or bounded stains; do not hide combat tells or control UI. Testing profiles frame times, memory, atlas and startup size against the current baseline (#53); no uncontrolled asset bloat.
+- Propose a reduced-effects presentation option for Interface review (not a confirmed feature); keep gameplay and story outcomes identical if implemented.
+- First milestone: one clean hit, one blocked/parried hit, one appropriate finishing blow, one player death, and one aftermath environmental prop in a non-production preview. Director and owner review tone and performance, then decide further work. No live merge without the normal review.
+
+This is a role proposal, not a claim that a new agent has already been created. The Director remains the only merger.
+
 ## How a change reaches players
 
 1. Work from your own copy, on your own branch: `role/short-name`.
