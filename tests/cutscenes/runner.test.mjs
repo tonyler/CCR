@@ -24,7 +24,9 @@ function play(s, dt = 1 / 60, until = () => false) {
 }
 const world = s => Object.fromEntries(Object.entries(s.A).filter(([, a]) => !a.temp).map(([id, a]) => [id, [a.x, a.z, a.face, a.a]]));
 
-for (const name of ['prologue-yard-raid', 'prologue-square']) {
+// every scene file, so a new one is held to the same rules the day it lands
+const names = fs.readdirSync(new URL('../../content/scenes/', import.meta.url)).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5));
+for (const name of names) {
   const J = file(name), lines = J.segments.flatMap(s => s.cues).filter(c => c.type === 'say').map(c => c.text);
 
   test(`${name}: plays every line in order and ends once`, () => {
