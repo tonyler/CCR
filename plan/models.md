@@ -144,3 +144,11 @@ Run Sprint 1 as a tight, visually verified **Combat + Cutscenes P0 + Pipeline Gl
 1. **Shield stance (`plan/combat.md`):** Does Hero block/parry with **sword + shield (one-handed)** or **two-handed shield-only**? (Determines whether right hand holds the blade or grips the shield brace in `block` and `parry` clips.)
 2. **Atlas headroom for Sprint 1:** Prefer widening the single atlas to `4096×2048+` (fast, zero shader changes), trimming Hero's 60 fps in-betweens to stay inside `2048×4096`, or introducing a second atlas immediately?
 3. **Prologue & Army story alignment:** Should the Prologue Family / Dictator's Army / 4 Magical Mobs from `cast.mjs` wait until Story directions (`plan/story.md`) and chapter-atlas loading are decided?
+
+## Sequence 1 cast pack (`seq1/seq1-cast.json`)
+
+- Build: `node art/seq1-cast.mjs` (Node + Python/Pillow). One process per actor, one per core.
+- Sources: `art/seq1-sculpts.mjs` (bodies, faces, horse, hound), `art/seq1-cast.mjs` (poses, portraits, square tableau).
+- Same format as `assets/assets.json`; the default game does not load it.
+- View 0 only. Portraits pass `portrait:1` for detailed eyes; sprites use single dark eye pixels.
+- Proof sheets: `media/models/seq1/`.

@@ -47,7 +47,7 @@ function evalD(P,x,y,z,K,out){let gB=1e9,best=1e9,bm=null,cur=null,cd=1e9,cb=1e9
   else{const k=p.k;const h=Math.max(k-Math.abs(cd-d),0)/k;cd=Math.min(cd,d)-h*h*k*.25;if(d<cb){cb=d;cp=p}}}
  if(cd<best){best=cd;bm=cp}out.p=bm;return best}
 const PIT=.40,cp=Math.cos(PIT),sp=Math.sin(PIT);const L=nrm([-.28,.8,.55]);
-export function render(P0,W,H,ox,oy,K=2.5,Zm=1){
+export function render(P0,W,H,ox,oy,K=2.5,Zm=1,materials=MAT){
  const Z3=[0,0,0],P=P0.map(p=>({t:p.t,g:p.g,m:p.m,a:p.a,b:p.b||Z3,r1:p.r1||0,r2:p.r2||0,B:p.B||null,r:p.r||Z3,rd:p.rd||0,taper:p.taper||0,tx:p.tx||null,k:p.k||K,bx:0,by:0,bz:0,il:0,cx:0,cy:0,cr:0}));
  for(const p of P){const c=p.t===0?mul(add(p.a,p.b),.5):p.a;p.cx=c[0];p.cy=c[1]*cp-c[2]*sp;p.cr=(p.t===0?len(sub(p.a,p.b))/2+Math.max(p.r1,p.r2):p.t===1?Math.max(...p.r):len(p.r))}
  for(const p of P)if(p.t===0){p.bx=p.b[0]-p.a[0];p.by=p.b[1]-p.a[1];p.bz=p.b[2]-p.a[2];p.il=1/(p.bx**2+p.by**2+p.bz**2+1e-9)}
@@ -60,20 +60,20 @@ export function render(P0,W,H,ox,oy,K=2.5,Zm=1){
   let n=nrm([evalD(Q,x+e,y,z,K,oo)-evalD(Q,x-e,y,z,K,oo),evalD(Q,x,y+e,z,K,oo)-evalD(Q,x,y-e,z,K,oo),evalD(Q,x,y,z+e,K,oo)-evalD(Q,x,y,z-e,K,oo)]);
   let ao=0;for(const s of[1.5,3.5,7])ao+=Math.max(0,s-evalD(Q,x+n[0]*s,y+n[1]*s,z+n[2]*s,K,oo))/s;ao=1-Math.min(1,ao*.36);
   let sh=1;for(let s=2,k=0;k<6;k++){const d=evalD(P,x+L[0]*s,y+L[1]*s,z+L[2]*s,K,oo);sh=Math.min(sh,Math.max(0,.35+d/s*3.5));s+=Math.max(3,d);if(s>34)break}
-  let m=MAT[pr.m],mn=pr.m;const df=Math.max(0,dot(n,L));let v=.13+.62*df*(.45+.55*sh)+.2*(n[1]*.5+.5);v*=.42+.58*ao;
+  let m=materials[pr.m],mn=pr.m;const df=Math.max(0,dot(n,L));let v=.13+.62*df*(.45+.55*sh)+.2*(n[1]*.5+.5);v*=.42+.58*ao;
   // local texture hook
-  if(pr.tx){const X=[x-pr.a[0],y-pr.a[1],z-pr.a[2]];const lc=pr.t?[dot(X,pr.B[0]),dot(X,pr.B[1]),dot(X,pr.B[2])]:[(X[0]*pr.bx+X[1]*pr.by+X[2]*pr.bz)*pr.il,0,0];const r=pr.tx(lc);if(r){if(r.m){mn=r.m;m=MAT[mn]}v+=r.v||0;if(r.kill)continue}}
+  if(pr.tx){const X=[x-pr.a[0],y-pr.a[1],z-pr.a[2]];const lc=pr.t?[dot(X,pr.B[0]),dot(X,pr.B[1]),dot(X,pr.B[2])]:[(X[0]*pr.bx+X[1]*pr.by+X[2]*pr.bz)*pr.il,0,0];const r=pr.tx(lc);if(r){if(r.m){mn=r.m;m=materials[mn]}v+=r.v||0;if(r.kill)continue}}
   if(m.m){const hv=nrm(add(L,[0,sp,cp]));v=v*.92+Math.pow(Math.max(0,dot(n,hv)),22)*.55-(1-df)*.05}
   tone[q]=v;mt[q]=mn;pcx[q]=Math.round(ox+pr.cx*Zm);pcy[q]=Math.round(oy-pr.cy*Zm);dep[q]=t;N[q*3]=n[0];N[q*3+1]=n[1]*cp-n[2]*sp;N[q*3+2]=n[1]*sp+n[2]*cp}
  const A=new Uint8ClampedArray(W*H*4),NM=new Uint8ClampedArray(W*H*4),D=new Float32Array(W*H).fill(1e9),TI=new Int8Array(W*H).fill(-1),MM=new Array(W*H);const nn=new Float32Array(W*H*3);
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c={};let k=0;for(let a=0;a<4;a++){const q=(y*S+(a>>1))*w+x*S+(a&1);if(mt[q]){k++;c[mt[q]]=(c[mt[q]]||0)+1+(MAT[mt[q]].e?1.5:0)}}
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c={};let k=0;for(let a=0;a<4;a++){const q=(y*S+(a>>1))*w+x*S+(a&1);if(mt[q]){k++;c[mt[q]]=(c[mt[q]]||0)+1+(materials[mt[q]].e?1.5:0)}}
   if(k<2)continue;const m=Object.entries(c).sort((a,b)=>b[1]-a[1])[0][0];let v=0,kk=0,ax=0,ay=0,dd=1e9,n=[0,0,0];for(let a=0;a<4;a++){const q=(y*S+(a>>1))*w+x*S+(a&1);if(mt[q]===m){v+=tone[q];ax=x-pcx[q]+400;ay=y-pcy[q]+400;kk++;dd=Math.min(dd,dep[q]);n[0]+=N[q*3];n[1]+=N[q*3+1];n[2]+=N[q*3+2]}}
-  v/=kk;const mm=MAT[m];if(mm.p==='mail')v+=((ax+(ay>>1))&1)?.07:-.07;if(mm.p==='worn')v+=(hash(ax>>1,ay>>1)-.5)*.13;
+  v/=kk;const mm=materials[m];if(mm.p==='mail')v+=((ax+(ay>>1))&1)?.07:-.07;if(mm.p==='worn')v+=(hash(ax>>1,ay>>1)-.5)*.13;
   const i=y*W+x;TI[i]=Math.max(0,Math.min(6,Math.floor(v*7.4)));MM[i]=m;D[i]=dd;nn.set(nrm(n),i*3)}
  // interior contour + rim
  const T2=TI.slice();for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(TI[i]<0)continue;let md=0;for(const j of[i-1,i+1,i-W,i+W])if(TI[j]>=0)md=Math.max(md,D[i]-D[j]);if(md>4.5)T2[i]=Math.max(0,TI[i]-2);else if(md>2.2)T2[i]=Math.max(0,TI[i]-1);else if(TI[i-W]<0&&TI[i]<6&&TI[i]>1)T2[i]=TI[i]+1}
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;let c,al=255,n,e=0;if(TI[i]>=0){const m=MAT[MM[i]];c=m.r[T2[i]];n=[nn[i*3],nn[i*3+1],nn[i*3+2]];e=m.e?255:0}
-  else{let s=null;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,Y=y+b;if(X<0||Y<0||X>=W||Y>=H)continue;const j=Y*W+X;if(TI[j]>=0&&!MAT[MM[j]].e){s=j;break}}if(s===null)continue;c=MAT[MM[s]].r[0].map(v=>v*.55);n=[nn[s*3],nn[s*3+1],nn[s*3+2]]}
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;let c,al=255,n,e=0;if(TI[i]>=0){const m=materials[MM[i]];c=m.r[T2[i]];n=[nn[i*3],nn[i*3+1],nn[i*3+2]];e=m.e?255:0}
+  else{let s=null;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,Y=y+b;if(X<0||Y<0||X>=W||Y>=H)continue;const j=Y*W+X;if(TI[j]>=0&&!materials[MM[j]].e){s=j;break}}if(s===null)continue;c=materials[MM[s]].r[0].map(v=>v*.55);n=[nn[s*3],nn[s*3+1],nn[s*3+2]]}
   A.set([...c,al],i*4);NM.set([n[0]*127+128,n[1]*127+128,e,255],i*4)}
  return{A,NM,W,H}}
 // ---------- rig
@@ -310,3 +310,5 @@ else if(mode==='portrait'){const outDir=arg||'../out';fs.mkdirSync(outDir,{recur
  const keys=(process.argv[4]?process.argv[4].split(','):['face_osk','face_warden']);
  for(const k of keys){const s=specs[k];if(!s)continue;const r=render(MK(s.n,s.ps,s.yaw),s.W,s.H,s.ox,s.oy,s.K,s.Zm);png(`${outDir}/${k}.png`,s.W,s.H,r.A);console.log('portrait',k,`${outDir}/${k}.png`)}}
 else if(mode==='bake'){for(const job of process.argv.slice(3)){const[n,k,y]=job.split(':'),A=allA(n,y),[w,h,ox,oy]=FRn(n),fr=[];A[k].T.forEach((t,i)=>{const r=shotP(n,A,k,i,+y);let x0=w,y0=h,x1=0,y1=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(r.A[(y*w+x)*4+3]){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}const W=x1-x0+1,H=y1-y0+1;const cut=B=>{const o=new Uint8ClampedArray(W*H*4);for(let y=0;y<H;y++)o.set(B.subarray(((y+y0)*w+x0)*4,((y+y0)*w+x0+W)*4),y*W*4);return o};if(!x0||!y0||x1===w-1||y1===h-1)console.log('CLIP',job,i);fr.push({n,k:k+y,i,t,d:A[k].d,w:W,h:H,ox:ox-x0,oy:oy-y0,A:Buffer.from(cut(r.A)).toString('base64'),N:Buffer.from(cut(r.NM)).toString('base64')})});fs.mkdirSync('../out/spr',{recursive:true});fs.writeFileSync(`../out/spr/${n}_${k}_${y}.json`,JSON.stringify(fr))}}
+
+export { Body, MAT, R, V, add, sub, mul, nrm, cross, mix, mixv, ik, hash, rotY, rotZ };
