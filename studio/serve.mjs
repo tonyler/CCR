@@ -37,5 +37,9 @@ export async function serve(draft) {
       res.end(data)
     } catch (e) { res.writeHead(400,{'Content-Type':'text/plain'}); res.end(e.message) }
   })
+  server.once('error',error=>{
+    console.error(error.code==='EADDRINUSE' ? 'Port 8276 is busy. Stop the existing server before starting another.' : error.message)
+    process.exitCode=1
+  })
   server.listen(8276,'127.0.0.1',()=>console.log('http://'+host+'/studio/map.html'))
 }

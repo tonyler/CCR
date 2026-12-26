@@ -23,7 +23,7 @@ For multiple additions, write only the relevant native arrays in additions.json.
 ```json
 {
   "buildings": [{"asset":"v_house_b","at":[-26,-25],"rot":0}],
-  "props": [{"asset":"rk1","at":[-31,-24]}],
+  "props": [{"asset":"v_bench","at":[-31,-24]}],
   "streets": [{"id":"north-court","name":"North Court","from":[-18,-14],"to":[-26,-21],"width":4}]
 }
 ```

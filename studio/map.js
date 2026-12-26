@@ -3,7 +3,7 @@ import {assets, SIZE, validate} from './world.js'
 const ui = Object.fromEntries([...document.querySelectorAll('[id]')].map(e=>[e.id,e]))
 const canvas = document.querySelector('canvas'), ctx = canvas.getContext('2d')
 const form = document.querySelector('form')
-const names = {rk1:'Rock · small',rk3:'Rock · large',v_house_a:'House A',v_house_b:'House B',v_house_c:'House C'}
+const names = {v_house_a:'House A',v_house_b:'House B',v_house_c:'House C'}
 const title = id => names[id] || id.replace(/^v_/,'').replaceAll('_',' ').replace(/^./,c=>c.toUpperCase())
 for (const asset of assets) ui.tool.add(new Option('+ '+title(asset),asset))
 let map, selected, drag

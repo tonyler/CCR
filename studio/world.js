@@ -1,6 +1,6 @@
 import {plan, SIZE} from '../src/village/plan.js'
 
-export const assets = [...Object.keys(SIZE),'v_yard_ground','v_wall','v_line','v_crow','rk1','rk3']
+export const assets = [...Object.keys(SIZE),'v_yard_ground','v_wall','v_line','v_crow']
 export {SIZE}
 import story from '../src/village/story.json' with {type:'json'}
 

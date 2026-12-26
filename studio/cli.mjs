@@ -10,6 +10,11 @@ const input = file => read(file==='map'?new URL('src/village/varnholde.json',roo
   file==='story'?new URL('src/village/story.json',root):
   ['square','yard'].includes(file)?new URL('content/scenes/prologue-'+(file==='yard'?'yard-raid':'square')+'.json',root):file)
 function ensure(ok,msg) { if (!ok) throw Error(msg) }
+function byId(items,id,kind) {
+  const item = items.find(o=>o.id===id)
+  ensure(item,'Unknown '+kind+' ID: '+id)
+  return item
+}
 function verify(j) {
   if (j.segments) {
     const art = {atlas:read(new URL('assets/chapter1/cast.json',root)).atlas,
@@ -35,7 +40,7 @@ FILE = map, story, yard, square, path or - (stdin). Zero-based. OUT = new file o
   const j = input(file || 'map')
   if (cmd==='show') {
     const key = args[0]
-    const value = j.segments ? (key ? lines(j.segments.find(s=>s.id===key)).map(c=>[c.who,c.text]) :
+    const value = j.segments ? (key ? lines(byId(j.segments,key,'segment')).map(c=>[c.who,c.text]) :
       j.segments.map(s=>[s.id,lines(s).length])) : j.fights ? [...j.fights.map(f=>[f.id,f.goal]),['square',j.squareGoal]] :
       key ? j[key] : Object.fromEntries(Object.entries(j).filter(([,v])=>Array.isArray(v)).map(([k,v])=>[k,v.length]))
     ensure(value!==undefined,'Unknown list')
@@ -64,10 +69,10 @@ FILE = map, story, yard, square, path or - (stdin). Zero-based. OUT = new file o
     }
   } else if (cmd==='goal') {
     if (id==='square') j.squareGoal=num
-    else j.fights.find(f=>f.id===id).goal=num
+    else byId(j.fights,id,'fight').goal=num
   } else if (cmd==='street') {
     ensure(num?.trim(),'Missing street name')
-    j.streets.find(s=>s.id===id).name=num
+    byId(j.streets,id,'street').name=num
   } else if (cmd==='extend') {
     const additions = read(id)
     for (const [key,items] of Object.entries(additions)) {
