@@ -45,7 +45,7 @@ It changes only with free hands and no enemy near (`Sim.equip`). There is no inv
 
 **Sprint.** Hold Roll: the roll starts on the press and runs on into a sprint at 6.2 m/s (running is 4.4) for 18 stamina a second. It ends on release, when the stick is let go, during any other move, and at no stamina. After running out, a new press is needed. Kael keeps up. The legs follow the ground really covered, in every direction, so nobody skates or runs on the spot.
 
-**Sparring.** Hero against Kael with wooden swords (`src/rules/spar.ts`). Blows push and stagger but take no health; stamina is real. Lessons in order: hit 3 times, block 2, parry 2, roll through 2. Kael stands still for the first, then swings every 1.6 with .5 of warning. A parry opens him for 1. After the last lesson it goes on until stopped. An enemy coming near stops it at once. Try it with `?spar` in the address. Kael's lines are placeholders for the story.
+**Sparring.** Hero against Kael with wooden swords (`src/rules/spar.ts`). Blows push and stagger but take no health; stamina is real. Lessons in order: hit 3 times, block 2, parry 2, roll through 2. Kael stands still for the first, then swings every 1.6 with .5 of warning. A parry opens him for 1. After the last lesson it goes on until stopped. An enemy coming near stops it at once. Try it with `?spar` in the address. The wooden swords come from their own pack, `assets/spar/`, fetched only for sparring; until it is there, or if it fails to load, steel is drawn. Kael's lines are placeholders for the story.
 
 ## Tuning, before and after
 
