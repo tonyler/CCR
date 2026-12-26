@@ -48,20 +48,64 @@ body.cutscene #skip:not([hidden]){display:block;position:absolute;top:calc(max(v
 /* Sequence 1 end card: nothing but the two choices */
 body:has(#onward) .hud{visibility:hidden}
 .touch #over:has(#onward) #again{font-size:0}
-.touch #over:has(#onward) #again::after{content:"Walk it again";display:block;font-size:16px;min-height:48px;padding:13px 22px;border:1px solid #cdb27a88;border-radius:24px;background:#17121dcc}
+.touch #over:has(#onward) #again::after{content:"Walk it again";display:block;box-sizing:border-box;font-size:16px;min-height:48px;padding:13px 22px;border:1px solid #cdb27a88;border-radius:24px;background:#17121dcc}
 #onward{min-height:48px}
 /* a map with one goal has nothing to pick (the village) */
 #mw:has(#to button:only-child) :is(p,#to){display:none}
 #mw:has(#to button:only-child) h2{font-size:0}
 #mw:has(#to button:only-child) h2::after{content:"VARNHOLDE";font-size:20px}
-</style></head><body>
-<div class="hud"><div id="cut-top"></div><div id="cut-bot"></div><button id="skip" hidden>Hold to skip</button><div id="pops"></div><div id="pl"><img src="%FH%" alt=""><div><div class="n">ASHEN KNIGHT</div><div class="bar" id="hpw" style="width:210px"><i id="hpl"></i><i id="hp"></i></div><div class="bar" style="width:160px;height:6px;margin-top:4px"><i id="st"></i></div></div><div id="kb"><span id="phn">KAEL</span><div class="bar"><i id="kh"></i></div></div></div>
+/* Sequence 1: loading, hints, dialogue clear of the letterbox. All of it needs html.seq1, so the default game is untouched */
+#sq,#lb,#hint{display:none}
+.seq1 #sq{display:block;margin-top:6px;font-size:14px;letter-spacing:.24em;color:#e6c67c}
+.seq1 #title{background:radial-gradient(ellipse at 50% 42%,#0a0b1088,#0a0b1000 60%),#0a0b10;transition:opacity 1s,background-color .6s}
+.seq1 #title.ready{background-color:#0a0b1000}
+.seq1 #title:not(.ready) #lb{display:block;width:min(240px,60vw);height:5px;margin-top:22px}
+#lb i{width:100%;background:#e8c36a;transform:scaleX(.08);transform-origin:left;transition:transform .5s}
+.seq1 #title:not(.ready) #keys{visibility:hidden}
+.seq1 body.cutscene #dlg{bottom:calc(max(7%,env(safe-area-inset-bottom)) + 8px)}
+.seq1 #hint:not(:empty){display:block;position:absolute;left:max(22px,env(safe-area-inset-left));bottom:162px;max-width:170px;padding:7px 12px;font-size:14px;line-height:1.3;background:#17121dcc;border-left:2px solid #ffd77a}
+.seq1 body:not(.touch) #hint:not(:empty){left:50%;bottom:150px;transform:translateX(-50%);max-width:none;white-space:nowrap}
+.seq1 body.cutscene #hint{visibility:hidden}
+/* the lesson's own button breathes */
+@keyframes teach{0%,100%{box-shadow:0 0 0 3px #ffd77a99}50%{box-shadow:0 0 0 8px #ffd77a44}}
+.seq1 body.spar:not(.cutscene)[data-lesson=hit] #ctl [data-k=atk],.seq1 body.spar:not(.cutscene)[data-lesson=block] #ctl [data-k=block],.seq1 body.spar:not(.cutscene)[data-lesson=parry]:not(.ring) #ctl [data-k=block],.seq1 body.spar:not(.cutscene)[data-lesson=roll] #ctl [data-k=roll],.seq1 body.spar:not(.cutscene)[data-lesson=done] #use{border-color:#ffd77a;animation:teach 1.1s ease-in-out infinite}
+</style>
+<script>if(new URLSearchParams(location.search).has("seq1"))document.documentElement.classList.add("seq1")</script></head><body>
+<div class="hud"><div id="cut-top"></div><div id="cut-bot"></div><button id="skip" hidden>Hold to skip</button><div id="pops"></div><div id="hint" aria-live="polite"></div><div id="pl"><img src="%FH%" alt=""><div><div class="n">ASHEN KNIGHT</div><div class="bar" id="hpw" style="width:210px"><i id="hpl"></i><i id="hp"></i></div><div class="bar" style="width:160px;height:6px;margin-top:4px"><i id="st"></i></div></div><div id="kb"><span id="phn">KAEL</span><div class="bar"><i id="kh"></i></div></div></div>
 <div id="rt"><button id="mp" aria-label="Open the map"><canvas id="mm" width="216" height="216"></canvas><b>MAP</b></button><div id="fk">Flasks <span id="flk">3</span></div></div><div id="obj"><span id="ot"></span><b id="od"></b></div>
 <div id="area"><div id="an"></div><div id="as"></div></div><div id="boss">WARDEN OF THE FORGE<div class="bar"><i id="bh"></i></div></div><div id="dlg"><img id="face" alt=""><div><div id="who"></div><div id="txt"></div><span id="advance" hidden>Tap to continue ▸</span></div><div id="choices"></div></div><div id="use" data-k="use"><b>E</b><span></span></div>
 <div id="ctl"><div id="jz"></div><div id="joy"><div id="nub"></div></div><button data-k="atk" style="right:92px;bottom:26px;width:82px;height:82px">Attack</button><button data-k="roll" style="right:20px;bottom:88px;width:66px;height:66px">Roll</button><button data-k="block">Block</button><button data-k="flask" style="right:19px;bottom:167px;width:54px;height:54px">Flask <span id="fl2">3</span></button></div></div>
 <div id="map"><div id="mw"><h2>WHERE TO?</h2><canvas id="mc"></canvas><p>Pick a place here or on the map. It becomes the gold dot on your small map.</p><div id="to"></div><div id="mf"><button id="lk">Light: Middle</button><button id="cl">Close map</button></div></div></div><div id="over"><div id="big"></div><div id="sub"></div><div id="again">Press attack to return to the bonfire</div></div>
-<div id="title"><h1>ASHEN PATH</h1><p id="load">Lighting the bonfire…</p><p id="keys"><span class="desktop">WASD move · Click or J attack · Space or Shift roll, hold to sprint · F flask · E interact · M map · L light<br><strong>K or right mouse</strong> · Press just before a hit to parry, hold to block<br>Gamepad supported</span><span class="phone"><strong>Block</strong> · Tap just before a hit to parry, hold to block<br><strong>Roll</strong> · Hold to sprint</span></p></div>
+<div id="title"><h1>ASHEN PATH</h1><p id="sq">SEQUENCE 1 · VARNHOLDE</p><p id="load">Lighting the bonfire…</p><div id="lb" class="bar" aria-hidden="true"><i></i></div><p id="keys"><span class="desktop">WASD move · Click or J attack · Space or Shift roll, hold to sprint · F flask · E interact · M map · L light<br><strong>K or right mouse</strong> · Press just before a hit to parry, hold to block<br>Gamepad supported</span><span class="phone"><strong>Block</strong> · Tap just before a hit to parry, hold to block<br><strong>Roll</strong> · Hold to sprint</span></p></div>
 <script>/* apps that show a web page put their own bar over its top edge */if(!/^http/.test(location.protocol)||self!==top||/; wv\)/.test(navigator.userAgent))document.documentElement.style.setProperty("--tp","96px")</script>
 <script>/* on the Sequence 1 end card a stray tap must not restart the story */
 addEventListener('pointerdown',e=>{if(document.getElementById('onward')&&!e.target.closest('#again,#onward'))e.stopPropagation()},true)</script>
+<script>/* Sequence 1 only. Reads what the page already shows; the game may set body[data-lesson] itself */
+if(document.documentElement.classList.contains('seq1'))(()=>{
+const $=q=>document.querySelector(q),B=document.body,title=$('#title'),load=$('#load'),hint=$('#hint'),touch=()=>B.classList.contains('touch');
+// loading: the bar moves with real steps, each village file that arrives and each stage the game names
+let p=.08;const fill=v=>{p=Math.max(p,v);$('#lb i').style.transform='scaleX('+p+')'};
+const po=new PerformanceObserver(l=>{for(const e of l.getEntries())if(/assets\/chapter1\/|src\/village\/|content\/scenes\//.test(e.name))fill(Math.min(.6,p+.07))});po.observe({type:'resource',buffered:true});
+const stage=()=>{const t=load.textContent;
+ if(/^Could not start/.test(t)){if(!/Tap to try again/.test(t)){load.textContent=t+'. Tap to try again';title.addEventListener('pointerdown',()=>location.reload(),{once:true})}return}
+ if(/^Press any key/.test(t)){fill(1);po.disconnect();title.classList.add('ready');if(touch())load.textContent='Tap to begin';return}
+ if(/^Raising/.test(t))fill(.65);if(/^Building/.test(t))fill(.75);
+ if(/bonfire/.test(t)){if(/fires/.test(t))fill(.9);load.textContent=t.replace('bonfire','Wayfire')}};
+new MutationObserver(stage).observe(load,{childList:true,characterData:true,subtree:true});stage();
+// a portrait that does not arrive leaves no broken frame
+$('#face').addEventListener('error',e=>e.target.hidden=true);
+// hints: how to walk, until the player has walked; then which button the lesson asks for
+let talked=false,walked=false,was=false;
+const KEYS={hit:'Click or J',block:'Hold K or right mouse',parry:'K or right mouse, just in time',roll:'Space or Shift',done:'E to end the lesson'};
+const lesson=()=>{const t=$('#ot').textContent;return/^Hit /.test(t)?'hit':/^Hold Block/.test(t)?'block':/^Press Block/.test(t)?'parry':/^Roll /.test(t)?'roll':/^Spar /.test(t)?'done':''};
+const paint=()=>{const cut=B.classList.contains('cutscene');if(was&&!cut)talked=true;was=cut;
+ const spar=B.classList.contains('spar'),l=spar?lesson():'';if(l&&B.dataset.lesson!==l)B.dataset.lesson=l;else if(!spar&&B.dataset.lesson)delete B.dataset.lesson;
+ const t=cut||!B.classList.contains('play')?'':spar?(touch()?'':KEYS[B.dataset.lesson]||''):talked&&!walked?(touch()?'Drag here to walk':'WASD or arrows to walk'):'';
+ if(hint.textContent!==t)hint.textContent=t};
+const done=()=>{if(!talked||walked||was)return;walked=true;paint()};
+new MutationObserver(paint).observe(B,{attributes:true,attributeFilter:['class']});
+new MutationObserver(paint).observe($('#ot'),{childList:true,characterData:true,subtree:true});
+new MutationObserver(()=>{if($('#joy').classList.contains('on'))setTimeout(done,1200)}).observe($('#joy'),{attributes:true,attributeFilter:['class']});
+addEventListener('keydown',e=>{if(/^(Key[WASD]|Arrow)/.test(e.code))setTimeout(done,1200)});
+})()</script>
 <script type="module">%JS%</script></body></html>
