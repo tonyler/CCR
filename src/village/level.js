@@ -87,7 +87,7 @@ export async function open({img}){
    if(step==='arrive'){if(calm>.5)V.say(T.arrive,'salt',()=>to('yard'))}
    else if(step==='yard'){if(near(trig('yard').at,trig('yard').r)&&!h.busy)V.say(T.yard,'kael',()=>{f.kael.post=false;to('spar');f.startSpar()},{focus:{x:yard[0]+2.4,z:yard[1]-1.6},zoom:1,pitch:.46})}
    else if(step==='spared'){if(calm>1.5&&veil.to===0)fadeTo(1,.5);if(veil.v===1){f.stopSpar();step='raid';f.put(h,yard[0]-.7,yard[1]-.3);f.put(f.kael,yard[0]+1.7,yard[1]-.4);V.play(raid,yard,()=>{V.set('dusk');fadeTo(0,1);V.say(T.after,'kael',()=>{f.kael.post=false;at=0;V.wave();to('go')})})}}
-   else if(step==='go'){const F=T.fights[at];if(near(F.at,F.r)&&!h.busy)V.say(F.open,F.open[0][0],()=>{for(const e of f.E)e.post=false;to('fight')},{focus:{x:(F.foes[0][1]+h.x)/2,z:(F.foes[0][2]+h.z)/2},zoom:1})}
+   else if(step==='go'){const F=T.fights[at];if((near(F.at,F.r)||f.E.some(e=>e.team&&!e.post))&&!h.busy)V.say(F.open,F.open[0][0],()=>{for(const e of f.E)e.post=false;to('fight')},{focus:{x:(F.foes[0][1]+h.x)/2,z:(F.foes[0][2]+h.z)/2},zoom:1})}
    else if(step==='fight'){if(!f.E.some(e=>e.team&&!e.dead))to('felled')}
    else if(step==='felled'){if(calm>1.3&&!h.dead&&!h.busy)V.say(T.fights[at].won,T.fights[at].won[0][0],()=>{h.hp=h.mhp;h.fl=3;f.kael.hp=f.kael.mhp;if(++at<T.fights.length){V.wave();to('go')}else to('square')})}
    else if(step==='square'){const t=trig('square');if(near(t.at,t.r)&&!h.busy){fadeTo(1,.35);to('bell')}}

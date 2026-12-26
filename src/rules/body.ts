@@ -157,6 +157,7 @@ export class Body {
     }
     if (from.team && !this.team && sim.ease !== 1) dmg = dmg * sim.ease | 0;
     if (harmless(sim, from, this)) dmg = 0;
+    if (this.team && this.post) for (const e of sim.E) if (e.team) e.post = false; // whoever waits is woken by a blow, and wakes the rest
     if (this === sim.hero && defend(this, dmg, from, c)) return true;
     if (this.type === 'sentinel' && this.guard(from) && !this.block(dmg, from, c)) return true;
     const ty = TY[this.type as Foe];
