@@ -1,11 +1,13 @@
 // SDF character sculptor -> pixel-art sprite sheets (albedo + normal), "Dead Cells" style pipeline
 import {png,upscale} from './png.mjs';import fs from 'fs';
+import {sparClips,sparViews} from './sparring.mjs';
 const V=(x,y,z)=>[x,y,z],add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],len=a=>Math.hypot(...a),nrm=a=>{const l=len(a)||1;return mul(a,1/l)},cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],mix=(a,b,t)=>a+(b-a)*t,mixv=(a,b,t)=>a.map((v,i)=>mix(v,b[i],t));
 const hash=(a,b=0,c=0)=>{const s=Math.sin(a*127.1+b*311.7+c*74.7)*43758.5453;return s-Math.floor(s)};
 const hex=h=>[h>>16,h>>8&255,h&255];
 const R=(...c)=>c.map(hex);
 // 7-tone hue shifted ramps, dark->light
 const MAT={
+ ashwood:{r:R(0x352029,0x563332,0x805038,0xa76d42,0xca9158,0xe4b775,0xf4d59a)},
  steel:{r:R(0x1b2036,0x2f3853,0x4a5670,0x6d7b90,0x98a6b2,0xc9d2d0,0xfbf8e6),m:1},
  dsteel:{r:R(0x12131f,0x1f2233,0x323748,0x4b5160,0x6c727b,0x99a098,0xd3d3ba),m:1},
  gold:{r:R(0x3a1c1c,0x64321f,0x935424,0xc17d2c,0xe3aa3f,0xf8d86f,0xfff6c4),m:1},
@@ -123,6 +125,17 @@ export function build(C,ps,yaw){const p={...BASE,...ps},b=new Body(yaw),s=C.s||1
  if(p.gnd>0){let lo=1e9;for(const k of b.p){if(/^(cp|sk|hl|bl|gd|pm|pl|sd)/.test(k.g))continue;const e=k.t===0?Math.min(k.a[1]-k.r1,k.b[1]-k.r2):k.a[1]-Math.hypot(k.r[0]*k.B[0][1],k.r[1]*k.B[1][1],k.r[2]*k.B[2][1]);lo=Math.min(lo,e)}const dy=(-.7-lo)*p.gnd+p.up;for(const k of b.p){k.a[1]+=dy;if(k.b)k.b[1]+=dy;if(/^(cp|sk)/.test(k.g)){k.a[1]=Math.max(k.a[1],1.6);if(k.b)k.b[1]=Math.max(k.b[1],1.4)}}}
  return b.p}
 const sword=(b,h,w,s,o)=>{w=nrm(w);const f=nrm(cross(w,Math.abs(w[2])>.8?[0,1,0]:[0,0,1]));const n=cross(w,f);const B=[w,f,n];const L=o.l;b.cone('hl','leather',add(h,mul(w,-4.5*s)),add(h,mul(w,2.6*s)),1.05*s);b.ell('pm',o.g,add(h,mul(w,-5.6*s)),[1.7*s,1.7*s,1.7*s],B);b.box('gd',o.g,add(h,mul(w,3.4*s)),[1.1*s,o.gw*s,1.2*s],B,.6*s);b.box('bl',o.m,add(h,mul(w,(4+L/2)*s)),[L/2*s,o.bw*s,1*s],B,.5*s,{taper:.5,tx:l=>Math.abs(l[1])<.55*s&&l[0]<L*.2*s?{v:-.28}:null})};
+// A rounded ash trainer, with a planed ridge and leather-bound grip.
+function practiceSword(b, hand, direction, scale, length) {
+ const axis=nrm(direction), edge=nrm(cross(axis,Math.abs(axis[2])>.8?[0,1,0]:[0,0,1]));
+ const basis=[axis,edge,cross(axis,edge)], at=d=>add(hand,mul(axis,d*scale));
+ b.cone('hl','leather',at(-5),at(3),1.25*scale,1.3*scale);
+ b.ell('pm','ashwood',at(-5.3),[1.7*scale,2*scale,1.7*scale],basis);
+ b.box('gd','ashwood',at(3),[1.35*scale,4.7*scale,1.45*scale],basis,.85*scale);
+ b.box('bl','ashwood',at(4+length/2),[length/2*scale,2.1*scale,1.35*scale],basis,.85*scale,{
+  taper:.18,tx:([x,y])=>({v:y/scale>.5+.23*Math.sin(x/scale*.24)?-.13:.035})});
+ b.cone('gdwrap','leather',at(4.4),at(5.8),1.95*scale);
+}
 export const CH={
 hero:{seed:2,m:{leg:'mail',boot:'steel',knee:'steel',trim:'gold',chest:'steel',waist:'mail',belt:'leather',skirt:'red',skT:'gold',arm:'mail',glove:'steel',pad:'steel',cape:'red',capeT:'gold',mantle:'red'},pouch:1,skirt:11,
  head(b,h,H,s,p){b.ell('hd','steel',h(0,.6,0),[8.4,9.2,7.7],H,{tx:l=>{const[x,y,z]=l;if(x>2.5&&y<1.9&&y>-.7&&Math.abs(z)<6)return{m:'dark'};if(x>2&&Math.abs(z)<1.15&&y<=-.7&&y>-7)return{m:'dark'};if(x>1&&y<3.1&&y>1.7)return{m:'gold'};if(Math.abs(z)<1&&y>2)return{m:'gold',v:.05};return null}});b.cone('hd2','steel',h(0,-6.5,0),h(0,-8,0),6.4,7);
@@ -130,6 +143,7 @@ hero:{seed:2,m:{leg:'mail',boot:'steel',knee:'steel',trim:'gold',chest:'steel',w
   const c=p.cs;for(let i=0;i<4;i++)b.cone('pl','red',h(-1-i*1.8,8.8-i*.4,0),h(-7-i*2.6-c*.5,13-i*4.2+Math.min(3,c*.16),Math.sin(i+(p.cph||0))*1.2),2.5-i*.2,1.1,{k:1.8})},
  gear(b,hn,p,F,s,at,ch,hip,Z){const grip=p.grip||'1h';
   if(p.flask){const h=hn[0];b.ell('fl','eye',add(h,[1,2.5,0]),[2.6,3.2,2.6],F);b.cone('fl2','gold',add(h,[1,5,0]),add(h,[1,7.4,0]),1.2)}
+  else if(p.practice)practiceSword(b,hn[0],p.w,s,31);
   else if(p.weapon!==0&&grip!=='2h_shield'){const swOpt=grip==='2h_weapon'?{l:37,g:'gold',gw:6.2,bw:2.2,m:'blade'}:{l:33,g:'gold',gw:5.6,bw:2,m:'blade'};sword(b,hn[0],p.w,s,swOpt)}
   const shMode=p.shield!==undefined?p.shield:(grip==='2h_weapon'?'back':1);
   if(shMode){let o,a,u=[0,1,0];
@@ -141,7 +155,7 @@ kael:{seed:5,shW:7.6,bulk:.9,m:{leg:'cloth',boot:'leather',trim:'leather',chest:
  head(b,h,H,s,p){b.ell('fc','skin',h(1.6,-.6,0),[6.5,7.3,6.1],H,{tx:l=>{const[x,y,z]=l;if(x>2){for(const e of[2.5,-2.5]){if(Math.abs(z-e)<1&&y<.9&&y>-1.7)return{m:'eyeb'};if(Math.abs(z-e)<1.7&&y>=1.5&&y<2.5)return{m:'hair',v:-.4}}if(Math.abs(z)<1.2&&y<-3.6&&y>-4.5)return{v:-.3}}return null}});
   for(let i=0;i<6;i++){const z=-5+i*2;b.cone('hr','hair',h(3.6,7,z*.7),h(7-Math.abs(z)*.35,2.4+hash(i,4)*2.2,z*1.05),2.1,.9,{k:1.1})}
   for(let i=0;i<9;i++){const a=-1.95+i*.4875;b.cone('hd','blue',h(-3+0*a,8,Math.sin(a)*1.5),h(1.2,2+Math.cos(a)*7.2,Math.sin(a)*7.8),2.6,1.9,{k:3})}b.ell('hd','blue',h(-3.2,1.2,0),[6.4,9.2,8.2],H,{k:3});b.cone('hd','blue',h(-5,5,0),h(-13-p.cs*.3,3,Math.sin(p.cph||0)),4,1.2,{k:3});for(const z of[6.8,-6.8])b.cone('hd','blue',h(1,3,z),h(.4,-7,z*.8),2,2.2,{k:3})},
- gear(b,hn,p,F,s){sword(b,hn[0],p.w,s,{l:24,g:'dsteel',gw:3.6,bw:1.6,m:'blade'});const w=p.w;sword(b,hn[1],[w[0]*.8+.2,w[1]*.7-.2,-.3],s,{l:17,g:'dsteel',gw:3,bw:1.4,m:'blade'})}},
+ gear(b,hn,p,F,s){if(p.practice){practiceSword(b,hn[0],p.w,s,26);return} sword(b,hn[0],p.w,s,{l:24,g:'dsteel',gw:3.6,bw:1.6,m:'blade'});const w=p.w;sword(b,hn[1],[w[0]*.8+.2,w[1]*.7-.2,-.3],s,{l:17,g:'dsteel',gw:3,bw:1.4,m:'blade'})}},
 hollow:{seed:9,shW:7,bulk:.82,neck:16,m:{leg:'rag',boot:'rot',trim:'rag',chest:'rust',waist:'rag',belt:'leather',skirt:'rag',arm:'rot',glove:'rot',cape:'rag',mantle:'rag'},skirt:12,capeL:21,
  chestTx:l=>Math.abs(l[2])<.6?{v:-.2}:null,
  head(b,h,H,s,p){const em=p&&p.eyeMat||'eyer';b.ell('fc','rot',h(1.6,-.6,0),[6.2,7.2,5.7],H,{tx:l=>{const[x,y,z]=l;if(x>1.5){for(const e of[2.4,-2.4]){const d=Math.hypot(z-e,y-.2);if(d<1)return{m:em};if(d<2.1)return{m:'dark'}}if(Math.abs(z)<2.6&&y<-3&&y>-5.4)return{m:(Math.round(z*1.4)&1)?'bone':'dark'}}return null}});
@@ -294,13 +308,21 @@ function mob(n){const A={},D=(k,d,p,hz=[[9,30]],loop)=>{A[k]={d,p,T:times(d,hz,l
  else{D('hurt',.3,track2([[0,lerpP(g,hu,.75)],[.03,{...hu,lean:-.4,hp:-.4}],[.1,hu],[.3,g]],ex),[[.05,60],[9,30]])}
  const N0=[1,-6,-14,-21].map(v=>v*(n==='warden'?1.72:n==='sentinel'?1.1:1)),W=n==='warden',d1={...kq,rot:-.5,ry:N0[1],hy:-12,hx:2},d2={...kq,rot:-1.05,ry:N0[2],hy:-12,hx:4,hR:[12,-2,10],hL:[10,2,-9],w:[1,.1,.2]},d3={...kq,rot:-1.4,ry:N0[3],hy:-12,hx:6,lean:.2,hp:.1,hR:[12,2,10],hL:[10,4,-9],w:[.95,.25,.2],fL:[-1,1],fR:[-13,2]},q=W?1.9:1;
  D('die',.96*q,track2([[0,{...hu,lean:-.42}],[.1*q,hu],[.27*q,kq],[.40*q,{...kq,hy:-11.6,hp:.62}],[.56*q,d1],[.66*q,d2],[.74*q,d3],[.80*q,{...d3,ry:N0[3]+1.6,rot:-1.36}],[.88*q,d3],[.96*q,d3]],ex),[[9,W?14:22]]);return A}
-const allA=(n,v)=>['hero','kael','hollow'].includes(n)?anims(n,v>1):mob(n);
+const allA=(n,v)=>{
+ const A=['hero','kael','hollow'].includes(n)?anims(n,v>1):mob(n);
+ if(n==='hero'||n==='kael')Object.assign(A,sparClips(n,A,track));
+ return A;
+};
 const FR0=[250,176,118,114],FRW=[430,330,205,215],FRn=n=>n==='warden'?FRW:FR0;const[mode,arg]=process.argv.slice(2);
 // four ways to look: 0 three-quarter front, 1 three-quarter back, 2 straight towards us, 3 straight away
 const YW=[.6,-.75,1.36,-1.40],YS=[1,-1,-1,1];const shotP=(n,A,k,i,yi)=>{const a=A[k],ps=a.p(a.T[i]);return render(MK(n,ps,YW[yi]+YS[yi]*(ps.yaw||0)),...FRn(n))};
 if(mode==='strip'){// a look at the in-betweens: strip hero:run,atk1
  const[n,l]=arg.split(':'),A=allA(n,process.argv[4]),big=n==='warden',cw=big?330:150,chh=big?270:124,per=big?6:8,fw=FRn(n)[0],x0=big?50:43,y0=big?0:14,fr=[];for(const k of l.split(','))A[k].T.forEach((t,i)=>fr.push([k,i]));const rows=Math.ceil(fr.length/per),O=new Uint8ClampedArray(cw*per*chh*rows*4);fr.forEach(([k,i],j)=>{const r=shotP(n,A,k,i,+process.argv[4]||0),X=(j%per)*cw,Y=(j/per|0)*chh;for(let y=0;y<chh;y++)for(let x=0;x<cw;x++){const s=((y+y0)*fw+x+x0)*4,d=((Y+y)*cw*per+X+x)*4;if(r.A[s+3])O.set(r.A.subarray(s,s+4),d)}});{const z=big?1:2;png(`/tmp/st_${n}_${l.replace(/,/g,'_')}${process.argv[4]||''}.png`,cw*per*z,chh*rows*z,upscale(cw*per,chh*rows,O,z,[88,112,84]))}}
-else if(mode==='list')console.log((arg?arg.split(','):['hero','kael','hollow','archer','sentinel','wolf','warden','arrow']).flatMap(n=>{const A=allA(n),old=['hero','kael','hollow'].includes(n);return Object.keys(A).flatMap(k=>[0,1,2,3].filter(y=>!y||n!=='arrow'&&(k==='run'||k==='idle'||old&&/^(go|stop|turn)$/.test(k)||n!=='hollow'&&/^(rgo|rst)$/.test(k)||n==='hero'&&(k==='roll'||y===1&&/^(block|block_hit|parry|open)$/.test(k)||y>1&&/^atk/.test(k)))).map(y=>[A[k].T.length,`${n}:${k}:${y}`]))}).sort((a,b)=>b[0]-a[0]).map(v=>v[1]).join('\n'));
+else if(mode==='list-spar'){
+ for(const n of ['hero','kael'])for(const k of Object.keys(allA(n)).filter(k=>k.startsWith('wood_')))
+  for(const view of sparViews(k.slice(5)))console.log(n+':'+k+':'+view);
+}
+else if(mode==='list')console.log((arg?arg.split(','):['hero','kael','hollow','archer','sentinel','wolf','warden','arrow']).flatMap(n=>{const A=allA(n),old=['hero','kael','hollow'].includes(n);return Object.keys(A).filter(k=>!k.startsWith('wood_')).flatMap(k=>[0,1,2,3].filter(y=>!y||n!=='arrow'&&(k==='run'||k==='idle'||old&&/^(go|stop|turn)$/.test(k)||n!=='hollow'&&/^(rgo|rst)$/.test(k)||n==='hero'&&(k==='roll'||y===1&&/^(block|block_hit|parry|open)$/.test(k)||y>1&&/^atk/.test(k)))).map(y=>[A[k].T.length,`${n}:${k}:${y}`]))}).sort((a,b)=>b[0]-a[0]).map(v=>v[1]).join('\n'));
 else if(mode==='portrait'){const outDir=arg||'../out';fs.mkdirSync(outDir,{recursive:true});
  const specs={
   face_osk:{n:'hollow',ps:{lean:.12,tw:.14,hp:.04,eyeMat:'eye',hR:[7,-12,9],hL:[8,-9,-6],w:[.7,-.6,.3],cs:1},yaw:.56,W:72,H:72,ox:29,oy:151,K:2.5,Zm:2.38},
