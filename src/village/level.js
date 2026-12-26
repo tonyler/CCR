@@ -92,6 +92,6 @@ export async function open({img}){
    else if(step==='felled'){if(calm>1.3&&!h.dead&&!h.busy)V.say(T.fights[at].won,T.fights[at].won[0][0],()=>{h.hp=h.mhp;h.fl=3;f.kael.hp=f.kael.mhp;if(++at<T.fights.length){V.wave();to('go')}else to('square')})}
    else if(step==='square'){const t=trig('square');if(near(t.at,t.r)&&!h.busy){fadeTo(1,.35);to('bell')}}
    else if(step==='bell'){if(veil.v===1){f.clearFoes();for(const p of folk.P)p.gone=true;f.put(h,.9,-14.6);f.put(f.kael,-.4,-14.4);V.play(square,trig2,()=>{to('end');g.end(T.end);fadeTo(.55,1.6)})}}},
-  sparred(){if(step==='spar'){step='spared';calm=0}},
+  sparred(){if(step==='spar'){step='spared';calm=0;return 1}},
   map({c,s,x0,z0}){const x=c.getContext('2d');for(const b of J.buildings){const[w,d]=[6,4.6];x.save();x.translate((b.at[0]-x0)*s,(b.at[1]-z0)*s);x.rotate(-(b.rot||0));x.fillStyle='#5b4236';x.fillRect(-w/2*s,-d/2*s,w*s,d*s);x.fillStyle='#8a6a52';x.fillRect(-w/2*s,-d/2*s,w*s,d/2*s);x.restore()}}};
  return V}
