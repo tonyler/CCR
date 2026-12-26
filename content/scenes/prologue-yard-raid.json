@@ -42,12 +42,12 @@
         { "type": "cam", "at": 0, "focus": { "actor": "kael", "dx": 0.6, "dz": -0.5 }, "zoom": 0.9, "pitch": 0.44, "dur": 0.8, "ease": "smooth" },
         { "type": "pose", "at": 0, "actor": "kael", "pose": "wood_sword", "mode": "hold", "view": 0, "face": -1 },
         { "type": "pose", "at": 0, "actor": "hero", "pose": "wood_sword", "mode": "hold", "view": 0, "face": 1 },
-        { "type": "say", "at": 0.3, "who": "kael", "portrait": "KAEL CALM", "text": "You got better. Still drop your guard on the left.", "wait": "input" },
-        { "type": "say", "at": 0.1, "who": "kael", "portrait": "KAEL CALM", "text": "One day you'll walk the roads with me in tow. Promise.", "wait": "input" },
-        { "type": "say", "at": 0.1, "who": "father", "portrait": "FATHER", "text": "Inside, Kael. Leave the cellar bolted tonight.", "wait": "input" },
-        { "type": "say", "at": 0.1, "who": "grandpa", "portrait": "GRANDPA", "text": "The road feels quiet. Too quiet for this hour.", "wait": "input" },
-        { "type": "say", "at": 0.1, "who": "grandpa", "portrait": "GRANDPA", "text": "My crow has stopped. Hear that? She never stops.", "wait": "input" },
-        { "type": "say", "at": 0.1, "who": "mother", "portrait": "MOTHER", "text": "Come eat before the wind turns cold.", "wait": "input" }
+        { "type": "say", "at": 0.3, "who": "kael", "portrait": "KAEL CALM", "text": "You're getting better. You still drop your guard on the left.", "wait": "input" },
+        { "type": "say", "at": 0.1, "who": "kael", "portrait": "KAEL CALM", "text": "One day, take me on the roads with you. Promise?", "wait": "input" },
+        { "type": "say", "at": 0.1, "who": "father", "portrait": "FATHER", "text": "Come inside, Kael. Leave the cellar locked tonight.", "wait": "input" },
+        { "type": "say", "at": 0.1, "who": "grandpa", "portrait": "GRANDPA", "text": "It's quiet outside. Too quiet.", "wait": "input" },
+        { "type": "say", "at": 0.1, "who": "grandpa", "portrait": "GRANDPA", "text": "My crow went silent. She never does that.", "wait": "input" },
+        { "type": "say", "at": 0.1, "who": "mother", "portrait": "MOTHER", "text": "Come and eat before it gets cold.", "wait": "input" }
       ]
     },
     {
@@ -62,10 +62,10 @@
         { "type": "move", "at": 0.15, "actor": "captain", "to": [[0.2, 1.4]], "speed": 3.4, "faceEnd": 1 },
         { "type": "move", "at": 0.2, "actor": "soldier_1", "to": [[0.8, 0.2]], "speed": 3.8, "faceEnd": 1 },
         { "type": "move", "at": 0.25, "actor": "soldier_2", "to": [[0.6, 2.0]], "speed": 3.8, "faceEnd": 1 },
-        { "type": "say", "at": 0.3, "who": "captain", "portrait": "CAPTAIN", "text": "Clear the yard. Take every soul inside the house.", "wait": "input" },
-        { "type": "say", "at": 0.1, "who": "captain", "portrait": "CAPTAIN", "text": "Lamps all round the house. I want no shadows.", "wait": "input" },
-        { "type": "say", "at": 0.1, "who": "soldier_1", "text": "The old one's humming, captain.", "wait": "input" },
-        { "type": "say", "at": 0.1, "who": "captain", "portrait": "CAPTAIN", "text": "Then stop his mouth. Now.", "wait": "input" },
+        { "type": "say", "at": 0.3, "who": "captain", "portrait": "CAPTAIN", "text": "Clear the yard. Take everyone in the house.", "wait": "input" },
+        { "type": "say", "at": 0.1, "who": "captain", "portrait": "CAPTAIN", "text": "Lamps all around the house. I want no shadows.", "wait": "input" },
+        { "type": "say", "at": 0.1, "who": "soldier_1", "text": "The old man is humming, Captain.", "wait": "input" },
+        { "type": "say", "at": 0.1, "who": "captain", "portrait": "CAPTAIN", "text": "Then shut him up. Now.", "wait": "input" },
         { "type": "sfx", "at": 0.1, "name": "thud" },
         { "type": "shake", "at": 0.1, "amp": 0.3, "kick": [0, -2.0] },
         { "type": "pose", "at": 0.1, "actor": "hero", "pose": "SHOVED DOWN", "mode": "hold", "view": 0, "face": 1 },
@@ -80,7 +80,7 @@
         { "type": "move", "at": 0, "actor": "soldier_1", "to": [[3.0, -3.2]], "speed": 3.4, "faceEnd": -1 },
         { "type": "move", "at": 0.05, "actor": "soldier_2", "to": [[4.6, -2.8]], "speed": 3.4, "faceEnd": -1 },
         { "type": "say", "at": 0.3, "who": "mother", "portrait": "MOTHER", "text": "Kael! Stay down! Don't follow us!", "wait": "input" },
-        { "type": "say", "at": 0.1, "who": "grandpa", "portrait": "GRANDPA", "text": "Look after him, Runner. He doesn't know how.", "wait": "input" },
+        { "type": "say", "at": 0.1, "who": "grandpa", "portrait": "GRANDPA", "text": "Look after him, Runner. He needs someone.", "wait": "input" },
         { "type": "move", "at": 0.1, "actor": "father", "to": [[-8.5, 1.5]], "speed": 2.4, "faceEnd": -1 },
         { "type": "move", "at": 0.15, "actor": "mother", "to": [[-8.5, 2.0]], "speed": 2.4, "faceEnd": -1 },
         { "type": "move", "at": 0.2, "actor": "grandpa", "to": [[-8.5, 1.1]], "speed": 2.0, "faceEnd": -1 },
@@ -88,7 +88,7 @@
         { "type": "move", "at": 0.24, "actor": "sib_2", "to": [[-8.5, 2.8]], "speed": 2.5, "faceEnd": -1 },
         { "type": "move", "at": 0.26, "actor": "sib_3", "to": [[-8.5, 0.8]], "speed": 2.5, "faceEnd": -1 },
         { "type": "move", "at": 0.28, "actor": "sib_4", "to": [[-8.5, 3.2]], "speed": 2.5, "faceEnd": -1 },
-        { "type": "say", "at": 0.5, "who": "captain", "portrait": "CAPTAIN", "text": "Bring them to the square. Leave those two in the dirt.", "wait": "input" },
+        { "type": "say", "at": 0.5, "who": "captain", "portrait": "CAPTAIN", "text": "Take them to the square. Leave those two here.", "wait": "input" },
         { "type": "fade", "at": 0.3, "to": 1, "dur": 1.0 }
       ]
     }

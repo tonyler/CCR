@@ -2,42 +2,42 @@
  "note": "What is said and fought in Varnholde around the two scenes in content/scenes. Lines: [who, portrait or '', text], 76 letters at most.",
  "names": { "kael": "KAEL", "father": "KAEL'S FATHER", "mother": "KAEL'S MOTHER", "grandpa": "KAEL'S GRANDFATHER", "captain": "CAPTAIN", "soldier": "SOLDIER", "soldier_1": "SOLDIER", "salt": "SALT SELLER", "elder": "OLD MAN", "weaver": "WEAVER", "child": "CHILD", "mason": "MASON", "sergeant": "SERGEANT", "voice": "BEHIND A SHUTTER", "guard": "GATE GUARD", "mourner": "WOMAN", "veteran": "OLD SOLDIER", "chandler": "CANDLE MAKER" },
  "arrive": [
-  ["salt", "", "Runner! You came in by the night road? On your own?"],
-  ["salt", "", "Then the Wayfires still burn. I lost two mules past the last one."],
-  ["salt", "", "Kael is in his yard. Down the street, past the well. Bring your bruises."],
-  ["salt", "", "Tell his mother the salt is paid for. She bought none. Odd house, that."]
+  ["salt", "", "Runner! You came by the night road? Alone?"],
+  ["salt", "", "So the Wayfires still burn. I lost two mules out past the last one."],
+  ["salt", "", "Kael is in his yard. Down the street, past the well. Go say hello."],
+  ["salt", "", "Tell his mother the salt is paid for. Funny, she never buys any."]
  ],
  "stand": [
   { "id": "salt", "look": "merchant", "at": [24.6, -1.7], "face": 1, "lines": [
-   ["salt", "", "Lamp oil? The Archon's men bought the lot. Forty jars, for one night."],
-   ["salt", "", "I asked what needs so much light. They asked where I live."]] },
+   ["salt", "", "No lamp oil left. The Archon's men bought all forty jars."],
+   ["salt", "", "I asked why they need so much light. They asked where I live."]] },
   { "id": "mason", "look": "labourer_b", "at": [16.4, -2.4], "face": -1, "lines": [
-   ["mason", "", "A Husk got in by the north ditch. The captain burned it before breakfast."],
-   ["mason", "", "Curse the levy all you like. The old lords took it too, and never came."]] },
+   ["mason", "", "A Husk got in last night. The captain burned it before breakfast."],
+   ["mason", "", "Hate the tax if you want. The old lords took it and never helped."]] },
   { "id": "elder", "look": "elder", "at": [4.7, 3.2], "face": -1, "lines": [
-   ["elder", "", "Two hands were carved here once. One of iron, one of thorn."],
-   ["elder", "", "Varos had the thorn hand scraped away. He left the iron one. Neat work."],
-   ["elder", "", "My mother buried four children. I have buried none. So I say nothing."]] },
+   ["elder", "", "There were two hands carved here. One iron, one thorn."],
+   ["elder", "", "Varos had the thorn hand scraped off. He kept the iron one."],
+   ["elder", "", "My mother lost four children. I lost none. So I don't complain."]] },
   { "id": "weaver", "look": "woman_b", "at": [-15.8, -2.2], "face": -1, "lines": [
-   ["weaver", "", "Thorn over the door, salt on the step. My gran did it, so I do it."],
-   ["weaver", "", "Soldiers came and counted doors last week. They wrote some of them down."]] },
+   ["weaver", "", "Thorn over the door, salt on the step. My gran did it, so I do too."],
+   ["weaver", "", "Soldiers counted doors last week. They wrote some of them down."]] },
   { "id": "child", "look": "child_b", "at": [-26.2, 2.9], "face": -1, "lines": [
-   ["child", "", "Kael's grandpa hums, and the crow hums back. I heard it!"],
-   ["child", "", "Mother says crows don't hum. Mother never stays to listen."]] },
+   ["child", "", "Kael's grandpa hums and the crow hums back. I heard it!"],
+   ["child", "", "Mum says crows can't hum. But she never stays to listen."]] },
   { "id": "guard", "look": "levy", "at": [29.4, 2.7], "face": -1, "lines": [
-   ["guard", "", "Gate shuts at the bell. You are in, so you stay in."],
-   ["guard", "", "We walk the wall all night so you can call us thieves by day."],
-   ["guard", "", "Captain's riding in from Cinder Hall. In person. Nobody says why."]] },
+   ["guard", "", "The gate shuts at the bell. You're in, so you stay in."],
+   ["guard", "", "We guard the wall all night, and you still call us thieves."],
+   ["guard", "", "A captain is coming from Cinder Hall himself. Nobody says why."]] },
   { "id": "mourner", "look": "woman", "at": [-19, 8.6], "face": 1, "lines": [
-   ["mourner", "", "My brother went out this lane at night. I was six. We found one shoe."],
-   ["mourner", "", "That was before the Archon. I pay his levy and I spit after."]] },
+   ["mourner", "", "My brother went out at night. I was six. We only found one shoe."],
+   ["mourner", "", "That was before the Archon. I pay his tax, but I don't like him."]] },
   { "id": "veteran", "look": "labourer", "at": [10, 15.3], "face": -1, "lines": [
-   ["veteran", "", "I carried a pike for Varos. Eight years on the Frostfall wall."],
-   ["veteran", "", "He never hanged a man for theft. Fined them. Fed them, some."],
-   ["veteran", "", "He hanged for one thing only. We were told not to ask what."]] },
+   ["veteran", "", "I was a soldier for Varos. Eight years on the Frostfall wall."],
+   ["veteran", "", "He never hanged a thief. He fined them. Some he even fed."],
+   ["veteran", "", "He only hanged people for one thing. We were told not to ask."]] },
   { "id": "chandler", "look": "merchant", "at": [15.6, -8.6], "face": -1, "lines": [
-   ["chandler", "", "The father buys no candles. Seven years a neighbour. Not one."],
-   ["chandler", "", "Good people. They see well in the dark, I suppose."]] }
+   ["chandler", "", "Kael's father never buys candles. Not one in seven years."],
+   ["chandler", "", "Good people. I guess they see well in the dark."]] }
  ],
  "family": [
   { "id": "father", "look": "father", "at": [4.2, -3.5], "face": -1 }, { "id": "mother", "look": "mother", "at": [2.8, -4.1], "face": -1 },
@@ -46,58 +46,58 @@
   { "id": "sib_4", "look": "sib_young_b", "at": [4.9, -4.4], "face": -1 }
  ],
  "yard": [
-  ["grandpa", "GRANDPA", "Hm, hm-hmm... There. She likes that one. Look at her listening."],
-  ["mother", "MOTHER", "Runner. You are thinner every road. Sit with us after, there is bread."],
+  ["grandpa", "GRANDPA", "Hm, hm-hmm... See? The crow likes that song."],
+  ["mother", "MOTHER", "Runner, you're so thin. Stay after. We have bread."],
   ["mother", "MOTHER", "Eight bowls tonight. The chipped one is still yours."],
-  ["father", "FATHER", "Kael. Away from the cellar. How many times?"],
-  ["kael", "KAEL CALM", "It's a door, Father. It is only a door."],
-  ["father", "FATHER", "And it stays bolted."],
+  ["father", "FATHER", "Kael, get away from the cellar. How many times?"],
+  ["kael", "KAEL CALM", "It's just a door, Dad."],
+  ["father", "FATHER", "And it stays locked."],
   ["kael", "KAEL CALM", "They have secrets, Runner. Probably bad cheese."],
-  ["kael", "KAEL CALM", "Come on, Runner. Wooden swords. You still owe me a bruise."]
+  ["kael", "KAEL CALM", "Come on. Wooden swords. You still owe me a bruise."]
  ],
  "after": [
-  ["kael", "KAEL GRIEF", "Up. Get up. They took them to the square."],
-  ["kael", "KAEL GRIEF", "Varos's own men. For us? Father pays the levy early. He always has."],
-  ["kael", "KAEL CALM", "She told us not to follow. You heard her."],
-  ["kael", "KAEL CALM", "Take your wooden sword. It's all we have. Stay close to me."]
+  ["kael", "KAEL GRIEF", "Get up! They took them to the square."],
+  ["kael", "KAEL GRIEF", "Why us? Dad always pays the tax early."],
+  ["kael", "KAEL CALM", "Mum told us not to follow. You heard her."],
+  ["kael", "KAEL CALM", "Bring your wooden sword. It's all we have. Stay close."]
  ],
  "fights": [
   { "id": "well", "at": [-21.5, 1], "r": 7, "goal": "Go back up the street", "back": [-30, 3.6],
    "foes": [["hollow", -20.6, 1.9, "", 56], ["hollow", -16.2, 1.6, "", 56]],
-   "open": [["kael", "KAEL CALM", "Husks. Inside the walls. They never come past the doors."], ["kael", "KAEL CALM", "Look at the lintels. Someone tore the thorn down. Every house."]],
-   "won": [["kael", "KAEL CALM", "That one wore a mason's apron. He had a name, once."], ["kael", "KAEL GRIEF", "Grandpa's crow is gone too. She never leaves him."]] },
+   "open": [["kael", "KAEL CALM", "Husks, inside the walls? That never happens."], ["kael", "KAEL CALM", "Look. Someone tore the thorn off every door."]],
+   "won": [["kael", "KAEL CALM", "That one had a builder's apron. He used to be a person."], ["kael", "KAEL GRIEF", "Grandpa's crow is gone too. She never leaves him."]] },
   { "id": "lane", "at": [-18, -4.6], "r": 2.6, "goal": "Help the voice in the north lane", "back": [-16.6, 1.4],
    "foes": [["hollow", -18.3, -9.2, "", 56], ["hollow", -17.6, -11.6, "", 56]],
-   "open": [["kael", "KAEL CALM", "Listen. Someone is beating on a door up the lane."], ["voice", "", "Get them off my door! Where is the night watch? Where are they?"]],
-   "won": [["kael", "KAEL CALM", "You can come out. They're down."], ["voice", "", "Not for you. You're the boy from that house."], ["voice", "", "The watch always came. Tonight the captain took them all to guard seven."], ["kael", "KAEL GRIEF", "Seven. There are seven at home, not counting me."]] },
+   "open": [["kael", "KAEL CALM", "Listen. Someone is banging on a door up the lane."], ["voice", "", "Get them off my door! Where is the night watch?"]],
+   "won": [["kael", "KAEL CALM", "You can come out. They're dead."], ["voice", "", "Not for you. You're the boy from that house."], ["voice", "", "The watch is gone. The captain took them all to guard seven people."], ["kael", "KAEL GRIEF", "Seven. There are seven at home, not counting me."]] },
   { "id": "cross", "at": [-6.5, 0], "r": 6.5, "goal": "Reach the Great Crossroads", "back": [-15.4, 1.2],
    "foes": [["wolf", -2.6, 1.9, "hound", 60], ["hollow", 2.6, 1.6, "", 56]],
-   "open": [["kael", "KAEL CALM", "That's an army hound. They left it here to hold the road."], ["kael", "KAEL CALM", "It leaps when you stand still. Roll, then hit it."]],
-   "won": [["kael", "KAEL GRIEF", "Hounds. They brought hounds, for my grandfather. For children."], ["kael", "KAEL CALM", "And no bell. They ring the bell every night. Come on."]] },
+   "open": [["kael", "KAEL CALM", "That's an army dog. They left it to guard the road."], ["kael", "KAEL CALM", "It jumps if you stand still. Roll, then hit it."]],
+   "won": [["kael", "KAEL GRIEF", "Dogs. They brought dogs for an old man and children."], ["kael", "KAEL CALM", "And no bell tonight. Come on."]] },
   { "id": "street", "at": [0, -5.4], "r": 3.4, "goal": "Turn north, to the square", "back": [0.4, -2.6],
    "foes": [["hollow", -1.2, -9.4, "levy", 60], ["hollow", 1.3, -9.8, "levy", 60], ["archer", 0.4, -12.6, "crossbow", 44]],
-   "open": [["soldier", "", "Street's closed. Captain's order."], ["kael", "KAEL GRIEF", "My family is down there."], ["soldier", "", "I know who is down there. Go home, boy. Please."], ["kael", "KAEL GRIEF", "Move."]],
-   "won": [["soldier", "", "Enough! Enough. I have a boy your size."], ["soldier", "", "They told us seven. They told us not to meet their eyes after dark."], ["kael", "KAEL GRIEF", "What does that mean? What does that mean?"], ["soldier", "", "Go and see it, then. I am done standing here."]] },
+   "open": [["soldier", "", "Street's closed. Captain's orders."], ["kael", "KAEL GRIEF", "My family is down there."], ["soldier", "", "I know who's down there. Go home. Please."], ["kael", "KAEL GRIEF", "Move."]],
+   "won": [["soldier", "", "Stop! Enough. I have a son your age."], ["soldier", "", "They told us seven. They said don't look in their eyes at night."], ["kael", "KAEL GRIEF", "What does that mean?"], ["soldier", "", "Go and see, then. I'm done here."]] },
   { "id": "sergeant", "at": [0, -10.4], "r": 2.4, "goal": "Get past the sergeant", "back": [0.3, -6.6],
    "foes": [["sentinel", 0, -13.6, "bulwark", 130]],
-   "open": [["sergeant", "", "That's far enough. I know your face, boy."], ["kael", "KAEL GRIEF", "Then you know whose son I am."], ["sergeant", "", "I know what my orders say. Not a mark on you. Not one."], ["sergeant", "", "Your friend has no such order. Turn round, both of you."], ["kael", "KAEL CALM", "Watch the shield, Runner. Parry, or get round its back."]],
-   "won": [["sergeant", "", "Stubborn. Good. Listen to me, then."], ["sergeant", "", "When it is done, don't go home. Don't open anything under it."], ["kael", "KAEL GRIEF", "Under it? The cellar? What do you know about our cellar?"], ["sergeant", "", "Go. They have started the drums."]] }
+   "open": [["sergeant", "", "That's far enough. I know your face."], ["kael", "KAEL GRIEF", "Then you know whose son I am."], ["sergeant", "", "My orders say not to hurt you. Not one scratch."], ["sergeant", "", "Nothing protects your friend. Turn back, both of you."], ["kael", "KAEL CALM", "Watch the shield. Parry, or get behind him."]],
+   "won": [["sergeant", "", "You're stubborn. Good. Then listen."], ["sergeant", "", "After this, don't go home. And don't open anything under it."], ["kael", "KAEL GRIEF", "Under it? The cellar? What do you know about it?"], ["sergeant", "", "Go. The drums have started."]] }
  ],
  "squareGoal": "Go to the square",
  "looks": [
-  { "at": [-30, -1.2], "name": "THE ROOT CELLAR", "day": "The bolt is on the outside. The old planks have put out green leaves.", "dusk": "They never opened it. The leaves have all turned towards the square." },
-  { "at": [5.6, 3.1], "name": "BY ORDER OF ARCHON VAROS", "day": "Report thorn above a door. Report light without fire. The peace is kept.", "dusk": "A list has been nailed over the order. Seven lines. The ink is still wet." },
-  { "at": [-18, 1.4], "name": "THE OLD WELL", "day": "Coins at the bottom, and small rings of thorn. Someone still pays the Pact.", "dusk": "The water is moving, although there is no wind." },
-  { "at": [-9.9, -12.2], "name": "BROKEN COLUMN", "day": "Kings, crowned with leaves. The faces were chiselled off with great care.", "dusk": "Kings, crowned with leaves. In this light they still have faces." },
-  { "at": [-34.6, 0.3], "name": "KAEL'S DOOR", "day": "Every door on the street wears thorn. This one never has.", "dusk": "The door hangs open. Eight bowls on the table. Seven are still full." },
-  { "at": [-32.4, 8.2], "name": "THE FENCE", "day": "A mire crow. It hops along the rail in time with the old man's humming.", "dusk": "Black feathers, and a cut jess of red thread. Someone tied this bird." },
-  { "at": [19.2, 2.3], "name": "A CART OF JARS", "day": "Lamp oil under the Archon's seal. Chalked on the side: WEST HOUSE, ALL.", "dusk": "Empty. The oil went west, towards Kael's yard." },
-  { "at": [-27.6, 0.6], "name": "STREET LAMP", "day": "The glass is clean. The army trims every wick before the bell.", "dusk": "A ring of burnt oil on the stones. It bends round one house only." },
-  { "at": [-2, -21.4], "name": "THE NEW FRAME", "day": "Raw timber, still sweet with sap. Seven pegs, evenly spaced.", "dusk": "The ropes are up. Someone has hung a lamp above each one." },
-  { "at": [-0.6, -30.6], "name": "THE CINDER ROAD", "day": "A milestone: CINDER HALL, NINE DAYS. Below, scratched: THEY SLEEP LIGHT.", "dusk": "Fresh hoofprints heading north. The riders did not stay to watch." },
-  { "at": [30.6, -2.4], "name": "THE EAST WAYFIRE POST", "day": "A tally of travellers. In, forty-one. Out again, thirty-nine.", "dusk": "A new line in the tally. One rider out, fast, carrying seven names." }
+  { "at": [-30, -1.2], "name": "THE ROOT CELLAR", "day": "Locked from outside. Green leaves are growing out of the old wood.", "dusk": "Still locked. All the leaves now point at the square." },
+  { "at": [5.6, 3.1], "name": "BY ORDER OF ARCHON VAROS", "day": "Report thorn on doors. Report light with no fire. Keep the peace.", "dusk": "A new list covers the order. Seven names. The ink is still wet." },
+  { "at": [-18, 1.4], "name": "THE OLD WELL", "day": "Coins and little rings of thorn. Someone still pays the Pact.", "dusk": "The water is moving, but there is no wind." },
+  { "at": [-9.9, -12.2], "name": "BROKEN COLUMN", "day": "Kings with crowns of leaves. Someone carefully cut off their faces.", "dusk": "Kings with crowns of leaves. In this light they still have faces." },
+  { "at": [-34.6, 0.3], "name": "KAEL'S DOOR", "day": "Every door on the street has thorn on it. This one never did.", "dusk": "The door is open. Eight bowls on the table. Seven are still full." },
+  { "at": [-32.4, 8.2], "name": "THE FENCE", "day": "A marsh crow. It hops in time with the old man's humming.", "dusk": "Black feathers and a cut red string. Someone had tied this bird." },
+  { "at": [19.2, 2.3], "name": "A CART OF JARS", "day": "The Archon's lamp oil. Chalked on the side: ALL FOR WEST HOUSE.", "dusk": "Empty. The oil went west, toward Kael's yard." },
+  { "at": [-27.6, 0.6], "name": "STREET LAMP", "day": "Clean glass. The army checks every lamp before the bell.", "dusk": "Burnt oil on the stones, in a ring around one house." },
+  { "at": [-2, -21.4], "name": "THE NEW FRAME", "day": "Fresh wood. Seven pegs, evenly spaced.", "dusk": "The ropes are up. There is a lamp above each one." },
+  { "at": [-0.6, -30.6], "name": "THE CINDER ROAD", "day": "CINDER HALL, NINE DAYS. Someone scratched: THEY WAKE EASILY.", "dusk": "Fresh hoof marks going north. The riders did not stay." },
+  { "at": [30.6, -2.4], "name": "THE EAST WAYFIRE POST", "day": "A count of travellers. In: forty-one. Out: thirty-nine.", "dusk": "A new line: one rider left fast, carrying seven names." }
  ],
  "dead": "Kael drags you back to the last lamp",
  "again": "Press attack to stand up",
- "end": { "big": "VARNHOLDE", "sub": "They left one alive. He means to ask why.", "again": "Press attack to walk it again", "on": "Go on to the Ashen River" }
+ "end": { "big": "VARNHOLDE", "sub": "They let one live. He wants to know why.", "again": "Press attack to walk it again", "on": "Go on to the Ashen River" }
 }

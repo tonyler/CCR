@@ -38,14 +38,26 @@ You still refuse to turn back because you swore a vow to your dead friend. At **
 
 ## 2-Hour Campaign Structure *(pacing estimates, not yet playtested)*
 
-### Prologue: Varnholde (~10–15 min) — *New biome*
+### Prologue: Varnholde, Sequence 1 (target 20–30 min, not yet playtested) — *New biome*
 
-| Beat | Type | What happens | Gameplay / clue |
+**Owner's rule:** Hero and Kael do not fight Varos's forces until they want revenge. Real fighting starts after the vow.
+
+| # | Beat | Type | What happens |
 |---|---|---|---|
-| 1. Kael's yard | Playable + banter | Hero and Kael (both unarmored) spar playfully with wooden swords. Warm glimpse of Kael's 7-member family. | Tutorial: hit, block, parry, roll. Replay clues: grandpa hums to crows; mother hides a charred iron charm; father warns Kael away from the cellar. |
-| 2. Cavalry raid | In-engine cutscene (`prologue-yard-raid.json`) | Varos's cavalry and soldiers storm the yard, shove Hero and Kael into the dirt (`SHOVED DOWN`), burst inside and drag all 7 family members out like dogs. | First sight of army gear and cruelty. |
-| 3. Walk to the square | Playable | Shaken and unarmed, Hero and Kael hurry through terrified, shuttered streets toward the square. | Walk tutorial + rising dread (slammed shutters, dropped lantern, distant drums). |
-| 4. The hanging & sky-vow | In-engine cutscene (`prologue-square.json`) | Captain flanked by soldiers and loyal magical creatures reads the sentence. All 7 are hanged. Soldier asks about Kael; Captain replies: *"Leave the human boy."* Army and crowd leave. Kael kneels (`KNEEL`), stares skyward (`SKY VOW`), swears revenge. Hero puts a hand on his shoulder and pledges to stand beside him. | Key seed planted (`human boy`). Unlocks journey to `ASHEN RIVER`. |
+| 1 | Market and Kael's yard | Playable | Meet the neighbours and the family. Spar with wooden swords (hit, block, parry, roll). |
+| 2 | Raid | Cutscene (`prologue-yard-raid.json`) | Soldiers take all seven family members. |
+| 3 | To the square | Playable, **no fights** | A street is closed. The friends go round by the back lanes. |
+| 4 | Hanging and vow | Cutscene (`prologue-square.json`) | Kael swears to kill Varos. |
+| 5 | Back home | Playable | A hidden chest in the shed: real weapons and armor. The cellar stays shut. |
+| 6 | Bag lesson | Tutorial | Open the bag and equip sword, shield and coat. |
+| 7 | The way out | Cutscene (`prologue-way-out.json`) | An old soldier explains the road to Cinder Hall. |
+| 8 | Hill Gate | Playable | The guarded way out. First real fight with Varos's soldiers. |
+| 9 | Night on the hills | Playable | Orchard Steps, Goat Yards, Mill Terrace, High Barns (rest). Farm land inside the wall. |
+| 10 | Outer Gate | Playable | Last fight. Out of the city, on to the Ashen River. |
+
+Lines, items, hints, places and fights for beats 3–10: `content/chapters/sequence-1.json`.
+
+**Writing rule:** plain modern English. Short words, short lines, no old-style phrasing.
 
 ### Act 1: On the Run (~25 min) — *Sidekick to Kael*
 
@@ -97,13 +109,7 @@ You still refuse to turn back because you swore a vow to your dead friend. At **
 
 ## Sequence 1 as built (`?seq1`)
 
-Lines, people, objects and fights: `src/village/story.json`. Scenes: `content/scenes/`.
-
-1. **Gate and market (day).** Neighbours talk about levies, Husks and the captain riding in.
-2. **Kael's yard.** Supper for eight, the bolted cellar, sparring.
-3. **Raid.** Lamps are set all round the house; grandpa is gagged for humming.
-4. **Five fights (dusk).** Husks at the well, Husks in the north lane, an army hound, soldiers holding the street, a sergeant with a shield.
-5. **Square and vow.**
+The live game still has the old order: five fights between the raid and the square (`src/village/story.json`). The new order above needs game work before it can be played.
 
 **Planted, never explained (pays off in Act 3):** no thorn over Kael's door; no candles bought; a ring of burnt oil and lamps over the ropes; the crow tied with red thread; soldiers told not to mark Kael and not to meet the family's eyes; the sergeant's warning not to open anything under the house; an old soldier: Varos hanged for one thing only.
 

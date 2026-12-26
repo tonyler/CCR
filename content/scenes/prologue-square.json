@@ -37,7 +37,7 @@
         { "type": "cam", "at": 0, "focus": { "x": 0.0, "z": -1.5 }, "zoom": 1.08, "pitch": 0.48, "dur": 1.2, "ease": "smooth" },
         { "type": "move", "at": 0.1, "actor": "kael", "to": [[-0.4, 0.2]], "speed": 2.3, "faceEnd": 1 },
         { "type": "move", "at": 0.25, "actor": "hero", "to": [[0.8, 0.8]], "speed": 2.2, "faceEnd": -1 },
-        { "type": "say", "at": 0.4, "who": "kael", "portrait": "KAEL CALM", "text": "Every shutter is closed. Nobody's even breathing.", "wait": "input" },
+        { "type": "say", "at": 0.4, "who": "kael", "portrait": "KAEL CALM", "text": "Every window is shut. Nobody is making a sound.", "wait": "input" },
         { "type": "move", "at": 0.0, "actor": "kael", "to": [[-0.2, -1.6]], "speed": 3.8, "faceEnd": 1 },
         { "type": "move", "at": 0.1, "actor": "hero", "to": [[0.9, -1.1]], "speed": 3.5, "faceEnd": -1 }
       ]
@@ -46,18 +46,18 @@
       "id": "sentence",
       "cues": [
         { "type": "cam", "at": 0, "focus": { "x": 0.0, "y": 1.2, "z": -5.8 }, "zoom": 0.92, "pitch": 0.36, "dur": 1.2, "ease": "smooth" },
-        { "type": "say", "at": 0.3, "who": "captain", "portrait": "CAPTAIN", "text": "Seven found guilty of breaking the peace.", "wait": "input" },
-        { "type": "say", "at": 0.1, "who": "soldier_1", "text": "Light's going, captain.", "wait": "input" },
-        { "type": "say", "at": 0.1, "who": "captain", "portrait": "CAPTAIN", "text": "Then we finish before it does.", "wait": "input" },
-        { "type": "say", "at": 0.1, "who": "captain", "portrait": "CAPTAIN", "text": "The law holds. No house stands above it.", "wait": "input" },
+        { "type": "say", "at": 0.3, "who": "captain", "portrait": "CAPTAIN", "text": "Seven people, guilty of breaking the peace.", "wait": "input" },
+        { "type": "say", "at": 0.1, "who": "soldier_1", "text": "It's getting dark, Captain.", "wait": "input" },
+        { "type": "say", "at": 0.1, "who": "captain", "portrait": "CAPTAIN", "text": "Then we finish before dark.", "wait": "input" },
+        { "type": "say", "at": 0.1, "who": "captain", "portrait": "CAPTAIN", "text": "The law is the law. For every family.", "wait": "input" },
         { "type": "wait", "at": 0, "dur": 1.0 },
         { "type": "pose", "at": 0, "actor": "kael", "pose": "stagger", "mode": "hold", "view": 0, "face": 1 },
-        { "type": "say", "at": 0.2, "who": "kael", "portrait": "KAEL GRIEF", "text": "No... Father. Mother. All seven of them.", "wait": "input" },
+        { "type": "say", "at": 0.2, "who": "kael", "portrait": "KAEL GRIEF", "text": "No... Mum. Dad. All seven of them.", "wait": "input" },
         { "type": "move", "at": 0, "actor": "soldier_1", "to": [[-0.9, -2.5]], "speed": 3.0, "faceEnd": 1 },
         { "type": "move", "at": 0.05, "actor": "soldier_2", "to": [[0.9, -2.5]], "speed": 3.0, "faceEnd": -1 },
-        { "type": "say", "at": 0.2, "who": "captain", "portrait": "CAPTAIN", "text": "Hold back. That one stays untouched.", "wait": "input" },
-        { "type": "say", "at": 0.1, "who": "soldier_1", "text": "Even him, captain? He carries their name.", "wait": "input" },
-        { "type": "say", "at": 0.1, "who": "captain", "portrait": "CAPTAIN", "text": "Leave the human boy. Our orders are clear.", "wait": "input" }
+        { "type": "say", "at": 0.2, "who": "captain", "portrait": "CAPTAIN", "text": "Stop. Don't touch that one.", "wait": "input" },
+        { "type": "say", "at": 0.1, "who": "soldier_1", "text": "Even him, Captain? He has their name.", "wait": "input" },
+        { "type": "say", "at": 0.1, "who": "captain", "portrait": "CAPTAIN", "text": "Leave the human boy. Those are the orders.", "wait": "input" }
       ]
     },
     {
@@ -82,16 +82,16 @@
         { "type": "pose", "at": 0, "actor": "kael", "pose": "KNEEL", "mode": "hold", "view": 0, "face": 1 },
         { "type": "sfx", "at": 0.12, "name": "thud" },
         { "type": "cam", "at": 0, "focus": { "actor": "kael", "dy": 0.4 }, "zoom": 0.78, "pitch": 0.4, "dur": 0.9, "ease": "smooth" },
-        { "type": "say", "at": 0.35, "who": "kael", "portrait": "KAEL GRIEF", "text": "They took all of them. Every last one.", "wait": "input" },
+        { "type": "say", "at": 0.35, "who": "kael", "portrait": "KAEL GRIEF", "text": "They took all of them. Every one.", "wait": "input" },
         { "type": "pose", "at": 0, "actor": "kael", "pose": "SKY VOW", "mode": "hold", "view": 0, "face": 1 },
         { "type": "cam", "at": 0, "focus": { "actor": "kael", "dy": 0.9 }, "zoom": 0.74, "pitch": 0.34, "dur": 0.8, "ease": "out" },
         { "type": "shake", "at": 0.15, "amp": 0.22, "kick": [0, -2.0] },
         { "type": "say", "at": 0.25, "who": "kael", "portrait": "KAEL SKY VOW", "text": "I swear on their blood. I will reach his hall.", "wait": "input" },
-        { "type": "say", "at": 0.1, "who": "kael", "portrait": "KAEL SKY VOW", "text": "And I will end Varos with my own hands.", "wait": "input" },
+        { "type": "say", "at": 0.1, "who": "kael", "portrait": "KAEL SKY VOW", "text": "And I will kill Varos with my own hands.", "wait": "input" },
         { "type": "move", "at": 0, "actor": "hero", "to": [[0.4, -1.6]], "speed": 1.6, "faceEnd": -1 },
         { "type": "say", "at": 0.2, "who": "kael", "portrait": "KAEL GRIEF", "text": "You don't have to come.", "wait": "input" },
         { "type": "pose", "at": 0, "actor": "hero", "pose": "hand_on_shoulder", "mode": "hold", "view": 0, "face": -1 },
-        { "type": "say", "at": 0.25, "who": "kael", "portrait": "KAEL GRIEF", "text": "Thank you. Don't let me fall before I get there.", "wait": "input" },
+        { "type": "say", "at": 0.25, "who": "kael", "portrait": "KAEL GRIEF", "text": "Thank you. Don't let me die before I get there.", "wait": "input" },
         { "type": "fade", "at": 0.4, "to": 1, "dur": 1.4 }
       ]
     }
