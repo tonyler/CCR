@@ -11,7 +11,7 @@ float fbm(vec2 p){return vn(p)*.52+vn(p*2.1+7.)*.27+vn(p*4.3+3.)*.14+vn(p*8.7+1.
 export const bakeF=`${LV}void main(){vec2 c=floor(gl_FragCoord.xy);gl_FragColor=vec4(hh1(c-step(256.,c)*512.));}`;
 // OUT: nobody is underground, so nothing has to be cut away. REFL: the simpler picture that water mirrors
 export const COMMON=`
-uniform float uT,uRef,uMy,uIn,uInY,uCut;uniform vec3 uSkT,uFc,uHero;uniform sampler2D tBio,tCv;uniform vec4 uMR;float uBio=0.,und=0.,pla=0.;uniform vec3 uSunDir,uSunCol,uSky,uGnd,uFog,uCam;uniform mat4 uSM,uDM;uniform sampler2DShadow tSM,tDM;uniform vec4 uLP[8];uniform vec3 uLC[8];uniform vec4 uAct[6];
+uniform float uT,uRef,uMy,uIn,uInY,uCut;uniform vec4 uKael;uniform vec3 uSkT,uFc,uHero;uniform sampler2D tBio,tCv;uniform vec4 uMR;float uBio=0.,und=0.,pla=0.;uniform vec3 uSunDir,uSunCol,uSky,uGnd,uFog,uCam;uniform mat4 uSM,uDM;uniform sampler2DShadow tSM,tDM;uniform vec4 uLP[8];uniform vec3 uLC[8];uniform vec4 uAct[6];
 #ifdef OUT
 #define uIn 0.
 #endif
@@ -108,6 +108,7 @@ void main(){CLIP float id=vI.x,tn=vI.y;bool bare=id==14.;if(bare)id=4.;vec3 n=no
  vec3 c=em>.5?a:a*L*(.45+.55*ao)*ds;if(id==13.)c+=amb(vec3(0,1,0))*a*.55+vec3(.02,.07,.10);if(em<.5){float fr=pow(1.-max(dot(N,v),0.),4.);c+=amb(N)*fr*.10*ao+uSunCol*pow(max(dot(N,h),0.),22.)*(id==13.?1.4:id==11.||id==12.?.02:id>=8.?.5:.035)*sunL;}gl_FragColor=vec4(fog(c,vW),1.);
 #ifdef CUT
 if(uCut>.01&&uRef<.5){vec3 v=normalize(vW-uCam),h=uHero-uCam;float d=dot(h,v);if(length(vW-uCam)<d-.5)gl_FragColor.a*=1.-uCut*(1.-smoothstep(1.7,2.9,length((h-v*d)*vec3(1.,.85,1.))));if(gl_FragColor.a<.05)discard;}
+if(uKael.w>.01&&uRef<.5){vec3 v=normalize(vW-uCam),h=uKael.xyz-uCam;float d=dot(h,v);if(length(vW-uCam)<d-.5)gl_FragColor.a*=1.-uKael.w*(1.-smoothstep(1.1,2.,length((h-v*d)*vec3(1.,.85,1.))));if(gl_FragColor.a<.05)discard;}
 #endif
 }`;
 export const plainSV=`
