@@ -151,6 +151,6 @@ Build: `bash art/build-spar.sh` (clips in `art/sparring.mjs`). Output: `assets/s
 
 Hooks: actors `hero` and `kael`; track names are `wood_<clip><view>`:
 `wood_idle`, `wood_run`, `wood_go`, `wood_stop`, `wood_turn`, `wood_roll`, `wood_rgo`, `wood_rst`, `wood_atk1`, `wood_atk2`, `wood_atk3` (views 0-3); `wood_hurt`, `wood_drink`, `wood_block`, `wood_block_hit`, `wood_parry`, `wood_open` (views 0-1).
-Kael has no `drink` or `atk3` unless listed in `cast.json`.
+Kael has no `wood_drink` or `wood_atk3` (he has no such moves).
 
 Wiring (Combat): while `fight.spar` and the gear is `wood`, draw these two from this pack with the `wood_` prefix, and let block, block_hit, parry and open use `FIT.hero` in `src/poses.js`, not the `BLADE` stand-ins.
