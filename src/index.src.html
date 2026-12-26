@@ -50,6 +50,12 @@ body:has(#onward) .hud{visibility:hidden}
 .touch #over:has(#onward) #again{font-size:0}
 .touch #over:has(#onward) #again::after{content:"Walk it again";display:block;box-sizing:border-box;font-size:16px;min-height:48px;padding:13px 22px;border:1px solid #cdb27a88;border-radius:24px;background:#17121dcc}
 #onward{min-height:48px}
+/* spoken lines stay off the touch controls: held above them upright, between them sideways */
+/* While anyone speaks, keep the base in its thumb lane. The nub still tracks the full drag. */
+.seq1 .touch:has(#dlg.on,.voices>p) #joy.on{left:max(22px,env(safe-area-inset-left))!important;top:auto!important;bottom:26px!important}
+@media(orientation:landscape){.touch{--bl:236px;--br:calc(100% - 264px)}}
+@media(min-width:601px) and (min-height:461px){@media(orientation:portrait){.touch #dlg{top:auto;bottom:290px}}@media(orientation:landscape){.touch #dlg{width:min(520px,100% - 380px)}}}
+@media(orientation:portrait) and (max-height:800px){.touch #dlg{bottom:calc(50% + 58px)}}
 /* a map with one goal has nothing to pick (the village) */
 #mw:has(#to button:only-child) :is(p,#to){display:none}
 #mw:has(#to button:only-child) h2{font-size:0}
