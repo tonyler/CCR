@@ -3,6 +3,6 @@
   "private": true,
   "type": "module",
   "engines": { "node": ">=22.18" },
-  "scripts": { "build": "node build.mjs", "test": "node --test \"tests/rules/*.test.mjs\"" },
+  "scripts": { "build": "node build.mjs", "test": "node --test \"tests/rules/*.test.mjs\" \"tests/cutscenes/*.test.mjs\"" },
   "devDependencies": { "esbuild": "^0.24.2", "three": "^0.170.0" }
 }
