@@ -265,7 +265,7 @@ const SHOW={
  roll({e:h}){sfx('roll');gust(h.x,h.z,1.2);if(!h.br&&dep(h.x,h.z)>.05)for(let i=0;i<7;i++)drop(h.x+h.rx*i*.2,h.z+h.rz*i*.2+.1,.2,-.05);else for(let i=0;i<7;i++)emit(h.x,gy(h.x,h.z)+.08,h.z+.1,-h.rx*(1+Math.random()*2),.3+Math.random()*.7,-h.rz+(Math.random()-.5),.45,[.20,.16,.11],2.2)},
  tired(){G.nost=.35;const b=G.last&&$(`#ctl [data-k="${G.last}"]`);if(b){b.classList.add('no');setTimeout(()=>b.classList.remove('no'),350)}},
  sprint({e:h}){sfx('step',h.wet);gust(h.x,h.z,1.2);if(!h.wet)for(let i=0;i<6;i++)emit(h.x-h.ax*.2,gy(h.x,h.z)+.08,h.z+.08,-h.ax*(1+Math.random()*2),.4+Math.random()*.7,-h.az*(.6+Math.random()),.45,[.20,.16,.11],2.2)},
- spar({lesson,n}){wood();if(VL&&lesson==='done')VL.sparred();goal();if(!n&&SPARS[lesson]&&lesson!=='stop')say('kael',SPARS[lesson][1])},
+ spar({lesson,n}){wood();const raid=VL&&lesson==='done'&&VL.sparred();goal();if(!raid&&!n&&SPARS[lesson]&&lesson!=='stop')say('kael',SPARS[lesson][1])},
  use(){if(near)use()},
  drink({e:h}){sfx('flask');burst(h.x,gy(h.x,h.z)+1,h.z+.2,18,1.4,[2,1.3,.3],.8,-2,2)},
  notice({e}){if(e.type==='wolf')sfx('growl');if(e.type==='warden'){sfx('tele');G.shake=.3}},
