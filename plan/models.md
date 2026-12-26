@@ -144,3 +144,9 @@ Run Sprint 1 as a tight, visually verified **Combat + Cutscenes P0 + Pipeline Gl
 1. **Shield stance (`plan/combat.md`):** Does Hero block/parry with **sword + shield (one-handed)** or **two-handed shield-only**? (Determines whether right hand holds the blade or grips the shield brace in `block` and `parry` clips.)
 2. **Atlas headroom for Sprint 1:** Prefer widening the single atlas to `4096×2048+` (fast, zero shader changes), trimming Hero's 60 fps in-betweens to stay inside `2048×4096`, or introducing a second atlas immediately?
 3. **Prologue & Army story alignment:** Should the Prologue Family / Dictator's Army / 4 Magical Mobs from `cast.mjs` wait until Story directions (`plan/story.md`) and chapter-atlas loading are decided?
+
+## Prologue chapter pack (`assets/prologue/`)
+
+Stand-alone, on-demand pack. The game does not load it yet. Build: `python3 art/prologue-v2/chapter.py` (check only: `--verify`).
+It overlaps the Sequence 1 cast pack (`assets/chapter1/`, PR #21). Load one of the two, not both.
+Clip IDs, views, frame counts and durations are listed in `assets/prologue/manifest.json`.

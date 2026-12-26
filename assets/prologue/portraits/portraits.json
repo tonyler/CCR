@@ -1,0 +1,74 @@
+{
+  "HERO": {
+    "key": "face_hero_v2",
+    "file": "portraits/hero.webp",
+    "actor": "hero_unarmored",
+    "storyName": "The Runner (Hero)",
+    "width": 128,
+    "height": 128,
+    "bytes": 4634
+  },
+  "KAEL CALM": {
+    "key": "face_kael_calm",
+    "file": "portraits/kael_calm.webp",
+    "actor": "kael_unarmored",
+    "storyName": "Kael (Calm)",
+    "width": 128,
+    "height": 128,
+    "bytes": 4824
+  },
+  "KAEL GRIEF": {
+    "key": "face_kael_grief",
+    "file": "portraits/kael_grief.webp",
+    "actor": "kael_unarmored",
+    "storyName": "Kael (Grief)",
+    "width": 128,
+    "height": 128,
+    "bytes": 4426
+  },
+  "KAEL SKY VOW": {
+    "key": "face_kael_sky_vow",
+    "file": "portraits/kael_sky_vow.webp",
+    "actor": "kael_unarmored",
+    "storyName": "Kael (Sky Vow)",
+    "width": 128,
+    "height": 128,
+    "bytes": 5486
+  },
+  "FATHER": {
+    "key": "face_father",
+    "file": "portraits/father.webp",
+    "actor": "kael_father",
+    "storyName": "Bren (Father)",
+    "width": 128,
+    "height": 128,
+    "bytes": 4418
+  },
+  "MOTHER": {
+    "key": "face_mother",
+    "file": "portraits/mother.webp",
+    "actor": "kael_mother",
+    "storyName": "Lina (Mother)",
+    "width": 128,
+    "height": 128,
+    "bytes": 4160
+  },
+  "GRANDPA": {
+    "key": "face_grandpa",
+    "file": "portraits/grandpa.webp",
+    "actor": "kael_grandpa",
+    "storyName": "Elder Toma",
+    "width": 128,
+    "height": 128,
+    "bytes": 4318
+  },
+  "CAPTAIN": {
+    "key": "face_captain",
+    "file": "portraits/captain.webp",
+    "actor": "army_captain",
+    "storyName": "Regime Captain",
+    "width": 128,
+    "height": 128,
+    "bytes": 5246
+  }
+}

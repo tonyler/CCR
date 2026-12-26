@@ -1,0 +1,615 @@
+{
+  "chapter": "prologue",
+  "version": 1,
+  "spr": "spr.webp",
+  "sprn": "sprn.webp",
+  "atlas": "atlas.json",
+  "pal": "pal.json",
+  "portraits": "portraits/portraits.json",
+  "bindings": {
+    "hero": {
+      "unarmored": "hero_unarmored"
+    },
+    "kael": {
+      "unarmored": "kael_unarmored"
+    }
+  },
+  "poseAliases": {
+    "SHOVED DOWN": "shoved_down",
+    "KNEEL": "kneel",
+    "SKY VOW": "sky_vow"
+  },
+  "moveClips": {
+    "army_cavalry": "run"
+  },
+  "actors": {
+    "hero_unarmored": {
+      "name": "The Runner (Unarmored Hero)",
+      "clips": {
+        "idle": {
+          "duration": 1,
+          "views": [
+            0,
+            1
+          ],
+          "frames": 6,
+          "loop": true
+        },
+        "walk": {
+          "duration": 0.76,
+          "views": [
+            0,
+            1
+          ],
+          "frames": 8,
+          "loop": true
+        },
+        "run": {
+          "duration": 0.56,
+          "views": [
+            0,
+            1
+          ],
+          "frames": 8,
+          "loop": true
+        },
+        "wood_sword": {
+          "duration": 1,
+          "views": [
+            0,
+            1
+          ],
+          "frames": 4,
+          "loop": true
+        },
+        "wood_sword_attack": {
+          "duration": 0.44,
+          "views": [
+            0,
+            1
+          ],
+          "frames": 9,
+          "loop": false
+        },
+        "wood_sword_block": {
+          "duration": 0.3,
+          "views": [
+            0,
+            1
+          ],
+          "frames": 5,
+          "loop": false
+        },
+        "wood_sword_parry": {
+          "duration": 0.36,
+          "views": [
+            0,
+            1
+          ],
+          "frames": 7,
+          "loop": false
+        },
+        "roll": {
+          "duration": 0.46,
+          "views": [
+            0,
+            1
+          ],
+          "frames": 8,
+          "loop": false
+        },
+        "shoved_down": {
+          "duration": 0.44,
+          "views": [
+            0
+          ],
+          "frames": 5,
+          "loop": false
+        },
+        "stagger": {
+          "duration": 0.36,
+          "views": [
+            0
+          ],
+          "frames": 4,
+          "loop": false
+        },
+        "hand_on_shoulder": {
+          "duration": 0.45,
+          "views": [
+            0
+          ],
+          "frames": 5,
+          "loop": false
+        }
+      }
+    },
+    "kael_unarmored": {
+      "name": "Kael (Unarmored)",
+      "clips": {
+        "idle": {
+          "duration": 1,
+          "views": [
+            0,
+            1
+          ],
+          "frames": 6,
+          "loop": true
+        },
+        "walk": {
+          "duration": 0.76,
+          "views": [
+            0,
+            1
+          ],
+          "frames": 8,
+          "loop": true
+        },
+        "run": {
+          "duration": 0.56,
+          "views": [
+            0,
+            1
+          ],
+          "frames": 8,
+          "loop": true
+        },
+        "wood_sword": {
+          "duration": 1,
+          "views": [
+            0,
+            1
+          ],
+          "frames": 4,
+          "loop": true
+        },
+        "wood_sword_attack": {
+          "duration": 0.44,
+          "views": [
+            0,
+            1
+          ],
+          "frames": 9,
+          "loop": false
+        },
+        "wood_sword_block": {
+          "duration": 0.3,
+          "views": [
+            0,
+            1
+          ],
+          "frames": 5,
+          "loop": false
+        },
+        "wood_sword_parry": {
+          "duration": 0.36,
+          "views": [
+            0,
+            1
+          ],
+          "frames": 7,
+          "loop": false
+        },
+        "roll": {
+          "duration": 0.46,
+          "views": [
+            0,
+            1
+          ],
+          "frames": 8,
+          "loop": false
+        },
+        "shoved_down": {
+          "duration": 0.44,
+          "views": [
+            0
+          ],
+          "frames": 5,
+          "loop": false
+        },
+        "stagger": {
+          "duration": 0.36,
+          "views": [
+            0
+          ],
+          "frames": 4,
+          "loop": false
+        },
+        "hand_on_shoulder": {
+          "duration": 0.45,
+          "views": [
+            0
+          ],
+          "frames": 5,
+          "loop": false
+        },
+        "kneel": {
+          "duration": 0.48,
+          "views": [
+            0
+          ],
+          "frames": 6,
+          "loop": false
+        },
+        "sky_vow": {
+          "duration": 0.65,
+          "views": [
+            0
+          ],
+          "frames": 7,
+          "loop": false
+        }
+      }
+    },
+    "kael_father": {
+      "name": "Bren (Father)",
+      "clips": {
+        "idle": {
+          "duration": 1,
+          "views": [
+            0
+          ],
+          "frames": 4,
+          "loop": true
+        },
+        "walk": {
+          "duration": 0.8,
+          "views": [
+            0
+          ],
+          "frames": 6,
+          "loop": true
+        }
+      }
+    },
+    "kael_mother": {
+      "name": "Lina (Mother)",
+      "clips": {
+        "idle": {
+          "duration": 1,
+          "views": [
+            0
+          ],
+          "frames": 4,
+          "loop": true
+        },
+        "walk": {
+          "duration": 0.8,
+          "views": [
+            0
+          ],
+          "frames": 6,
+          "loop": true
+        }
+      }
+    },
+    "kael_grandpa": {
+      "name": "Elder Toma (Grandpa)",
+      "clips": {
+        "idle": {
+          "duration": 1,
+          "views": [
+            0
+          ],
+          "frames": 4,
+          "loop": true
+        },
+        "walk": {
+          "duration": 0.8,
+          "views": [
+            0
+          ],
+          "frames": 6,
+          "loop": true
+        }
+      }
+    },
+    "kael_sibling_old_a": {
+      "name": "Jori (Older Brother)",
+      "clips": {
+        "idle": {
+          "duration": 1,
+          "views": [
+            0
+          ],
+          "frames": 4,
+          "loop": true
+        },
+        "walk": {
+          "duration": 0.8,
+          "views": [
+            0
+          ],
+          "frames": 6,
+          "loop": true
+        }
+      }
+    },
+    "kael_sibling_old_b": {
+      "name": "Dara (Older Sister)",
+      "clips": {
+        "idle": {
+          "duration": 1,
+          "views": [
+            0
+          ],
+          "frames": 4,
+          "loop": true
+        },
+        "walk": {
+          "duration": 0.8,
+          "views": [
+            0
+          ],
+          "frames": 6,
+          "loop": true
+        }
+      }
+    },
+    "kael_sibling_young_a": {
+      "name": "Tov (Younger Brother)",
+      "clips": {
+        "idle": {
+          "duration": 1,
+          "views": [
+            0
+          ],
+          "frames": 4,
+          "loop": true
+        },
+        "walk": {
+          "duration": 0.8,
+          "views": [
+            0
+          ],
+          "frames": 6,
+          "loop": true
+        }
+      }
+    },
+    "kael_sibling_young_b": {
+      "name": "Mina (Younger Sister)",
+      "clips": {
+        "idle": {
+          "duration": 1,
+          "views": [
+            0
+          ],
+          "frames": 4,
+          "loop": true
+        },
+        "walk": {
+          "duration": 0.8,
+          "views": [
+            0
+          ],
+          "frames": 6,
+          "loop": true
+        }
+      }
+    },
+    "army_captain": {
+      "name": "Regime Captain",
+      "clips": {
+        "idle": {
+          "duration": 1,
+          "views": [
+            0
+          ],
+          "frames": 4,
+          "loop": true
+        },
+        "walk": {
+          "duration": 0.8,
+          "views": [
+            0
+          ],
+          "frames": 6,
+          "loop": true
+        }
+      }
+    },
+    "army_cavalry": {
+      "name": "Regime Cavalry Lancer",
+      "clips": {
+        "idle": {
+          "duration": 1,
+          "views": [
+            0
+          ],
+          "frames": 4,
+          "loop": true
+        },
+        "run": {
+          "duration": 0.6,
+          "views": [
+            0
+          ],
+          "frames": 6,
+          "loop": true
+        }
+      }
+    },
+    "army_levy": {
+      "name": "Regime Levy Soldier",
+      "clips": {
+        "idle": {
+          "duration": 1,
+          "views": [
+            0
+          ],
+          "frames": 4,
+          "loop": true
+        },
+        "walk": {
+          "duration": 0.8,
+          "views": [
+            0
+          ],
+          "frames": 6,
+          "loop": true
+        }
+      }
+    },
+    "army_pikeman": {
+      "name": "Regime Pikeman",
+      "clips": {
+        "idle": {
+          "duration": 1,
+          "views": [
+            0
+          ],
+          "frames": 4,
+          "loop": true
+        },
+        "walk": {
+          "duration": 0.8,
+          "views": [
+            0
+          ],
+          "frames": 6,
+          "loop": true
+        }
+      }
+    },
+    "army_crossbow": {
+      "name": "Regime Crossbowman",
+      "clips": {
+        "idle": {
+          "duration": 1,
+          "views": [
+            0
+          ],
+          "frames": 4,
+          "loop": true
+        },
+        "walk": {
+          "duration": 0.8,
+          "views": [
+            0
+          ],
+          "frames": 6,
+          "loop": true
+        }
+      }
+    },
+    "army_bulwark": {
+      "name": "Regime Bulwark",
+      "clips": {
+        "idle": {
+          "duration": 1,
+          "views": [
+            0
+          ],
+          "frames": 4,
+          "loop": true
+        },
+        "walk": {
+          "duration": 0.8,
+          "views": [
+            0
+          ],
+          "frames": 6,
+          "loop": true
+        }
+      }
+    },
+    "army_handler": {
+      "name": "Regime Beast Handler",
+      "clips": {
+        "idle": {
+          "duration": 1,
+          "views": [
+            0
+          ],
+          "frames": 4,
+          "loop": true
+        },
+        "walk": {
+          "duration": 0.8,
+          "views": [
+            0
+          ],
+          "frames": 6,
+          "loop": true
+        }
+      }
+    },
+    "cinder_hound": {
+      "name": "Cinder Hound",
+      "clips": {
+        "idle": {
+          "duration": 1,
+          "views": [
+            0
+          ],
+          "frames": 4,
+          "loop": true
+        },
+        "walk": {
+          "duration": 0.68,
+          "views": [
+            0
+          ],
+          "frames": 6,
+          "loop": true
+        }
+      }
+    },
+    "villager_merchant": {
+      "name": "Varnholde Merchant",
+      "clips": {
+        "idle": {
+          "duration": 1,
+          "views": [
+            0
+          ],
+          "frames": 4,
+          "loop": true
+        },
+        "walk": {
+          "duration": 0.8,
+          "views": [
+            0
+          ],
+          "frames": 6,
+          "loop": true
+        }
+      }
+    },
+    "villager_elder": {
+      "name": "Varnholde Elder",
+      "clips": {
+        "idle": {
+          "duration": 1,
+          "views": [
+            0
+          ],
+          "frames": 4,
+          "loop": true
+        },
+        "walk": {
+          "duration": 0.8,
+          "views": [
+            0
+          ],
+          "frames": 6,
+          "loop": true
+        }
+      }
+    },
+    "kael_family_hanged_7": {
+      "name": "Gallows Silhouette (7 Family Members)",
+      "clips": {
+        "idle": {
+          "duration": 2.4,
+          "views": [
+            0
+          ],
+          "frames": 3,
+          "loop": true
+        }
+      }
+    }
+  }
+}
