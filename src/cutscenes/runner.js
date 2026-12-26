@@ -70,9 +70,11 @@ export class Scene {
     Object.assign(this.flags, c.options[i].setFlags); this.resume();
   }
   hold(on) { this.holding = on; if (!on) this.held = 0; }
+  // skip stays shut while a question is still to come, so no answer is ever made for the player
+  get asks() { return [this.block, ...this.left, ...this.cues, ...this.J.segments.slice(this.seg + 1).flatMap(s => s.cues)].some(c => c?.type === 'choice'); }
   step(dt) {
     if (this.done) return;
-    if (this.holding && this.J.skippable !== false && (this.held += dt) >= HOLD) return this.finish(true);
+    if (this.holding && this.J.skippable !== false && !this.asks && (this.held += dt) >= HOLD) return this.finish(true);
     this.t += dt;
     if (this.cam) this.cam.t += dt;
     this.walk(dt);

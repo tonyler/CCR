@@ -213,7 +213,7 @@ Extend the existing `#dlg` and `#fade` DOM elements (plus minimal CSS under `bod
 
 ## What runs today
 
-`src/cutscenes/runner.js` plays the scene files in `content/scenes/`; `src/village/level.js` is its host (the bridge to the renderer) until a second place needs scenes. Check the files with `node src/cutscenes/check.mjs`.
+`src/cutscenes/runner.js` plays the scene files in `content/scenes/`. `src/village/level.js` is the host and opens scenes through `src/cutscenes/bridge.js`, which refuses them in a Dark Zone run. Check the files with `node src/cutscenes/check.mjs`.
 
 - Cues: `say`, `choice`, `wait`, `move`, `pose`, `cam`, `fade`, `sfx`, `shake`, `music`, `mood`. The first three hold the clock.
 - Skipping and watching leave the same actors, flags and screen behind.

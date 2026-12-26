@@ -1,6 +1,6 @@
 // Sequence 1, the living village: ?seq1 in the address. Everything about Varnholde that the page sees is in here; game.js only asks.
 // ?seq1=dusk starts after the raid, to look at that mood on its own.
-import*as L from'../land.js';import{DECKS,cl}from'../rules/ground.ts';import{plan}from'./plan.js';import{Folk}from'./folk.js';import{SMOKE,shapes}from'./shapes.js';import{Scene,talk}from'../cutscenes/runner.js';
+import*as L from'../land.js';import{DECKS,cl}from'../rules/ground.ts';import{plan}from'./plan.js';import{Folk}from'./folk.js';import{SMOKE,shapes}from'./shapes.js';import{talk}from'../cutscenes/runner.js';import{open as openScene}from'../cutscenes/bridge.js';
 const DAY={dead:'',skt:[1.10,.98,.84],ray:[1,.72,.40],grade:[1.02,1,.96],sun:[3.6,2.5,1.42],sky:[.235,.300,.385],gnd:[.115,.095,.085],fog:[.150,.120,.100]},
 DUSK={dead:'',skt:[.62,.74,1.12],ray:[.62,.62,.95],grade:[.90,.93,1.04],sun:[.62,.60,.92],sky:[.120,.155,.270],gnd:[.050,.055,.085],fog:[.055,.065,.115]};
 // which pictures an actor of a scene file wears
@@ -61,7 +61,7 @@ export async function open({img}){
   eye(){const e=scene&&scene.eye();return e&&{x:e.x,z:e.z,y:L.top(e.x,e.z)+e.y,zoom:e.zoom,pitch:e.pitch,snap:veil.v>.95}},
   press(){scene&&scene.press()},
   play(J1,at1,then){tags.forEach(q=>q.t=0);g.pause(true);document.body.classList.add('cutscene');$('#skip').hidden=J1.skippable===false;say(null);
-   scene=new Scene(J1,at1,{fade:fadeTo,say,sfx:g.sfx,shake:g.shake,music:g.music,
+   scene=openScene(J1,at1,{fade:fadeTo,say,sfx:g.sfx,shake:g.shake,music:g.music,
     bind:id=>{const b=id==='hero'?f.hero:id==='kael'?f.kael:still.find(p=>p.id===id)||f.E.find(e=>e.team)||f.kael;b.tn=0;b.back=false;return b},
     spawn(asset){const look=WEAR(asset),a={x:0,z:0,px:0,pz:0,face:1,vw:0,a:'idle',t:Math.random(),rp:0,look,s:V.dress(look,look==='hanged'?1.5:1),stays:look==='hanged'};if(look==='hanged')V.gallows.visible=false;temps.push(a);return a},
     drop(a){a.s.kill();temps.splice(temps.indexOf(a),1)},stride:(a,v)=>a.look==='cavalry'?3.4:/merchant|elder|mother|grandpa/.test(a.look||'')?1.5:1.92,
