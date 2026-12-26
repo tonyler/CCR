@@ -1,0 +1,422 @@
+{
+ "note": "Sequence 1 after the owner's change. New story data, not read by the game yet. Lines: [who, portrait or '', text]. Names as in src/village/story.json plus those below. Health, damage and item numbers belong to Combat.",
+ "names": {
+  "veteran": "OLD SOLDIER",
+  "guard": "GATE GUARD",
+  "soldier": "SOLDIER",
+  "captain_gate": "GATE SERGEANT",
+  "farmer": "FARMER",
+  "voice": "BEHIND A SHUTTER",
+  "kael": "KAEL"
+ },
+ "flow": [
+  "arrive",
+  "yard",
+  "spar",
+  "raid",
+  "walk_no_fight",
+  "square_vow",
+  "go_home",
+  "gear",
+  "bag_lesson",
+  "way_out",
+  "hill_gate",
+  "night_hills",
+  "outer_wall",
+  "end"
+ ],
+ "walk_no_fight": {
+  "goal": "Get to the square",
+  "note": "No fights. Soldiers close the main street; the friends go round by the north lane.",
+  "barrier": [
+   [
+    "soldier",
+    "",
+    "Street's closed. Go home."
+   ],
+   [
+    "kael",
+    "KAEL GRIEF",
+    "My family is down there."
+   ],
+   [
+    "soldier",
+    "",
+    "Then you don't want to see it. Go home."
+   ],
+   [
+    "kael",
+    "KAEL CALM",
+    "We can't fight all of them. Back lane. Come on."
+   ]
+  ],
+  "lane": [
+   [
+    "voice",
+    "",
+    "Don't stop here. You're the boy from that house."
+   ],
+   [
+    "kael",
+    "KAEL CALM",
+    "Did you see them?"
+   ],
+   [
+    "voice",
+    "",
+    "Seven people, tied. They walked to the square."
+   ]
+  ]
+ },
+ "go_home": {
+  "goal": "Go back to Kael's house",
+  "start": [
+   [
+    "kael",
+    "KAEL GRIEF",
+    "I can't kill him with a wooden sword."
+   ],
+   [
+    "kael",
+    "KAEL CALM",
+    "Dad has an old chest in the shed. He thinks I don't know."
+   ]
+  ],
+  "cellar": [
+   [
+    "kael",
+    "KAEL CALM",
+    "The cellar. He said never open it."
+   ],
+   [
+    "kael",
+    "KAEL GRIEF",
+    "Not tonight. I can't take any more tonight."
+   ]
+  ],
+  "chest": [
+   [
+    "kael",
+    "KAEL CALM",
+    "Real swords. Shields. Why did a farmer keep these?"
+   ],
+   [
+    "kael",
+    "KAEL CALM",
+    "Take what fits you. I'll take the rest."
+   ]
+  ]
+ },
+ "items": [
+  {
+   "id": "road_sword",
+   "slot": "weapon",
+   "name": "Old Road Sword",
+   "text": "Kept oiled for years. Someone expected trouble."
+  },
+  {
+   "id": "iron_rim_shield",
+   "slot": "shield",
+   "name": "Iron-Rim Shield",
+   "text": "Heavy, scratched and solid. Block with it. Parry with it."
+  },
+  {
+   "id": "padded_coat",
+   "slot": "armor",
+   "name": "Padded Coat",
+   "text": "Kael's father's coat. A bit big. Better than a shirt."
+  }
+ ],
+ "bag_lesson": [
+  {
+   "id": "take",
+   "goal": "Open the chest",
+   "hint": "Tap Open",
+   "done": "You found 3 items"
+  },
+  {
+   "id": "open_bag",
+   "goal": "Open your bag",
+   "hint": "Tap the bag button"
+  },
+  {
+   "id": "equip_weapon",
+   "goal": "Take the sword",
+   "hint": "Tap the sword, then Use this",
+   "item": "road_sword"
+  },
+  {
+   "id": "equip_shield",
+   "goal": "Take the shield",
+   "hint": "Tap the shield, then Use this",
+   "item": "iron_rim_shield"
+  },
+  {
+   "id": "equip_armor",
+   "goal": "Put on the coat",
+   "hint": "Tap the coat, then Use this",
+   "item": "padded_coat"
+  },
+  {
+   "id": "close",
+   "goal": "Close your bag",
+   "hint": "Tap Close",
+   "done": "You are ready"
+  }
+ ],
+ "hill_gate": {
+  "goal": "Get past the Hill Gate",
+  "place": "The guarded north gate above the square",
+  "open": [
+   [
+    "guard",
+    "",
+    "Stop. Nobody leaves the city tonight."
+   ],
+   [
+    "guard",
+    "",
+    "Is that a sword? Boy, put it down."
+   ],
+   [
+    "kael",
+    "KAEL GRIEF",
+    "You hanged my family. Move."
+   ]
+  ],
+  "won": [
+   [
+    "kael",
+    "KAEL CALM",
+    "He was going to kill us."
+   ],
+   [
+    "kael",
+    "KAEL GRIEF",
+    "No going back now. Up the hill."
+   ]
+  ],
+  "foes": [
+   [
+    "hollow",
+    "levy"
+   ],
+   [
+    "hollow",
+    "levy"
+   ],
+   [
+    "archer",
+    "crossbow"
+   ]
+  ]
+ },
+ "night_hills": {
+  "note": "Night starts after the Hill Gate. Still inside the city wall, with more farm than street. Places in walking order.",
+  "places": [
+   {
+    "id": "orchard_steps",
+    "name": "Orchard Steps",
+    "see": "Stone steps, fruit trees, one lantern, the city lights below",
+    "goal": "Climb the Orchard Steps",
+    "foes": [
+     [
+      "wolf",
+      "hound"
+     ],
+     [
+      "hollow",
+      "levy"
+     ]
+    ],
+    "open": [
+     [
+      "kael",
+      "KAEL CALM",
+      "Dogs. They already know."
+     ]
+    ],
+    "won": [
+     [
+      "kael",
+      "KAEL GRIEF",
+      "Look down there. You can still see the square."
+     ]
+    ]
+   },
+   {
+    "id": "goat_yards",
+    "name": "Goat Yards",
+    "see": "Low walls, pens, hay, a farmhouse with one lit window",
+    "goal": "Cross the Goat Yards",
+    "foes": [
+     [
+      "hollow",
+      ""
+     ],
+     [
+      "hollow",
+      ""
+     ],
+     [
+      "hollow",
+      ""
+     ]
+    ],
+    "open": [
+     [
+      "farmer",
+      "",
+      "Help! Husks in the pens!"
+     ]
+    ],
+    "won": [
+     [
+      "farmer",
+      "",
+      "Thank you. Take some bread. You didn't see me."
+     ],
+     [
+      "farmer",
+      "",
+      "The mill road is watched. Stay near the wall."
+     ]
+    ]
+   },
+   {
+    "id": "mill_terrace",
+    "name": "Mill Terrace",
+    "see": "A turning mill, sacks, narrow terraces, soldiers with torches",
+    "goal": "Get past the mill patrol",
+    "foes": [
+     [
+      "hollow",
+      "levy"
+     ],
+     [
+      "hollow",
+      "levy"
+     ],
+     [
+      "archer",
+      "crossbow"
+     ],
+     [
+      "wolf",
+      "hound"
+     ]
+    ],
+    "open": [
+     [
+      "soldier",
+      "",
+      "There! The boy from the west house!"
+     ]
+    ],
+    "won": [
+     [
+      "kael",
+      "KAEL CALM",
+      "They all know my face."
+     ],
+     [
+      "kael",
+      "KAEL GRIEF",
+      "Good. Let Varos hear I'm coming."
+     ]
+    ]
+   },
+   {
+    "id": "high_barns",
+    "name": "High Barns",
+    "see": "Dark barns, a Wayfire, the outer wall ahead",
+    "goal": "Rest at the Wayfire",
+    "foes": [],
+    "rest": [
+     [
+      "kael",
+      "KAEL CALM",
+      "Mum always made me eat before a long walk."
+     ],
+     [
+      "kael",
+      "KAEL GRIEF",
+      "I keep thinking she'll call us in."
+     ],
+     [
+      "kael",
+      "KAEL CALM",
+      "Don't say anything. Just sit with me a bit."
+     ]
+    ]
+   }
+  ]
+ },
+ "outer_wall": {
+  "goal": "Get out through the Outer Gate",
+  "open": [
+   [
+    "captain_gate",
+    "",
+    "That's far enough. I know your face."
+   ],
+   [
+    "kael",
+    "KAEL GRIEF",
+    "Then you know why I'm here."
+   ],
+   [
+    "captain_gate",
+    "",
+    "My orders say not to hurt you. Not one scratch."
+   ],
+   [
+    "captain_gate",
+    "",
+    "Nothing protects your friend. Turn back, both of you."
+   ],
+   [
+    "kael",
+    "KAEL CALM",
+    "Watch the shield. Parry, or get behind him."
+   ]
+  ],
+  "won": [
+   [
+    "captain_gate",
+    "",
+    "You're stubborn. Good. Then listen."
+   ],
+   [
+    "captain_gate",
+    "",
+    "Don't go home again. And don't open anything under it."
+   ],
+   [
+    "kael",
+    "KAEL GRIEF",
+    "The cellar? What do you know about it?"
+   ],
+   [
+    "captain_gate",
+    "",
+    "Go, before more of us come."
+   ]
+  ],
+  "foes": [
+   [
+    "sentinel",
+    "bulwark"
+   ],
+   [
+    "hollow",
+    "levy"
+   ]
+  ]
+ },
+ "end": {
+  "big": "VARNHOLDE",
+  "sub": "The city is behind you. Cinder Hall is nine days north.",
+  "on": "Go on to the Ashen River"
+ }
+}
