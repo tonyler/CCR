@@ -210,3 +210,11 @@ Extend the existing `#dlg` and `#fade` DOM elements (plus minimal CSS under `bod
    - Implement `src/cutscenes/runner.js` + `src/cutscenes/check.mjs` + unit tests first (zero `src/game.js` edits needed).
    - Coordinate the small `src/game.js` hook PR with Indie Director.
    - Author one end-to-end showcase cutscene (e.g., Warden intro/aftermath or Osk's departure) using `kneel` and `sky_vow` poses and verify on desktop + phone widths.
+
+## What runs today
+
+`src/cutscenes/runner.js` plays the scene files in `content/scenes/`; `src/village/level.js` is its host (the bridge to the renderer) until a second place needs scenes. Check the files with `node src/cutscenes/check.mjs`.
+
+- Cues: `say`, `choice`, `wait`, `move`, `pose`, `cam`, `fade`, `sfx`, `shake`, `music`, `mood`. The first three hold the clock.
+- Skipping and watching leave the same actors, flags and screen behind.
+- The host does not yet act on `choice` or `mood` (no scene needs a choice; the light changes after the raid).
