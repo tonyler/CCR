@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dialogue · Ashen Path Studio</title>
+<link rel="stylesheet" href="style.css">
+<header><strong>◇ ASHEN PATH</strong> / Studio <button id="save" disabled>↓ Download JSON</button></header>
+<main>
+<h1>Dialogue</h1>
+<p id="status" role="status">Opening Varnholde…</p>
+<div id="workspace" hidden>
+<section>
+<div class="pair">
+<label>Scene<select id="scene"></select></label>
+<label>Segment<select id="segment"></select></label>
+</div>
+<nav><button id="prev" aria-label="Previous line">←</button><b id="position"></b><button id="next" aria-label="Next line">→</button></nav>
+<label>Speaker<select id="speaker"></select></label>
+<label><span id="count"></span>Line<textarea id="words" rows="3"></textarea></label>
+<div class="actions"><button id="up">↑ Up</button><button id="down">↓ Down</button><button id="remove">Remove</button><button id="add">+ Add line</button></div>
+</section>
+<aside>
+<div class="screen">
+<small>Varnholde &nbsp; / &nbsp; Phone preview</small>
+<article><img id="face" alt=""><div><strong id="who"></strong><div id="copy"></div></div></article>
+</div>
+<p id="file"></p>
+<p>Changes stay in this tab. Download each edited scene before leaving.</p>
+</aside>
+</div>
+</main>
+<script type="module" src="editor.js"></script>
+</html>
