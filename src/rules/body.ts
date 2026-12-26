@@ -24,6 +24,7 @@ export class Body {
   hp = 0; mhp = 0; st = 0; fl = 0;
   face = 1; vw = 0; _b = false;
   a = 'idle'; t: number; // action, and how long it has run
+  post = false; // true: stays where he is and waits
   rp = 0; tn = 0; hop = 0; alpha = 1; // pose: run cycle, turn, height of a jump, fading after death
   fc = 0; // cannot turn yet
   stop = 0; // frozen by contact
@@ -107,8 +108,8 @@ export class Body {
       else if ((this.a === 'go' || this.a === 'rgo') && this.t >= this.dur) { this.play('run'); this.rp = .106; }
       if (this.a === 'run') {
         const f = Math.floor(this.rp * 2);
-        // vw, not v: the game has always run on this by mistake, so feet slide. Kept as it was; fixing it changes the look
-        this.rp += this.sprint ? v * dt / SPRINT.D : Math.max(vw, .8) * dt / MV[this.type].D;
+        // the legs follow the ground really covered, the same in every direction
+        this.rp += Math.max(v, .6) * dt / (this.sprint ? SPRINT.D : MV[this.type].D);
         if (Math.floor(this.rp * 2) !== f) sim.on({ k: 'step', e: this });
       }
     } else if (this.a === 'run' || this.a === 'go' || this.a === 'rgo') {
@@ -154,6 +155,7 @@ export class Body {
       }
       return false;
     }
+    if (from.team && !this.team && sim.ease !== 1) dmg = dmg * sim.ease | 0;
     if (harmless(sim, from, this)) dmg = 0;
     if (this === sim.hero && defend(this, dmg, from, c)) return true;
     if (this.type === 'sentinel' && this.guard(from) && !this.block(dmg, from, c)) return true;

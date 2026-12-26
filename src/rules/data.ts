@@ -58,6 +58,7 @@ export const KAEL = { hp: 120, cd: 1.3 }; // cd: rest between his blows
 
 // a press made this much too early still counts once the current move lets go
 export const BUFFER = .18;
+export const COMBO = .3; // the same for the next blow, so two or three quick taps are two or three blows
 // The player commits to every move. From when each may be left for a blow, a roll, the shield, or by walking.
 // What is not listed has to wait for the end of the move.
 export const CUT: Record<string, { atk?: number; roll?: number; block?: number; walk?: number }> = {
@@ -76,9 +77,9 @@ export const STAMINA = {
   cost: { atk1: 18, atk2: 20, atk3: 30, roll: 28, parry: 8 } as Record<string, number>,
   low: 6, // at or below this nothing that costs stamina can start
   regen: 26, // a second
-  delay: .6, // nothing comes back until this long after a move that cost stamina, or a blocked blow
+  delay: .6, // nothing comes back until this long after stamina was last spent. It runs on while a move ends or a blow staggers
   guard: .2, // share of regen left while the shield is up
-  empty: { delay: 1, until: 15 }, // spent to nothing: a longer wait, and no move until this much is back
+  empty: { delay: 1.9, run: 1, until: 15 }, // spent to nothing: a longer wait (run: after a sprint), and no move until this much is back
 };
 
 // ---- the shield. One button: the press opens a short parry, holding it on is a block

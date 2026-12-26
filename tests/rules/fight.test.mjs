@@ -24,6 +24,13 @@ test('a blow lands .16 s after it starts, and only once', () => {
   assert.equal(count('hit'), 1);
   assert.equal(foe.hp, 100 - 20);
 });
+test('a blow at an enemy within two meters lands, wherever it stands', () => {
+  for (const d of [.9, 1.5, 2.1]) for (let k = 0; k < 16; k++) for (const stick of [0, 1]) {
+    const f = fight([['hollow', 2]]), x = Math.cos(k * Math.PI / 8), z = Math.sin(k * Math.PI / 8);
+    f.s.put(f.foe, f.h.x + x * d, f.h.z + z * d); f.s.press('atk'); f.go(2, stick ? [x, z, 1] : [0, 0, 0]); f.go(40);
+    assert.equal(f.count('hit'), 1, `${d} m, direction ${k}, stick ${stick}`);
+  }
+});
 test('a blow out of reach does nothing', () => {
   const { s, go, count } = fight([['warden', 5]]);
   s.press('atk'); go(60);

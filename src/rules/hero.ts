@@ -24,11 +24,11 @@ function aim(h: Body, mx: number, mz: number, ml: number) {
   if (b && (!ml || (b.x - h.x) * mx + (b.z - h.z) * mz > 0)) set(b.x - h.x, b.z - h.z, 1);
 }
 
-// Stamina stands still during every action, and for a while after one that cost some
+// Stamina comes back a moment after it was last spent. That moment is counted from the spending itself, not from the end of the move,
+// and being hit does not hold it up. During a move of the body's own nothing comes back yet
 function breathe(h: Body, dt: number) {
-  if (ATK.hero[h.a] || h.a === 'roll' || h.a === 'parry' || h.a === 'broken')
-    h.rd = h.ex ? STAMINA.empty.delay : STAMINA.delay;
-  else if (h.a !== 'drink' && h.a !== 'hurt' && (h.rd -= dt) <= 0) {
+  h.rd -= dt;
+  if (h.rd <= 0 && !ATK.hero[h.a] && h.a !== 'roll' && h.a !== 'parry' && h.a !== 'broken' && h.a !== 'drink') {
     h.st = Math.min(STAMINA.max, h.st + dt * STAMINA.regen * (guarding(h) ? STAMINA.guard : 1));
     if (h.st >= STAMINA.empty.until) h.ex = false;
   }
@@ -94,8 +94,7 @@ export function heroStep(h: Body, dt: number, [mx, mz, ml]: Wish) {
     h.move(mx, mz, on ? SPRINT.speed : RUN, dt);
     if (on) {
       spend(h, SPRINT.drain * dt);
-      h.rd = h.ex ? STAMINA.empty.delay : STAMINA.delay;
-      if (h.ex) { sim.run = h.sprint = false; sim.on({ k: 'tired', e: h }); } // out of breath: on at a run, and only a new roll sprints again
+      if (h.ex) { h.rd = STAMINA.empty.run; sim.run = h.sprint = false; sim.on({ k: 'tired', e: h }); } // out of breath: on at a run, and only a new roll sprints again
     }
   }
   else if (h.a === 'drink') h.move(mx, mz, HERO.sipWalk, dt);

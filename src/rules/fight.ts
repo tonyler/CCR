@@ -31,12 +31,13 @@ function strike(e: Body, c: Attack) {
 
 // a strike steps in to meet the enemy in front, so blows land where the player aims
 export function swing(e: Body, a: string, push = 0) {
+  const own = e === e.sim.hero; // the player steps further aside, so an enemy standing off to a corner is not missed
   let tg: Body | null = null, b = 3.0;
   const vt = e.vw;
   const al = (o: Body) => vt ? (o.z - e.z) * e.az : (o.x - e.x) * e.face, la = (o: Body) => vt ? o.x - e.x : o.z - e.z;
   for (const o of e.sim.E) if (o !== e && against(e.sim, e, o) && !o.dead && Math.abs(o.y - e.y) < 1.2) {
     const d = al(o);
-    if (d > -.3 && d < b && Math.abs(la(o)) < 1.25) { b = d; tg = o; }
+    if (d > -.3 && d < b && Math.abs(la(o)) < (own ? 1.75 : 1.25)) { b = d; tg = o; }
   }
   const c = ATK[e.type][a];
   e.play(a); e.did = new Set(); e.th = false;
@@ -44,7 +45,7 @@ export function swing(e: Body, a: string, push = 0) {
   const late = c.hit > .3, t0 = c.leap ? .33 : late ? c.hit - .09 : 0;
   if (c.leap && tg) e.tz = tg.z - e.z;
   const f = c.leap ? cl(b + .5, 1.6, c.lp) : tg ? cl(b - (vt ? .95 : 1.12), 0, c.lp || (c.big ? 1.7 : 1.25)) : .28 + push * .42;
-  const q = tg ? cl(la(tg), -.5, .5) * (c.leap ? 1 : .75) : 0;
+  const q = tg ? (own ? cl(la(tg), -.9, .9) : cl(la(tg), -.5, .5)) * (c.leap ? 1 : .75) : 0;
   e.L = { x: vt ? q : e.face * f, z: vt ? e.az * f : q, t0, T: c.leap ? .22 : late ? .12 : c.hit + .03 };
 }
 

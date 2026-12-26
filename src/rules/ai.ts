@@ -119,6 +119,7 @@ function foe(e: Body, tg: Body | null, bd: number, dt: number) {
 
 export function ai(e: Body, dt: number) {
   const sim = e.sim, hero = sim.hero, rnd = sim.rnd, kn = e.type === 'kael';
+  if (e.post) { e.move(0, 0, 0, dt); return; }
   if (!e.busy) e.cd -= dt;
   e.inv = Math.max(0, e.inv - dt);
   if (e.busy) {
