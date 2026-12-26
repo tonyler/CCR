@@ -1,7 +1,7 @@
 // The village as numbers, from its layout file: where the ground is street, where walls stand, how high the land lies. No graphics in here.
 import{cl,mix,ss}from'../rules/ground.ts';import{vn}from'../land.js';
 // how much ground a thing takes: width, depth, and the width of the way through if there is one
-export const SIZE={v_house_a:[6,4.8],v_house_b:[7,4.6],v_house_c:[4.8,4.6],v_house_tall:[6,5],v_kael_house:[7,4.8],v_gate:[11,2,5.6],v_stall_a:[2.6,1.1],v_stall_b:[2.6,1.1],v_well:[1.9,1.9],v_landmark:[2.2,2.2],v_cart:[2.6,1.2],v_fence:[2,.3],v_lamp:[.3,.3],v_gallows:[4,1.6],v_relic_column:[1.1,1.1],v_cellar:[1.9,1.6],v_board:[1.6,.3]};
+export const SIZE={v_house_a:[6,4.8],v_house_b:[7,4.6],v_house_c:[4.8,4.6],v_house_tall:[6,5],v_kael_house:[7,4.8],v_gate:[11,2,5.6],v_stall_a:[2.6,1.1],v_stall_b:[2.6,1.1],v_well:[1.9,1.9],v_landmark:[2.2,2.2],v_cart:[2.6,1.2],v_rack:[2.1,.6],v_pell:[.8,.8],v_woodpile:[3,.8],v_barrels:[1.6,.9],v_bench:[1.8,.5],v_hay:[1.9,.7],v_fence:[2,.3],v_lamp:[.3,.3],v_gallows:[4,1.6],v_relic_column:[1.1,1.1],v_cellar:[1.9,1.6],v_board:[1.6,.3]};
 export const TOWN=[-43,-33,32.6,20.5]; // the town wall
 const EDGE=.9; // how far past the paving a body can still step
 const line=(x,z,[a,b],[c,d])=>{const u=c-a,v=d-b,t=cl(((x-a)*u+(z-b)*v)/(u*u+v*v||1));return Math.hypot(x-a-u*t,z-b-v*t)};

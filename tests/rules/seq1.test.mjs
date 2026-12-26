@@ -86,6 +86,6 @@ test('seq1: striking one waiting enemy wakes all of them, and they fight back', 
   }
 });
 test('seq1: everything that blocks the way has a shape to see', async () => {
-  const { shapes } = await import('../../src/village/shapes.js'), made = shapes();
+  const { shapes, unpack } = await import('../../src/village/shapes.js'), made = { ...shapes(), ...unpack(JSON.parse(fs.readFileSync(new URL('../../assets/chapter1/yard.json', import.meta.url)))) };
   for (const o of [...J.buildings, ...J.props]) if (o.asset !== 'v_lamp') assert.ok(made[o.asset], o.asset);
 });
