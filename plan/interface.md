@@ -42,6 +42,23 @@ Attack, Roll and the stick stay exactly where they are today. Flask moves outwar
 
 A panel from the bottom over a darkened game, which pauses in solo play. Equipped things first, then the rest, in rows 52 high. Tapping an item shows what gets better or worse, in words and arrows, not colour alone. "Use this" and "Close" sit at the thumbs.
 
+## Sequence 1: getting your gear
+
+**Proposal, mockups only.** The panel is drawn over the running village, in daylight with the current characters: [412x915](../media/interface/gear/phone-412.jpg), [360x740](../media/interface/gear/phone-360.jpg). This first lesson is smaller than the full bag above.
+
+| Step | The player sees | The player does |
+| --- | --- | --- |
+| 1 | At home, one button: "Take gear" | One tap takes all three items |
+| 2 | Bag appears for the first time, top right, glowing, with "3". "New gear is in your bag. Open it." | Taps Bag |
+| 3 | Three empty slots, three items. The next one glows | Taps each item. One tap equips, no second confirm |
+| 4 | Filled slots and the two friends wearing the gear | Taps Close |
+
+- Three slots (weapon, shield, armour), as in Story's item list. No flask row, tabs or numbers in this lesson.
+- Any order works; the glow moves to the next item. Close stays dim until all three are on. The game is paused.
+- The bag is a short bottom panel, so both friends stay in view on 360x740.
+- Keyboard: B opens, arrows move, E equips. Gamepad: Menu opens, D-pad moves, A equips.
+- Needed from Combat: `items()`, `equipped()`, `equip(id)`. Ids from Story: `road_sword`, `iron_rim_shield`, `padded_coat`.
+
 ## Dialogue
 
 The fight buttons go away. The text box waits for a tap, so nobody has to read against a clock. Two choices, each 56 high and full width, sit at the thumbs, and the characters stay visible above. Limits follow Story's `content/check.mjs`.
