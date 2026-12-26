@@ -1,0 +1,161 @@
+/// The ground: shading masks, the terrain mesh, grass, flowers (the `masks` and `ground` half of src/game.js).
+namespace ashen;
+
+const MW: u64 = 1120
+const MH: u64 = 880
+
+/// the lava edge of another region; game.js runs it in the village too
+fn lava_edge(x: f64, z: f64) -> f64 {
+    let centre = 8.05 + 0.5 * sin((x - 39.0) * 0.32)
+    let noise = vn(x * 1.27 * 1.1 + 3.0, z * 1.27 * 1.1) - 0.5
+    maxf(maxf(abs(z - centre) - 1.25 - 0.2 * sin((x - 39.0) * 1.1), (28.2 - x) * 0.8), (x - 56.5) * 0.8) + noise * 0.55
+}
+
+fn path_mask(pd: [f32], x: f64, z: f64) -> f64 { 1.0 - ss(0.75, 1.75, pdist(pd, x, z) + (vn(x * 1.6, z * 1.6) - 0.5) * 0.5) }
+
+/// red: paving, green: ember, blue: soft shadow under things
+fn masks(pd: [f32], ao_spots: [[f64; 4]], mut d: [u8]) {
+    let ao = Vec.filled<f32>(MW * MH, 1.0f32)
+    for n: u64 in 0..ao_spots.len() {
+        let x = ao_spots[n][0]
+        let z = ao_spots[n][1]
+        let r = ao_spots[n][2] * 1.25
+        let wt = ao_spots[n][3]
+        let i0 = maxf(0.0, (x - r - WX0) * 8.0).to_u64()
+        let i1 = std.num.min(MW - 1, maxf(0.0, (x + r - WX0) * 8.0).to_u64())
+        let j0 = maxf(0.0, (z - r * 0.8 - WZ0) * 8.0).to_u64()
+        let j1 = std.num.min(MH - 1, maxf(0.0, (z + r * 0.8 - WZ0) * 8.0).to_u64())
+        for j: u64 in j0..j1 + 1 {
+            for i: u64 in i0..i1 + 1 {
+                let dist = hypot(WX0 + (i.to_f64() + 0.5) / 8.0 - x, (WZ0 + (j.to_f64() + 0.5) / 8.0 - z) * 1.25) / r
+                if dist < 1.0 {
+                    ao[j * MW + i] = (ao[j * MW + i].to_f64() * (1.0 - (1.0 - ss(0.2, 1.0, dist)) * 0.55 * wt)).to_f32()
+                }
+            }
+        }
+    }
+    for j: u64 in 0..MH {
+        for i: u64 in 0..MW {
+            let x = WX0 + (i.to_f64() + 0.5) / 8.0
+            let z = WZ0 + (j.to_f64() + 0.5) / 8.0
+            let k = j * MW + i
+            let p: f64 = 0.0
+            let g: f64 = 0.0
+            if abs(x) < 60.0 && z > -58.0 {
+                p = path_mask(pd, x, z)
+                if x > 24.0 && z < 20.0 && z > 3.0 && z < 13.0 { g = (1.0 - ss(-0.1, 0.5, lava_edge(x, z))) * 0.9 }
+            }
+            d[k * 4] = (p * 255.0).to_i32().to_u8()
+            d[k * 4 + 1] = (g * 255.0).to_i32().to_u8()
+            d[k * 4 + 2] = (ao[k].to_f64() * 255.0).to_i32().to_u8()
+            d[k * 4 + 3] = 255
+        }
+    }
+}
+
+/// designed light over the ground, 2 points a metre (the region colours stay empty in the village)
+fn light_map(pd: [f32], glow: [[f64; 4]], mut out: [u8]) {
+    let bw: u64 = 280
+    let bh: u64 = 220
+    for j: u64 in 0..bh {
+        for i: u64 in 0..bw {
+            let x = WX0 + (i.to_f64() + 0.5) / 2.0
+            let z = WZ0 + (j.to_f64() + 0.5) / 2.0
+            let a = (1.0 - ss(1.0, 6.6, pdist(pd, x, z))) * 0.95
+            for n: u64 in 0..glow.len() {
+                let r = glow[n][2]
+                a = maxf(a, glow[n][3] * (1.0 - ss(r * 0.25, r, hypot((glow[n][0] - x) * 0.72, glow[n][1] - z))))
+            }
+            let k = (j * bw + i) * 4
+            out[k] = 0
+            out[k + 1] = 0
+            out[k + 2] = 0
+            out[k + 3] = (a * 255.0).to_i32().to_u8()
+        }
+    }
+}
+
+fn texel(x: f64, z: f64) -> u64 {
+    let i = cl(floor((x - WX0) * 8.0), 0.0, 1119.0).to_u64()
+    let j = cl(floor((z - WZ0) * 8.0), 0.0, 879.0).to_u64()
+    j * MW + i
+}
+
+/// how thickly grass grows: not on paving, not on embers
+fn density(d: [u8], x: f64, z: f64) -> f64 {
+    let k = texel(x, z) * 4
+    let p = d[k].to_f64() / 255.0
+    let g = d[k + 1].to_f64() / 255.0
+    (1.0 - ss(0.16, 0.55, p + (vn(x * 2.0, z * 2.0) - 0.5) * 0.5)) * (1.0 - ss(0.35, 0.85, g))
+}
+
+/// a tuft or a flower: place, turn, size, kind, spare, shade
+struct Plant { v: [f32; 8], key: u64 }
+
+fn grass(mut g: Rng, tg: [f32], d: [u8], low: bool, mut tufts: Vec<Plant>, mut flowers: Vec<Plant>) {
+    let per: u64 = if low { 18 } else { 41 }
+    for i: u64 in 0..116 * 84 * per {
+        let x = -58.0 + g.next() * 116.0
+        let z = -57.0 + g.next() * 84.0
+        if g.next() > density(d, x, z) { continue }
+        let a0 = d[texel(x, z) * 4 + 2].to_f64() / 255.0
+        let n = vn(x * 0.5 + 3.0, z * 0.5)
+        let c = cl1((vn(x * 1.1 + 9.0, z * 1.4) * 0.6 + vn(x * 0.5 + 2.0, z * 0.6 + 5.0) * 0.55 - 0.30) * 2.1)
+        let s = (0.26 + g.next() * 0.14 + ss(0.45, 0.85, n) * 0.22) * (0.62 + 0.72 * c) * (if low { 1.15 } else { 1.0 })
+        if a0 < 0.75 { s *= 1.2 }
+        let y = bil(tg, x, z)
+        let turn = g.next() * 6.283
+        let kind = g.next()
+        let key = g.seed.to_u64()
+        let v: [f32; 8] = [x.to_f32(), (y - 0.02).to_f32(), z.to_f32(), turn.to_f32(), s.to_f32(), kind.to_f32(), 0.0f32, (0.35 + 0.65 * a0).to_f32()]
+        tufts.push(Plant { v: v, key: key })
+        if g.next() < 0.028 && c > 0.35 {
+            let a = g.next()
+            let b = g.next()
+            let colour = floor(a * b * 3.0)
+            let phase = g.next()
+            let f: [f32; 8] = [x.to_f32(), y.to_f32(), z.to_f32(), 0.0f32, (s * 1.05 + 0.05).to_f32(), colour.to_f32(), phase.to_f32(), 0.0f32]
+            flowers.push(Plant { v: f, key: 0 })
+        }
+    }
+    // the river and lake of the other map place reeds here; the village has neither, but the draws are spent
+    let draws: u64 = if low { 900 * 4 + 1500 * 2 } else { 1900 * 4 + 3200 * 2 }
+    for i: u64 in 0..draws { let _r = g.next() }
+}
+
+/// one tuft of grass blades: position (side, height, lean) then where the blade stands (x, z, turn, length)
+fn blades(mut g: Rng, low: bool, mut v: [f32], mut ix: [u32]) -> (u64, u64) {
+    let count: u64 = if low { 6 } else { 7 }
+    let m: u64 = if low { 3 } else { 4 }
+    let ts: [f64; 4] = if low { [0.0, 0.38, 0.74, 0.0] } else { [0.0, 0.28, 0.55, 0.8] }
+    let nv: u64 = 0
+    let ni: u64 = 0
+    for b: u64 in 0..count {
+        let o = nv.to_u32()
+        let a = g.next() * 6.283
+        let r = 0.17 * sqrt((b.to_f64() + 0.5) / count.to_f64())
+        let bx = cos(b.to_f64() * 2.4) * r
+        let bz = sin(b.to_f64() * 2.4) * r
+        let len = 0.62 + g.next() * 0.5
+        let lean = 0.35 + g.next() * 0.75
+        for i: u64 in 0..m * 2 + 1 {
+            let t: f64 = if i == m * 2 { 1.0 } else { ts[i / 2] }
+            let side: f64 = if i == m * 2 { 0.0 } else if i % 2 == 0 { -1.0 } else { 1.0 }
+            let row: [f64; 7] = [side, t, lean, bx, bz, a, len]
+            for c: u64 in 0..7 { v[nv * 7 + c] = row[c].to_f32() }
+            nv += 1
+        }
+        for i: u64 in 0..m - 1 {
+            let q = o + i.to_u32() * 2
+            let tri: [u32; 6] = [q, q + 1, q + 3, q, q + 3, q + 2]
+            for c: u64 in 0..6 { ix[ni + c] = tri[c] }
+            ni += 6
+        }
+        let last = o + m.to_u32() * 2
+        ix[ni] = last - 2
+        ix[ni + 1] = last - 1
+        ix[ni + 2] = last
+        ni += 3
+    }
+    (nv, ni)
+}

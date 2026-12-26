@@ -1,0 +1,50 @@
+/// Numbers the game is built on, matched to the JavaScript original bit for bit where it matters.
+namespace ashen;
+
+fn cl(x: f64, a: f64, b: f64) -> f64 { std.num.max(a, std.num.min(b, x)) }
+fn cl1(x: f64) -> f64 { cl(x, 0.0, 1.0) }
+fn mix(a: f64, b: f64, t: f64) -> f64 { a + (b - a) * t }
+fn ss(a: f64, b: f64, x: f64) -> f64 {
+    let t = cl1((x - a) / (b - a))
+    t * t * (3.0 - 2.0 * t)
+}
+fn abs(v: f64) -> f64 { std.f64.abs(v) }
+fn maxf(a: f64, b: f64) -> f64 { std.num.max(a, b) }
+fn minf(a: f64, b: f64) -> f64 { std.num.min(a, b) }
+fn floor(v: f64) -> f64 { std.f64.floor(v) }
+/// JavaScript's Math.round: halves go up
+fn jsround(v: f64) -> f64 { std.f64.floor(v + 0.5) }
+fn sin(v: f64) -> f64 { std.f64.sin(v) }
+fn cos(v: f64) -> f64 { std.f64.cos(v) }
+fn sqrt(v: f64) -> f64 { std.f64.sqrt(v) }
+fn hypot(a: f64, b: f64) -> f64 { sqrt(a * a + b * b) }
+fn hypot3(a: f64, b: f64, c: f64) -> f64 { sqrt(a * a + b * b + c * c) }
+
+/// the value noise hash of src/land.js
+@overflow(wrap)
+fn hh(x: i64, y: i64) -> f64 {
+    let n = (x * 374761393 + y * 668265263).to_u32()
+    let m = (n ^ (n >> 13)) * 1274126177u32
+    (m ^ (m >> 16)).to_f64() / 4294967296.0
+}
+
+fn vn(x: f64, y: f64) -> f64 {
+    let fx = floor(x)
+    let fy = floor(y)
+    let ix = fx.to_i64()
+    let iy = fy.to_i64()
+    let f = x - fx
+    let g = y - fy
+    f = f * f * (3.0 - 2.0 * f)
+    g = g * g * (3.0 - 2.0 * g)
+    mix(mix(hh(ix, iy), hh(ix + 1, iy), f), mix(hh(ix, iy + 1), hh(ix + 1, iy + 1), f), g)
+}
+
+/// the game's repeatable random numbers
+struct Rng { seed: i64 }
+fn Rng.next(mut r: Rng) -> f64 {
+    r.seed = (r.seed * 16807) % 2147483647
+    r.seed.to_f64() / 2147483647.0
+}
+/// a random offset, `a` wide, centred on zero
+fn Rng.j(mut r: Rng, a: f64) -> f64 { (r.next() - 0.5) * a }

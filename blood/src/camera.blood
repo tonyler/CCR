@@ -29,3 +29,17 @@ pub fn camera(x: f32, y: f32, z: f32, yaw: f32, dist: f32, pitch: f32, aspect: f
         out[col * 4 + 3] = -vz
     }
 }
+
+/// Stage 1 camera pose. The browser only applies this pose to its WebGL camera.
+/// The centre is the game's fixed scene view point; later stages will feed in moving coordinates.
+@export("a_camera_pose")
+pub fn camera_pose(x: f32, y: f32, z: f32, dist: f32, pitch: f32, mut out: [f32]) {
+    if out.len() < 6 { return }
+    let (sp, cp) = std.f32.sin_cos(pitch)
+    out[0] = x
+    out[1] = y + 0.7f32 + sp * dist
+    out[2] = z + cp * dist
+    out[3] = x
+    out[4] = y + 0.7f32
+    out[5] = z
+}

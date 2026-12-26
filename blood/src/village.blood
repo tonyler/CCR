@@ -1,0 +1,536 @@
+/// The things Varnholde is built from: a port of src/village/shapes.js. The order of random draws matters.
+namespace ashen;
+
+const STONE: u8 = 0
+const PLASTER: u8 = 1
+const WOOD: u8 = 2
+const BARK: u8 = 3
+const MOSS: u8 = 6
+const SLATE: u8 = 7
+const IRON: u8 = 8
+const LIT: u8 = 10
+const CLOTH: u8 = 11
+const BONE: u8 = 12
+const PI: f64 = 3.141592653589793
+
+struct House { roof: u8 = 7, pitch: f64 = 0.95, door: f64 = 0.0, chim: f64 = 1.0, side: f64 = 0.0, tint: f64 = 0.5 }
+
+/// a ring of thorn over the door keeps things out. The soldiers tear it down, half of it stays on the nail
+fn ring(mut o: Shape, mut g: Rng, door: f64, depth0: f64, n: u64) {
+    let x = door + 0.86
+    let y: f64 = 2.5
+    let z = depth0 / 2.0 + 0.14
+    o.bx(mut g, x, y + 0.3, z, 0.07, 0.07, 0.1, IRON, B {})
+    for i: u64 in 0..n {
+        let a = 1.57 + i.to_f64() * PI / 5.0
+        let lean = a + 1.57 + g.j(0.2)
+        o.bx(mut g, x + cos(a) * 0.2, y + sin(a) * 0.2, z, 0.15, 0.055, 0.06, BARK, t: 0.9, rz: lean)
+        o.bx(mut g, x + cos(a) * 0.28, y + sin(a) * 0.28, z + 0.02, 0.1, 0.03, 0.03, BARK, t: 0.6, rz: a + 0.5)
+    }
+    if n > 9 {
+        o.bx(mut g, x - 0.05, y - 0.34, z + 0.02, 0.05, 0.32, 0.02, CLOTH, B {})
+        o.bx(mut g, x + 0.06, y - 0.3, z + 0.02, 0.05, 0.24, 0.02, CLOTH, B {})
+    }
+}
+
+/// a house: floors [width, depth, height], then a roof; `lit` and `shut` are its windows
+fn house(mut s: Shape, mut lit: Shape, mut shut: Shape, mut g: Rng, floors: [[f64; 3]], h_: House) {
+    let y: f64 = 0.0
+    let sides: [f64; 2] = [-1.0, 1.0]
+    let w0 = floors[0][0]
+    let d0 = floors[0][1]
+    s.bx(mut g, 0.0, -0.05, 0.0, w0 + 0.24, 1.3, d0 + 0.24, STONE, t: 0.35, low: 0.5)
+    y = 0.6
+    for n: u64 in 0..floors.len() {
+        let w = floors[n][0]
+        let d = floors[n][1]
+        let h = floors[n][2]
+        let up = n > 0
+        s.bx(mut g, 0.0, y + h / 2.0, 0.0, w, h, d, PLASTER, t: h_.tint, ao: 0.62, low: if up { 1.0 } else { 0.75 })
+        let z = d / 2.0
+        for ei: u64 in 0..2 {
+            let e = sides[ei]
+            for qi: u64 in 0..2 {
+                let q = sides[qi]
+                s.bx(mut g, q * (w / 2.0 - 0.06), y + h / 2.0, e * (z - 0.05), 0.24, h, 0.22, WOOD, t: 0.25, ao: 0.9)
+            }
+            s.bx(mut g, 0.0, y + h - 0.07, e * (z + 0.01), w + 0.1, 0.2, 0.16, WOOD, t: 0.28)
+            s.bx(mut g, 0.0, y + 0.08, e * (z + 0.01), w + 0.1, 0.2, 0.16, WOOD, t: 0.22)
+            s.bx(mut g, e * (w / 2.0 + 0.01), y + h - 0.07, 0.0, 0.14, 0.2, d, WOOD, t: 0.25)
+            s.bx(mut g, e * (w / 2.0 + 0.01), y + h / 2.0, 0.0, 0.12, h, 0.2, WOOD, t: 0.22)
+        }
+        if up {
+            let joists = jsround(w / 0.8)
+            for i: u64 in 0..joists.to_u64() {
+                s.bx(mut g, -w / 2.0 + 0.3 + i.to_f64() * (w - 0.6) / (joists - 1.0), y - 0.08, z + 0.02, 0.13, 0.16, 0.3, WOOD, t: 0.2, ao: 0.8)
+            }
+        }
+        let nw: u64 = if w > 5.5 { 3 } else { 2 }
+        for i: u64 in 0..nw {
+            let x = (i.to_f64() - (nw.to_f64() - 1.0) / 2.0) * (w / nw.to_f64()) * 0.98
+            if !up && abs(x - h_.door) < 0.95 { continue }
+            let ww: f64 = 0.74
+            let wh: f64 = if up { 0.95 } else { 1.0 }
+            let wy = y + h * 0.53
+            for qi: u64 in 0..2 {
+                let q = sides[qi]
+                s.bx(mut g, x + q * (ww / 2.0 + 0.06), wy, z + 0.05, 0.12, wh + 0.24, 0.16, WOOD, t: 0.2)
+            }
+            s.bx(mut g, x, wy + wh / 2.0 + 0.07, z + 0.07, ww + 0.34, 0.13, 0.22, WOOD, t: 0.32)
+            s.bx(mut g, x, wy - wh / 2.0 - 0.07, z + 0.09, ww + 0.34, 0.12, 0.28, WOOD, t: 0.4)
+            lit.bx(mut g, x, wy, z + 0.012, ww, wh, 0.04, LIT, B {})
+            lit.bx(mut g, x, wy, z + 0.05, 0.05, wh, 0.04, WOOD, t: 0.1)
+            lit.bx(mut g, x, wy + 0.08, z + 0.05, ww, 0.05, 0.04, WOOD, t: 0.1)
+            for qi: u64 in 0..2 {
+                let q = sides[qi]
+                lit.bx(mut g, x + q * (ww / 2.0 + 0.3), wy, z + 0.09, 0.4, wh, 0.05, WOOD, t: 0.75, ry: q * -0.25)
+                shut.bx(mut g, x + q * ww / 4.0, wy, z + 0.07, ww / 2.0 - 0.02, wh, 0.06, WOOD, t: 0.55)
+                shut.bx(mut g, x + q * ww / 4.0, wy + wh * 0.28, z + 0.11, ww / 2.0 - 0.04, 0.07, 0.04, IRON, B {})
+            }
+        }
+        // slanted beams between the windows
+        if up || w > 5.5 {
+            for qi: u64 in 0..2 {
+                let q = sides[qi]
+                s.bx(mut g, q * (w / 2.0 - 0.36), y + h * 0.5, z, 0.14, h * 0.92, 0.1, WOOD, t: 0.25, rz: q * 0.32)
+            }
+        }
+        if !up {
+            let door = h_.door
+            s.bx(mut g, door, y + 0.94, z + 0.01, 1.12, 2.0, 0.14, WOOD, t: 0.12)
+            s.bx(mut g, door, y + 0.9, z + 0.06, 0.9, 1.82, 0.1, WOOD, t: 0.62)
+            s.bx(mut g, door, y + 0.45, z + 0.13, 0.8, 0.07, 0.03, IRON, B {})
+            s.bx(mut g, door, y + 1.35, z + 0.13, 0.8, 0.07, 0.03, IRON, B {})
+            s.bx(mut g, door, -0.02 + 0.35, z + 0.45, 1.5, 0.3, 0.7, STONE, t: 0.6)
+            s.bx(mut g, door, 0.1, z + 0.85, 1.8, 0.3, 0.6, STONE, t: 0.5)
+            s.bx(mut g, door, y + 2.12, z + 0.32, 1.6, 0.1, 0.8, WOOD, t: 0.35, rx: 0.35)
+        }
+        y += h
+    }
+    ring(mut lit, mut g, h_.door, d0, 10)
+    ring(mut shut, mut g, h_.door, d0, 4)
+    let top = floors.len() - 1
+    let w = floors[top][0]
+    let d = floors[top][1]
+    let ww = w / 2.0 + 0.32
+    let dd = d / 2.0 + 0.42
+    let r = dd * h_.pitch
+    let a = std.f64.atan2(r, dd)
+    let len = hypot(r, dd)
+    let pitch = h_.pitch
+    // gable walls, then the roof in overlapping rows of loose pieces
+    for ei: u64 in 0..2 {
+        let e = sides[ei]
+        let px = e * (w / 2.0 - 0.02)
+        let p0: [f64; 3] = [px, y - 0.05, d / 2.0]
+        let p1: [f64; 3] = [px, y - 0.05, -d / 2.0]
+        let p2: [f64; 3] = [px, y + d / 2.0 * pitch, 0.0]
+        let tri: [[f64; 3]; 4] = if e > 0.0 { [p0, p1, p2, p2] } else { [p1, p0, p2, p2] }
+        let ao: [f64; 4] = [0.7; 4]
+        s.face(tri, 3, PLASTER, h_.tint, ao)
+        for qi: u64 in 0..2 {
+            let q = sides[qi]
+            s.bx(mut g, e * (ww - 0.02), y - 0.42 * pitch + r / 2.0 + 0.06, q * dd / 2.0, 0.14, 0.24, len + 0.1, WOOD, t: 0.22, rx: q * a)
+        }
+    }
+    let straw = h_.roof == BARK
+    for qi: u64 in 0..2 {
+        let q = sides[qi]
+        for i: u64 in 0..6 {
+            let k = (i.to_f64() + 0.5) / 6.0
+            let m: f64 = if straw { 3.0 } else { jsround(w / 0.75) }
+            let c = 2.0 * ww / m
+            for u: u64 in 0..m.to_u64() {
+                let py = y - 0.42 * pitch + r * k + 0.1 + g.j(0.035)
+                let tint = if straw { 0.8 + g.j(0.3) } else { 0.35 + g.j(0.5) }
+                let rx = q * (a - 0.09) + g.j(0.03)
+                let rz = g.j(0.02)
+                s.bx(mut g, -ww + (u.to_f64() + 0.5) * c, py, q * dd * (1.0 - k), c - (if straw { -0.05 } else { 0.03 }), if straw { 0.24 } else { 0.10 }, len / 6.0 * 1.28, h_.roof, t: tint, rx: rx, rz: rz, ao: 1.0, low: 0.8)
+            }
+        }
+    }
+    s.bx(mut g, 0.0, y - 0.42 * pitch + r + 0.14, 0.0, 2.0 * ww + 0.06, 0.2, 0.3, if h_.roof == SLATE { STONE } else { WOOD }, t: 0.4)
+    if h_.chim != 0.0 {
+        let cx = w * 0.27 * h_.chim
+        let cy = y + r * 0.55
+        s.bx(mut g, cx, cy, -d * 0.16, 0.75, r * 1.25 + 0.7, 0.7, STONE, t: 0.45)
+        s.bx(mut g, cx, cy + r * 0.62 + 0.38, -d * 0.16, 0.92, 0.16, 0.86, STONE, t: 0.7)
+    }
+    // scrap iron patched on where the slates are gone
+    if h_.side != 0.0 {
+        let side = h_.side
+        s.bx(mut g, side * w * 0.22, y - 0.42 * pitch + r * 0.42 + 0.2, dd * 0.58, 1.15, 0.04, 0.9, IRON, rx: a, rz: 0.06)
+        s.bx(mut g, side * (w / 2.0 + 0.4), 1.1, -0.3, 0.62, 1.0, 1.3, WOOD, t: 0.4)
+        s.bx(mut g, side * (w / 2.0 + 0.35), 0.4, 1.0, 0.7, 0.55, 0.6, WOOD, t: 0.6, ry: 0.3)
+    }
+}
+
+fn wheel(mut s: Shape, mut g: Rng, x: f64, y: f64, z: f64, r: f64) {
+    for i: u64 in 0..8 {
+        let a = i.to_f64() * PI / 4.0
+        s.bx(mut g, x + cos(a) * r, y + sin(a) * r, z, 0.13, r * 0.84, 0.1, WOOD, rz: a, t: 0.3)
+        if i < 4 { s.bx(mut g, x, y, z, 0.07, r * 2.0, 0.05, WOOD, rz: a, t: 0.45) }
+    }
+}
+
+fn stall(mut s: Shape, mut g: Rng, k: u64) {
+    let xs: [f64; 2] = [-1.15, 1.15]
+    let zs: [f64; 2] = [-0.45, 0.5]
+    for a: u64 in 0..2 {
+        for b: u64 in 0..2 {
+            let lean = g.j(0.05)
+            s.bx(mut g, xs[a], 1.15, zs[b], 0.1, 2.4 - zs[b] * 0.3, 0.1, WOOD, t: 0.4, rz: lean)
+        }
+    }
+    s.bx(mut g, 0.0, 0.86, 0.1, 2.5, 0.09, 1.05, WOOD, t: 0.7)
+    s.bx(mut g, 0.0, 0.45, 0.55, 2.3, 0.7, 0.06, WOOD, t: 0.45, low: 0.5)
+    for i: u64 in 0..7 {
+        let rx = 0.24 + g.j(0.03)
+        s.bx(mut g, -1.14 + i.to_f64() * 0.38, 2.28, 0.12, 0.37, 0.05, 1.6, if (i + k) % 2 == 1 { CLOTH } else { BONE }, rx: rx)
+    }
+    for i: u64 in 0..7 {
+        let hh_ = 0.22 + g.j(0.08)
+        s.bx(mut g, -1.14 + i.to_f64() * 0.38, 2.0, 0.9, 0.36, hh_, 0.03, if (i + k) % 2 == 1 { CLOTH } else { BONE }, B {})
+    }
+    for i: u64 in 0..5 {
+        let x = -0.95 + i.to_f64() * 0.47
+        if k == 1 {
+            let pz = 0.2 + g.j(0.2)
+            let ry = g.j(0.4)
+            s.bx(mut g, x, 1.02, pz, 0.34, 0.26, 0.4, WOOD, t: 0.8, ry: ry)
+        } else {
+            s.bx(mut g, x, 1.0, 0.15, 0.4, 0.18, 0.5, WOOD, t: 0.35)
+            for q: u64 in 0..5 {
+                let px = x + g.j(0.26)
+                let pz = 0.15 + g.j(0.3)
+                let ry = g.j(3.0)
+                let rx = g.j(1.0)
+                s.bx(mut g, px, 1.12, pz, 0.13, 0.13, 0.13, if q % 2 == 1 { CLOTH } else { BONE }, ry: ry, rx: rx)
+            }
+        }
+    }
+    s.bx(mut g, 1.5, 0.35, 0.3, 0.6, 0.7, 0.6, WOOD, t: 0.6, ry: 0.3, low: 0.5)
+}
+
+fn wall_shape(mut s: Shape, mut g: Rng) {
+    for i: u64 in 0..4 {
+        for k: u64 in 0..3 {
+            let dp = 0.95 + g.j(0.08)
+            let t = 0.45 + g.j(0.4)
+            s.bx(mut g, -2.25 + i.to_f64() * 1.5, 0.35 + k.to_f64() * 0.95, 0.0, 1.53, 1.0, dp, STONE, t: t, low: if k > 0 { 1.0 } else { 0.5 })
+        }
+    }
+    for i: u64 in 0..4 {
+        let t = 0.4 + g.j(0.4)
+        s.bx(mut g, -2.2 + i.to_f64() * 1.5, 3.15, 0.12, 0.75, 0.6, 0.7, STONE, t: t)
+    }
+}
+
+fn gate(mut s: Shape, mut g: Rng) {
+    let sides: [f64; 2] = [-1.0, 1.0]
+    let es: [f64; 3] = [-0.85, 0.0, 0.85]
+    for qi: u64 in 0..2 {
+        let q = sides[qi]
+        for k: u64 in 0..5 {
+            let wd = 2.5 - k.to_f64() * 0.05 + g.j(0.06)
+            let t = 0.45 + g.j(0.3)
+            s.bx(mut g, q * 4.1, 0.4 + k.to_f64() * 1.05, 0.0, wd, 1.1, 2.1 - k.to_f64() * 0.04, STONE, t: t, low: if k > 0 { 1.0 } else { 0.5 })
+        }
+        for e: u64 in 0..3 { s.bx(mut g, q * 4.1 + es[e], 5.75, 0.75, 0.55, 0.6, 0.5, STONE, B {}) }
+        s.bx(mut g, q * 2.95, 2.1, 0.4, 0.18, 3.9, 1.5, WOOD, t: 0.35, ry: q * 0.5)
+        s.bx(mut g, q * 4.1, 3.0, 1.12, 0.8, 1.7, 0.04, CLOTH, B {})
+    }
+    for i: u64 in 0..7 {
+        let t = 0.45 + g.j(0.4)
+        s.bx(mut g, -2.4 + i.to_f64() * 0.8, 4.55, 0.0, 0.82, 0.75, 1.6, STONE, t: t)
+    }
+    s.bx(mut g, 0.0, 4.0, 0.0, 6.0, 0.3, 1.3, WOOD, t: 0.3)
+}
+
+fn well(mut s: Shape, mut g: Rng) {
+    let sides: [f64; 2] = [-1.0, 1.0]
+    for i: u64 in 0..12 {
+        for k: u64 in 0..2 {
+            let a = (i.to_f64() + k.to_f64() * 0.5) * PI / 6.0
+            let t = 0.5 + g.j(0.4)
+            s.bx(mut g, cos(a) * 0.85, 0.22 + k.to_f64() * 0.42, sin(a) * 0.85, 0.32, 0.42, 0.44, STONE, ry: -a, t: t, low: if k > 0 { 1.0 } else { 0.5 })
+        }
+    }
+    s.bx(mut g, 0.0, 0.45, 0.0, 1.4, 0.05, 1.4, IRON, B {})
+    for qi: u64 in 0..2 {
+        let q = sides[qi]
+        s.bx(mut g, q * 0.95, 1.4, 0.0, 0.14, 2.2, 0.14, WOOD, t: 0.4)
+        for i: u64 in 0..4 {
+            let t = 0.4 + g.j(0.3)
+            s.bx(mut g, -1.05 + i.to_f64() * 0.7, 2.75, q * 0.4, 0.72, 0.07, 1.0, WOOD, t: t, rx: q * 0.7)
+        }
+    }
+    s.bx(mut g, 0.0, 2.05, 0.0, 1.9, 0.12, 0.12, WOOD, B {})
+    s.bx(mut g, 0.1, 1.55, 0.0, 0.03, 0.9, 0.03, BONE, B {})
+    s.bx(mut g, 0.1, 1.05, 0.0, 0.3, 0.32, 0.3, WOOD, t: 0.8)
+}
+
+fn landmark(mut s: Shape, mut g: Rng) {
+    for i: u64 in 0..3 {
+        let f = i.to_f64()
+        let t = 0.4 + g.j(0.3)
+        s.bx(mut g, 0.0, 0.12 + f * 0.24, 0.0, 2.5 - f * 0.5, 0.26, 2.5 - f * 0.5, STONE, t: t, low: if i > 0 { 1.0 } else { 0.6 })
+    }
+    for i: u64 in 0..8 {
+        let rows: u64 = if i > 3 { 4 } else { 5 }
+        for k: u64 in 0..rows {
+            let a = i.to_f64() * PI / 4.0
+            let t = 0.75 + g.j(0.15)
+            s.bx(mut g, cos(a) * 0.34, 1.05 + k.to_f64() * 0.62, sin(a) * 0.34, 0.3, 0.62, 0.3, STONE, ry: -a, t: t)
+        }
+    }
+    s.bx(mut g, 0.35, 3.5, 0.2, 0.7, 0.35, 0.8, STONE, rz: 0.4, t: 0.8)
+    for i: u64 in 0..5 {
+        let hh_ = 0.5 + g.j(0.3)
+        s.bx(mut g, -0.5 + i.to_f64() * 0.25, 1.6, 0.72, 0.03, hh_, 0.03, CLOTH, B {})
+    }
+}
+
+fn cart(mut s: Shape, mut g: Rng) {
+    let sides: [f64; 2] = [-1.0, 1.0]
+    s.bx(mut g, 0.0, 0.8, 0.0, 2.0, 0.1, 1.05, WOOD, t: 0.55)
+    for qi: u64 in 0..2 {
+        let q = sides[qi]
+        s.bx(mut g, 0.0, 1.02, q * 0.52, 2.0, 0.36, 0.06, WOOD, t: 0.45)
+        wheel(mut s, mut g, 0.1, 0.5, q * 0.62, 0.5)
+        s.bx(mut g, 1.5, 0.72, q * 0.4, 1.3, 0.08, 0.08, WOOD, rz: -0.12)
+    }
+    for i: u64 in 0..7 {
+        let py = 1.05 + g.j(0.15)
+        let pz = g.j(0.4)
+        let ry = g.j(2.0)
+        let rz = g.j(0.5)
+        s.bx(mut g, -0.75 + i.to_f64() * 0.25, py, pz, 0.45, 0.35, 0.5, if i % 3 != 0 { BARK } else { BONE }, t: 0.7, ry: ry, rz: rz)
+    }
+}
+
+fn fence(mut s: Shape, mut g: Rng) {
+    for i: u64 in 0..6 {
+        let py = 0.5 + g.j(0.1)
+        let pz = g.j(0.03)
+        let t = 0.5 + g.j(0.5)
+        let rz = g.j(0.09)
+        s.bx(mut g, -0.84 + i.to_f64() * 0.335, py, pz, 0.2, 1.1, 0.06, WOOD, t: t, rz: rz, low: 0.5)
+    }
+    let ys: [f64; 2] = [0.35, 0.75]
+    for i: u64 in 0..2 {
+        let rz = g.j(0.03)
+        s.bx(mut g, 0.0, ys[i], -0.05, 2.05, 0.09, 0.06, WOOD, t: 0.35, rz: rz)
+    }
+}
+
+fn gallows(mut s: Shape, mut g: Rng) {
+    let sides: [f64; 2] = [-1.0, 1.0]
+    s.bx(mut g, 0.0, 0.15, 0.0, 4.2, 0.9, 2.4, WOOD, t: 0.4, low: 0.5)
+    for i: u64 in 0..9 {
+        let t = 0.5 + g.j(0.4)
+        s.bx(mut g, -1.9 + i.to_f64() * 0.475, 0.65, 0.0, 0.45, 0.1, 2.5, WOOD, t: t)
+    }
+    for qi: u64 in 0..2 {
+        let q = sides[qi]
+        s.bx(mut g, q * 1.5, 2.2, 0.0, 0.2, 3.2, 0.2, WOOD, t: 0.3)
+        s.bx(mut g, q * 1.15, 3.35, 0.0, 0.14, 1.1, 0.14, WOOD, rz: q * 0.8, t: 0.3)
+    }
+    s.bx(mut g, 0.0, 3.8, 0.0, 3.6, 0.2, 0.2, WOOD, t: 0.35)
+    s.bx(mut g, -0.7, 3.3, 0.0, 0.04, 1.0, 0.04, BONE, B {})
+    s.bx(mut g, 0.7, 3.3, 0.0, 0.04, 1.0, 0.04, BONE, B {})
+}
+
+fn line_y(x: f64) -> f64 { 2.25 + x * x * 0.04 }
+
+fn cloth_point(c: f64, w: f64, h: f64, k: u64, low: bool) -> [f64; 3] {
+    let kf = k.to_f64()
+    let x = c + w * (kf / 6.0 - 0.5) * (if low { 1.1 } else { 1.0 })
+    let y = line_y(x) - (if low { h * (1.0 + 0.2 * sin(kf * 2.0 + c * 5.0)) } else { 0.05 * sin(kf * PI / 6.0) })
+    let z = w * (kf / 6.0 - 0.5) * 0.3 + sin(kf * 2.3 + c * 7.0) * (if low { 0.012 } else { 0.0 }) + (if low { 0.2 } else { 0.0 })
+    let p: [f64; 3] = [x, y, z]
+    p
+}
+
+/// washing on a line between two posts
+fn washing(mut s: Shape, mut g: Rng) {
+    s.bx(mut g, -1.8, 1.2, 0.0, 0.1, 2.5, 0.1, WOOD, t: 0.4)
+    s.bx(mut g, 1.8, 1.2, 0.0, 0.1, 2.5, 0.1, WOOD, t: 0.4)
+    let x: f64 = -1.8
+    while x < 1.7 {
+        s.bx(mut g, x + 0.3, (line_y(x) + line_y(x + 0.6)) / 2.0, 0.0, 0.62, 0.05, 0.05, BONE, rz: (line_y(x + 0.6) - line_y(x)) / 0.6)
+        x += 0.6
+    }
+    let cs: [[f64; 3]; 4] = [[-1.15, 0.7, 0.65], [-0.36, 0.45, 0.5], [0.4, 0.75, 0.8], [1.23, 0.5, 0.5]]
+    let ms: [u8; 4] = [BONE, CLOTH, BONE, BONE]
+    for n: u64 in 0..4 {
+        let c = cs[n][0]
+        let w = cs[n][1]
+        let h = cs[n][2]
+        for i: u64 in 0..6 {
+            let q: [[f64; 3]; 4] = [cloth_point(c, w, h, i, true), cloth_point(c, w, h, i + 1, true), cloth_point(c, w, h, i + 1, false), cloth_point(c, w, h, i, false)]
+            let u = 0.8 + 0.2 * cos(i.to_f64() * 2.3 + c * 7.0)
+            let v = 0.8 + 0.2 * cos((i + 1).to_f64() * 2.3 + c * 7.0)
+            let a: [f64; 4] = [u * 0.65, v * 0.65, v, u]
+            s.face(q, 4, ms[n], 0.5, a)
+            let back: [[f64; 3]; 4] = [[q[1][0], q[1][1], q[1][2] - 0.05], [q[0][0], q[0][1], q[0][2] - 0.05], [q[3][0], q[3][1], q[3][2] - 0.05], [q[2][0], q[2][1], q[2][2] - 0.05]]
+            s.face(back, 4, ms[n], 0.5, a)
+        }
+    }
+}
+
+/// a broken column of the old world: kings with no faces under a crown of leaves
+fn relic(mut s: Shape, mut g: Rng) {
+    s.bx(mut g, 0.0, 0.12, 0.0, 1.1, 0.5, 1.1, STONE, t: 0.35, low: 0.5)
+    s.bx(mut g, 0.0, 0.45, 0.0, 0.9, 0.2, 0.9, STONE, t: 0.6)
+    for i: u64 in 0..8 {
+        let rows: u64 = if i > 5 { 3 } else { 4 }
+        for k: u64 in 0..rows {
+            let a = i.to_f64() * PI / 4.0
+            let t = 0.6 + g.j(0.2)
+            s.bx(mut g, cos(a) * 0.24, 0.8 + k.to_f64() * 0.52, sin(a) * 0.24, 0.25, 0.52, 0.25, STONE, ry: -a, t: t)
+        }
+    }
+    let qs: [f64; 3] = [-0.1, 0.0, 0.1]
+    for i: u64 in 0..4 {
+        let a = i.to_f64() * PI / 2.0 + 0.4
+        let c = cos(a)
+        let n = sin(a)
+        s.bx(mut g, c * 0.4, 1.42, n * 0.4, 0.12, 0.36, 0.26, STONE, ry: -a, t: 0.9)
+        for k: u64 in 0..3 {
+            let q = qs[k]
+            s.bx(mut g, c * 0.44 - n * q, 1.66 + (if q != 0.0 { 0.0 } else { 0.05 }), n * 0.44 + c * q, 0.05, 0.17, 0.08, MOSS, ry: -a, t: 0.8)
+        }
+    }
+    s.bx(mut g, 0.62, 0.2, 0.42, 0.42, 0.36, 0.4, STONE, rz: 0.5, ry: 0.6, t: 0.6)
+}
+
+/// the root cellar by Kael's house
+fn cellar(mut s: Shape, mut g: Rng) {
+    let sides: [f64; 2] = [-1.0, 1.0]
+    for qi: u64 in 0..2 {
+        let t = 0.4 + g.j(0.2)
+        s.bx(mut g, sides[qi] * 0.95, 0.3, 0.0, 0.3, 0.9, 1.8, STONE, t: t, low: 0.5)
+    }
+    s.bx(mut g, 0.0, 0.62, -0.85, 2.1, 0.75, 0.35, STONE, t: 0.5)
+    for i: u64 in 0..6 {
+        let t = 0.4 + g.j(0.5)
+        s.bx(mut g, -0.7 + i.to_f64() * 0.28, 0.58, 0.02, 0.26, 0.08, 1.75, WOOD, t: t, rx: 0.3)
+    }
+    let zs: [f64; 2] = [-0.4, 0.45]
+    for i: u64 in 0..2 { s.bx(mut g, 0.0, 0.64 - zs[i] * 0.3, zs[i], 1.65, 0.06, 0.12, IRON, rx: 0.3) }
+    s.bx(mut g, 0.0, 0.72, 0.1, 0.9, 0.09, 0.11, IRON, rx: 0.3)
+    s.bx(mut g, 0.3, 0.6, 0.32, 0.2, 0.22, 0.08, IRON, rx: 0.3)
+    for i: u64 in 0..15 {
+        let x = -0.75 + g.next() * 1.5
+        let z = -0.75 + g.next() * 1.5
+        let ry = g.next() * 6.0
+        let rx = 0.3 + g.j(0.8)
+        let rz = g.j(0.8)
+        s.bx(mut g, x, 0.70 - z * 0.3, z, 0.17, 0.04, 0.11, MOSS, t: 1.0, ry: ry, rx: rx, rz: rz)
+    }
+}
+
+/// the notice board
+fn board(mut s: Shape, mut g: Rng) {
+    let sides: [f64; 2] = [-1.0, 1.0]
+    for qi: u64 in 0..2 { s.bx(mut g, sides[qi] * 0.7, 1.0, 0.0, 0.13, 2.1, 0.13, WOOD, t: 0.35, low: 0.5) }
+    for i: u64 in 0..4 {
+        let t = 0.4 + g.j(0.4)
+        s.bx(mut g, 0.0, 0.95 + i.to_f64() * 0.27, 0.04, 1.5, 0.25, 0.06, WOOD, t: t)
+    }
+    for qi: u64 in 0..2 { s.bx(mut g, 0.0, 2.12, sides[qi] * 0.17, 1.8, 0.07, 0.42, WOOD, t: 0.3, rx: sides[qi] * 0.5) }
+    s.bx(mut g, -0.22, 1.42, 0.09, 0.5, 0.68, 0.02, BONE, rz: 0.03)
+    s.bx(mut g, -0.22, 1.24, 0.11, 0.13, 0.13, 0.02, CLOTH, B {})
+    s.bx(mut g, 0.4, 1.55, 0.09, 0.3, 0.36, 0.02, BONE, rz: -0.1)
+    s.bx(mut g, 0.36, 1.12, 0.09, 0.34, 0.26, 0.02, BONE, rz: 0.08)
+    for i: u64 in 0..5 { s.bx(mut g, -0.22, 1.66 - i.to_f64() * 0.07, 0.105, 0.36 - (i % 2).to_f64() * 0.09, 0.022, 0.01, IRON, B {}) }
+}
+
+/// grandfather's crow
+fn crow(mut s: Shape, mut g: Rng) {
+    let sides: [f64; 2] = [-1.0, 1.0]
+    s.bx(mut g, 0.0, 0.15, 0.0, 0.17, 0.16, 0.3, IRON, rx: -0.3)
+    s.bx(mut g, 0.0, 0.26, 0.14, 0.13, 0.13, 0.14, IRON, B {})
+    s.bx(mut g, 0.0, 0.25, 0.25, 0.04, 0.04, 0.1, BARK, B {})
+    s.bx(mut g, 0.0, 0.12, -0.22, 0.12, 0.04, 0.22, IRON, rx: -0.2)
+    for qi: u64 in 0..2 {
+        let q = sides[qi]
+        s.bx(mut g, q * 0.1, 0.16, -0.05, 0.04, 0.13, 0.3, IRON, rx: -0.3)
+        s.bx(mut g, q * 0.04, 0.03, 0.0, 0.02, 0.1, 0.02, BARK, B {})
+    }
+}
+
+/// every village shape, at its asset number (see `size_of`); lit windows at 27.., shuttered at 32..
+fn village_shapes() -> Vec<Shape> {
+    let o = Vec.new<Shape>()
+    for i: u64 in 0..37 { o.push(Shape.new()) }
+    let g = Rng { seed: 5 }
+    let fa: [[f64; 3]; 2] = [[5.5, 4.2, 1.9], [5.9, 4.6, 1.7]]
+    let fb: [[f64; 3]; 1] = [[6.5, 4.2, 2.2]]
+    let fc: [[f64; 3]; 2] = [[4.3, 4.0, 2.1], [4.6, 4.2, 1.3]]
+    let ft: [[f64; 3]; 3] = [[5.4, 4.4, 2.2], [5.7, 4.6, 1.9], [5.9, 4.8, 1.8]]
+    let fk: [[f64; 3]; 1] = [[6.6, 4.3, 2.3]]
+    put_house(mut o, mut g, 0, fa, House { door: -1.3, chim: 1.0, side: 1.0, tint: 0.75 })
+    put_house(mut o, mut g, 1, fb, House { roof: BARK, pitch: 1.15, door: 0.2, chim: -1.0, tint: 0.55 })
+    put_house(mut o, mut g, 2, fc, House { door: 0.9, chim: -1.0, side: -1.0, tint: 0.35 })
+    put_house(mut o, mut g, 3, ft, House { door: 1.2, chim: 1.0, pitch: 1.2, tint: 0.6 })
+    put_house(mut o, mut g, 4, fk, House { door: -0.9, chim: 1.0, pitch: 1.05, side: 1.0, tint: 0.25 })
+    let s = Shape.new()
+    wall_shape(mut s, mut g)
+    put(mut o, 5, move s)
+    s = Shape.new()
+    gate(mut s, mut g)
+    put(mut o, 6, move s)
+    s = Shape.new()
+    stall(mut s, mut g, 0)
+    put(mut o, 7, move s)
+    s = Shape.new()
+    stall(mut s, mut g, 1)
+    put(mut o, 8, move s)
+    s = Shape.new()
+    well(mut s, mut g)
+    put(mut o, 9, move s)
+    s = Shape.new()
+    landmark(mut s, mut g)
+    put(mut o, 10, move s)
+    s = Shape.new()
+    cart(mut s, mut g)
+    put(mut o, 11, move s)
+    s = Shape.new()
+    fence(mut s, mut g)
+    put(mut o, 18, move s)
+    s = Shape.new()
+    gallows(mut s, mut g)
+    put(mut o, 20, move s)
+    s = Shape.new()
+    washing(mut s, mut g)
+    put(mut o, 24, move s)
+    s = Shape.new()
+    relic(mut s, mut g)
+    put(mut o, 21, move s)
+    s = Shape.new()
+    cellar(mut s, mut g)
+    put(mut o, 22, move s)
+    s = Shape.new()
+    board(mut s, mut g)
+    put(mut o, 23, move s)
+    s = Shape.new()
+    crow(mut s, mut g)
+    put(mut o, 25, move s)
+    o
+}
+
+fn put(mut o: Vec<Shape>, at: u64, move s: Shape) {
+    o[at] = move s
+}
+
+fn put_house(mut o: Vec<Shape>, mut g: Rng, id: u64, floors: [[f64; 3]], how: House) {
+    let s = Shape.new()
+    let lit = Shape.new()
+    let shut = Shape.new()
+    house(mut s, mut lit, mut shut, mut g, floors, how)
+    put(mut o, id, move s)
+    put(mut o, 27 + id, move lit)
+    put(mut o, 32 + id, move shut)
+}

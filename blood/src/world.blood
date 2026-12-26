@@ -1,0 +1,335 @@
+/// What stands in the village: the `world` half of src/village/level.js with game.js's tree, bush, pine and lamp.
+namespace ashen;
+
+const YARD_LAMP: i64 = 19
+const WALL: i64 = 5
+const LINE: i64 = 24
+const CROW: i64 = 25
+const LAMP: u64 = 37
+const TREE: u64 = 38
+const PINE: u64 = 41
+const ROCK1: u64 = 42
+const ROCK3: u64 = 43
+/// shape numbers in all: village 0..36, then lamp, three trees, pine, two rocks
+const SHAPES: u64 = 44
+
+struct Thing { id: i64, x: f64, z: f64, rot: f64, n: u64 }
+struct Placed { shape: u64, cut: bool, m: [f32; 16], cell: u64 }
+struct World {
+    g: Rng,
+    props: Vec<Placed>,
+    leaves: Vec<[f32; 12]>,
+    needles: Vec<[f32; 12]>,
+    /// soft ground shading: x, z, radius, weight
+    ao: Vec<[f64; 4]>,
+    /// warm ground light: x, z, radius, weight
+    glow: Vec<[f64; 4]>,
+    /// lamp lights
+    lamps: Vec<[f64; 3]>,
+    /// spheres that can hide a body from the camera
+    hiders: Vec<[f64; 4]>,
+}
+
+/// where a prop is put, beyond x and z
+struct Put { r: f64 = 0.0, s: f64 = 1.0, sy: f64 = 1.0, y: f64 = -999.0, ao: f64 = 1.0, na: bool = false, cut: bool = false }
+
+fn World.prop(mut w: World, tg: [f32], shape: u64, x: f64, z: f64, o: Put) -> f64 {
+    let y = if o.y == -999.0 { bil(tg, x, z) } else { o.y }
+    let c = cos(o.r)
+    let s = sin(o.r)
+    let sx = o.s
+    let m: [f32; 16] = [
+        (c * sx).to_f32(), 0.0f32, (-s * sx).to_f32(), 0.0f32,
+        0.0f32, (o.s * o.sy).to_f32(), 0.0f32, 0.0f32,
+        (s * sx).to_f32(), 0.0f32, (c * sx).to_f32(), 0.0f32,
+        x.to_f32(), y.to_f32(), z.to_f32(), 1.0f32,
+    ]
+    let cell = (floor(x / 13.0) + 20.0).to_u64() * 100 + (floor(z / 13.0) + 20.0).to_u64()
+    w.props.push(Placed { shape: shape, cut: o.cut, m: m, cell: cell })
+    if !o.na {
+        let a: [f64; 4] = [x, z, o.ao * o.s, 1.0]
+        w.ao.push(a)
+    }
+    y
+}
+
+fn World.card(mut w: World, c: [f64; 3], rx: f64, ry: f64, size: f64, au: f64, nx: f64, ny: f64, nz: f64, aob: f64) {
+    let a = w.g.next() * 6.283
+    let u = w.g.next() * 1.85 - 0.85
+    let q = sqrt(maxf(0.0, 1.0 - u * u))
+    let n0 = q * cos(a)
+    let n2 = q * sin(a)
+    let k = 0.72 + w.g.next() * 0.32
+    let m0 = n0 * 0.7 + nx * 0.5
+    let m1 = u * 0.7 + ny * 0.5 + 0.12
+    let m2 = n2 * 0.7 + nz * 0.5
+    let len = hypot3(m0, m1, m2)
+    let l = if len == 0.0 { 1.0 } else { len }
+    let sz = size * (0.8 + w.g.next() * 0.5)
+    let sprite = floor(w.g.next() * 4.0)
+    let hue = au + w.g.next() * 0.09
+    let phase = w.g.next()
+    let card: [f32; 12] = [
+        (c[0] + n0 * rx * k).to_f32(), (c[1] + u * ry * k).to_f32(), (c[2] + n2 * rx * k).to_f32(), sz.to_f32(),
+        sprite.to_f32(), hue.to_f32(), phase.to_f32(), 1.0f32,
+        (m0 / l).to_f32(), (m1 / l).to_f32(), (m2 / l).to_f32(), cl(aob * (0.62 + 0.38 * u) + 0.1, 0.12, 1.0).to_f32(),
+    ]
+    w.leaves.push(card)
+}
+
+/// would something `lo`..`hi` tall at (x,z) stand between the camera and a path?
+fn hides(tg: [f32], pd: [f32], x: f64, z: f64, wd: f64, lo: f64, hi: f64) -> bool {
+    let y = bil(tg, x, z)
+    let k: f64 = 0.5
+    while k < 16.0 {
+        let q: f64 = -wd
+        while q <= wd + 0.01 {
+            if pdist(pd, x + q, z - k) <= 1.0 {
+                let d = bil(tg, x + q, z - k) - y
+                if d + k * 0.86 > lo - 1.0 && d + k * 0.50 < hi { return true }
+            }
+            q += wd / 2.0
+        }
+        k += 0.75
+    }
+    false
+}
+
+fn World.bush(mut w: World, tg: [f32], x: f64, z: f64, s: f64) {
+    let y = bil(tg, x, z)
+    let a: [f64; 4] = [x, z, 1.2 * s, 1.0]
+    w.ao.push(a)
+    let au: f64 = if w.g.next() < 0.12 { 0.9 } else { 0.0 }
+    for b: u64 in 0..4 {
+        let bx = x + (w.g.next() - 0.5) * 1.3 * s
+        let bz = z + (w.g.next() - 0.5) * 0.7 * s
+        let r = (0.42 + w.g.next() * 0.25) * s
+        for i: u64 in 0..11 {
+            let at: [f64; 3] = [bx, y + r * 0.7, bz]
+            w.card(at, r * 1.15, r * 0.9, 0.55 * s, au, 0.0, 0.4, 0.2, 0.85)
+        }
+    }
+}
+
+fn World.tree(mut w: World, tg: [f32], pd: [f32], x: f64, z: f64, k: u64, s_: f64) {
+    let s = s_
+    let ok = false
+    let fs: [f64; 3] = [1.0, 0.78, 0.58]
+    for i: u64 in 0..3 {
+        let f = fs[i]
+        if !hides(tg, pd, x, z, 2.7 * s * f, 3.3 * s * f, 8.4 * s * f) {
+            s *= f
+            ok = true
+            break
+        }
+    }
+    if !ok {
+        let bs = 0.8 + w.g.next() * 0.5
+        w.bush(tg, x, z, bs)
+        return
+    }
+    let y = bil(tg, x, z)
+    let kf = k.to_f64()
+    let crown: [f64; 4] = [x, y + (5.3 + kf * 0.6) * s, z, 3.0 * s]
+    w.hiders.push(crown)
+    let rot = w.g.next() * 6.0
+    let _y = w.prop(tg, TREE + k, x, z, Put { r: rot, s: s, ao: 1.8, cut: true })
+    let h = (5.7 + kf * 0.6) * s
+    let au: f64 = if w.g.next() < 0.16 { 0.9 } else { 0.0 }
+    for b: u64 in 0..13 {
+        let bf = b.to_f64()
+        let low = b < 8
+        let a = bf * 2.4 + kf
+        let r = (if low { 1.75 } else { 0.95 }) * s * (0.75 + w.g.next() * 0.4)
+        let lift: f64 = if low { -1.5 + w.g.next() * 1.3 } else { 0.1 + w.g.next() * 0.9 }
+        let by = h + lift * s
+        let bx = x + cos(a) * r
+        let bz = z + sin(a) * r * 0.9
+        let r1 = (0.85 + w.g.next() * 0.4) * s
+        let out: f64 = if low { 0.8 } else { 0.4 }
+        let dx = cos(a) * out
+        let dy: f64 = if low { 0.15 } else { 0.8 }
+        let dz = sin(a) * out
+        for i: u64 in 0..19 {
+            let at: [f64; 3] = [bx, y + by, bz]
+            w.card(at, r1 * 1.05, r1 * 0.78, 0.95 * s, au, dx, dy, dz, if low { 0.72 } else { 1.0 })
+        }
+    }
+}
+
+fn World.pine(mut w: World, tg: [f32], pd: [f32], x: f64, z: f64, s_: f64) {
+    let s = s_
+    let ok = false
+    let fs: [f64; 4] = [1.0, 0.75, 0.52, 0.36]
+    for i: u64 in 0..4 {
+        let f = fs[i]
+        if !hides(tg, pd, x, z, 1.5 * s * f, 1.0 * s * f, 6.6 * s * f) {
+            s *= f
+            ok = true
+            break
+        }
+    }
+    if !ok { return }
+    let y = bil(tg, x, z)
+    let balls: [[f64; 2]; 3] = [[1.6, 1.9], [3.2, 1.45], [4.8, 0.95]]
+    for i: u64 in 0..3 {
+        let ball: [f64; 4] = [x, y + balls[i][0] * s, z, balls[i][1] * s]
+        w.hiders.push(ball)
+    }
+    let rot = w.g.next() * 6.0
+    let _y = w.prop(tg, PINE, x, z, Put { r: rot, s: s, ao: 1.6, cut: true })
+    for t: u64 in 0..10 {
+        let tf = t.to_f64()
+        let q = tf / 10.0
+        let r = (1.95 * (1.0 - q) + 0.16) * s
+        let by = y + (1.05 + q * 5.7) * s
+        let c = jsround(12.0 * (1.0 - q) + 4.0)
+        for i: u64 in 0..c.to_u64() {
+            let a = i.to_f64() / c * 6.283 + tf * 1.3 + w.g.next() * 0.35
+            let d = r * (0.42 + 0.16 * w.g.next())
+            let cx = cos(a)
+            let cz = sin(a)
+            let py = by + w.g.next() * 0.12 * s
+            let size = r * (0.98 + w.g.next() * 0.25) + 0.30 * s
+            let sprite = floor(w.g.next() * 4.0)
+            let hue = w.g.next() * 0.09
+            let tilt = (w.g.next() - 0.5) * 0.07 + cx * -0.045
+            let n: [f32; 12] = [
+                (x + cx * d).to_f32(), py.to_f32(), (z + cz * d).to_f32(), size.to_f32(),
+                sprite.to_f32(), hue.to_f32(), tilt.to_f32(), 0.0f32,
+                (cx * 0.62).to_f32(), 0.62f32, (cz * 0.62 + 0.12).to_f32(), cl(0.42 + 0.5 * (1.0 - q) * 0.3 + 0.3 * q + 0.25 * cz, 0.2, 1.0).to_f32(),
+            ]
+            w.needles.push(n)
+        }
+    }
+}
+
+fn World.lamp(mut w: World, tg: [f32], x: f64, z: f64, r: f64) {
+    let y = w.prop(tg, LAMP, x, z, Put { r: r, s: 0.95, ao: 0.5 })
+    let l: [f64; 3] = [x + cos(r) * 0.33, y + 1.62, z - sin(r) * 0.33 + 0.1]
+    w.lamps.push(l)
+}
+
+/// one building or prop of the layout file
+fn World.thing(mut w: World, tg: [f32], o: Thing, top: [f64]) {
+    if o.id == YARD_LAMP {
+        w.lamp(tg, o.x, o.z, o.rot)
+        return
+    }
+    if o.id < 0 { return }
+    let id = o.id.to_u64()
+    let c = cos(o.rot)
+    let s = sin(o.rot)
+    let big = id <= 4 || id == 6
+    for i: u64 in 0..o.n {
+        let off = (i.to_f64() - (o.n.to_f64() - 1.0) / 2.0) * 2.0
+        let px = o.x + c * off
+        let pz = o.z - s * off
+        let y: f64 = -999.0
+        if big {
+            let corners: [[f64; 2]; 4] = [[-3.0, -2.0], [3.0, -2.0], [-3.0, 2.0], [3.0, 2.0]]
+            y = 1.0e9
+            for k: u64 in 0..4 {
+                let a = corners[k][0]
+                let b = corners[k][1]
+                y = minf(y, bil(tg, o.x + c * a + s * b, o.z - s * a + c * b))
+            }
+        }
+        let depth: f64 = if big { 3.4 } else { 1.1 }
+        let at = w.prop(tg, id, px, pz, Put { r: o.rot, y: y, ao: depth, cut: big })
+        if big {
+            let height = top[id]
+            let qs: [f64; 3] = [-2.0, 0.0, 2.0]
+            let vs: [f64; 2] = [0.35, 0.75]
+            for qi: u64 in 0..3 {
+                for vi: u64 in 0..2 {
+                    let h: [f64; 4] = [o.x + c * qs[qi], at + height * vs[vi], o.z - s * qs[qi], 1.9]
+                    w.hiders.push(h)
+                }
+            }
+        }
+        if id <= 4 {
+            // by day the windows stand open (the lit set); the shuttered set waits for dusk
+            let _y = w.prop(tg, 27 + id, px, pz, Put { r: o.rot, y: y, na: true, cut: true })
+            let glow: [f64; 4] = [o.x + s * 3.4, o.z + c * 3.4, 4.0, 0.75]
+            w.glow.push(glow)
+        }
+    }
+}
+
+/// `top` holds the highest point of every shape
+fn World.build(mut w: World, p: Plan, tg: [f32], pd: [f32], things: [Thing], top: [f64]) {
+    for i: u64 in 0..things.len() { w.thing(tg, things[i], top) }
+    // the town wall, and the woods behind it
+    let x0: f64 = -43.5
+    let z0: f64 = -33.5
+    let x1: f64 = 33.0
+    let z1: f64 = 21.0
+    let pi: f64 = 3.141592653589793
+    let x = x0 + 3.0
+    while x < x1 + 1.0 {
+        if abs(x + 0.6) > 7.4 { w.wall(tg, x, z0, 0.0) }
+        w.wall(tg, x, z1, pi)
+        x += 5.9
+    }
+    let z = z0 + 3.0
+    while z < z1 + 1.0 {
+        if abs(z - 6.0) > 7.4 { w.wall(tg, x0, z, pi / 2.0) }
+        if abs(z) > 7.0 { w.wall(tg, x1, z, -pi / 2.0) }
+        z += 5.9
+    }
+    w.wall(tg, x1, -8.2, -pi / 2.0)
+    w.wall(tg, x1, 8.2, -pi / 2.0)
+    let _crow = w.prop(tg, CROW.to_u64(), -33.2, 9.3, Put { r: 0.5, y: bil(tg, -33.2, 9.3) + 1.02, ao: 0.2 })
+    let lines: [[f64; 3]; 4] = [[-28.6, -7.6, 0.2], [2.6, 12.2, 0.0], [-32.6, 11.4, 0.1], [24.0, 6.6, 0.05]]
+    for i: u64 in 0..4 {
+        let _y = w.prop(tg, LINE.to_u64(), lines[i][0], lines[i][1], Put { r: lines[i][2], ao: 1.0 })
+    }
+    let n: u64 = 0
+    for i: u64 in 0..900 {
+        if n >= 130 { break }
+        let x = -60.0 + w.g.next() * 112.0
+        let z = -52.0 + w.g.next() * 86.0
+        let far = x < x0 - 3.0 || x > x1 + 4.0 || z < z0 - 3.0 || z > z1 + 2.5
+        if !far || (abs(z) < 5.0 && x > 0.0) || (abs(z - 6.0) < 4.5 && x < 0.0) || (abs(x + 0.6) < 4.5 && z < 0.0) || z > 27.0 { continue }
+        n += 1
+        let pick = w.g.next()
+        if pick < 0.3 && z < 0.0 {
+            let s = 0.9 + w.g.next() * 0.4
+            w.pine(tg, pd, x, z, s)
+        } else if z > z1 {
+            let s = 0.8 + w.g.next() * 0.6
+            w.bush(tg, x, z, s)
+        } else {
+            let s = 0.85 + w.g.next() * 0.3
+            w.tree(tg, pd, x, z, n % 3, s)
+        }
+    }
+    // a green corner wherever there is room between the houses
+    n = 0
+    for i: u64 in 0..2600 {
+        if n >= 95 { break }
+        let x = x0 + 2.0 + w.g.next() * (x1 - x0 - 4.0)
+        let z = z0 + 2.0 + w.g.next() * (z1 - z0 - 4.0)
+        let d = p.street(x, z)
+        let wl = p.wall(x, z)
+        if d < 1.5 || wl < 0.7 { continue }
+        n += 1
+        if wl > 2.3 && d > 2.6 && z < 16.0 && w.g.next() < 0.45 {
+            let s = 0.62 + w.g.next() * 0.2
+            w.tree(tg, pd, x, z, n % 3, s)
+        } else if w.g.next() < 0.6 {
+            let s = 0.45 + w.g.next() * 0.4
+            w.bush(tg, x, z, s)
+        } else {
+            let rock = if w.g.next() < 0.5 { ROCK1 } else { ROCK3 }
+            let rot = w.g.next() * 6.0
+            let s = 0.25 + w.g.next() * 0.35
+            let _y = w.prop(tg, rock, x, z, Put { r: rot, s: s, ao: 0.6 })
+        }
+    }
+}
+
+fn World.wall(mut w: World, tg: [f32], x: f64, z: f64, r: f64) {
+    let _y = w.prop(tg, WALL.to_u64(), x, z, Put { r: r, ao: 2.2, y: bil(tg, x, z) - 0.1 })
+}

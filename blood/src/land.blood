@@ -1,0 +1,170 @@
+/// Varnholde's plan (src/village/plan.js) and the land under it (the `lay` half of src/land.js).
+namespace ashen;
+
+const WX0: f64 = -70.0
+const WZ0: f64 = -74.0
+const WW: f64 = 140.0
+const WH: f64 = 110.0
+/// height and wall-distance grid: 5 points a metre
+const NX: u64 = 701
+const NZ: u64 = 551
+/// path grid: 2 points a metre
+const PX: u64 = 281
+const PZ: u64 = 221
+
+struct Street { fx: f64, fz: f64, tx: f64, tz: f64, width: f64 }
+struct Foot { x: f64, z: f64, c: f64, s: f64, w: f64, d: f64, way: f64 }
+struct Plan { streets: Vec<Street>, feet: Vec<Foot> }
+
+/// how much ground a thing takes: width, depth, width of the way through. Width below zero: nothing
+fn size_of(id: i64) -> [f64; 3] {
+    let none: [f64; 3] = [-1.0, 0.0, 0.0]
+    if id < 0 || id > 25 { return none }
+    let all: [[f64; 3]; 26] = [
+        [6.0, 4.8, 0.0], [7.0, 4.6, 0.0], [4.8, 4.6, 0.0], [6.0, 5.0, 0.0], [7.0, 4.8, 0.0], [-1.0, 0.0, 0.0], [11.0, 2.0, 5.6],
+        [2.6, 1.1, 0.0], [2.6, 1.1, 0.0], [1.9, 1.9, 0.0], [2.2, 2.2, 0.0], [2.6, 1.2, 0.0], [2.1, 0.6, 0.0], [0.8, 0.8, 0.0],
+        [3.0, 0.8, 0.0], [1.6, 0.9, 0.0], [1.8, 0.5, 0.0], [1.9, 0.7, 0.0], [2.0, 0.3, 0.0], [0.3, 0.3, 0.0], [4.0, 1.6, 0.0],
+        [1.1, 1.1, 0.0], [1.9, 1.6, 0.0], [1.6, 0.3, 0.0], [-1.0, 0.0, 0.0], [-1.0, 0.0, 0.0],
+    ]
+    all[id.to_u64()]
+}
+
+fn line_dist(x: f64, z: f64, s: Street) -> f64 {
+    let u = s.tx - s.fx
+    let v = s.tz - s.fz
+    let len2 = u * u + v * v
+    let t = cl1(((x - s.fx) * u + (z - s.fz) * v) / (if len2 == 0.0 { 1.0 } else { len2 }))
+    hypot(x - s.fx - u * t, z - s.fz - v * t)
+}
+
+/// metres past the edge of the paving, negative on it
+fn Plan.street(p: Plan, x: f64, z: f64) -> f64 {
+    let d: f64 = 99.0
+    for i: u64 in 0..p.streets.len() { d = minf(d, line_dist(x, z, p.streets[i]) - p.streets[i].width / 2.0) }
+    d
+}
+
+/// metres from the nearest wall of a thing, negative inside it
+fn Plan.wall(p: Plan, x: f64, z: f64) -> f64 {
+    let m: f64 = 99.0
+    for i: u64 in 0..p.feet.len() {
+        let u = x - p.feet[i].x
+        let v = z - p.feet[i].z
+        let reach = p.feet[i].w + p.feet[i].d + 2.0
+        if abs(u) > reach || abs(v) > reach { continue }
+        let a = abs(p.feet[i].c * u - p.feet[i].s * v)
+        let b = abs(p.feet[i].s * u + p.feet[i].c * v)
+        let way = p.feet[i].way
+        let e = if way != 0.0 { maxf(a - p.feet[i].w, way - a) } else { a - p.feet[i].w }
+        let q = b - p.feet[i].d
+        m = minf(m, if maxf(e, q) < 0.0 { maxf(e, q) } else { hypot(maxf(e, 0.0), maxf(q, 0.0)) })
+    }
+    m
+}
+
+const TOWN_X0: f64 = -43.0
+const TOWN_Z0: f64 = -33.0
+const TOWN_X1: f64 = 32.6
+const TOWN_Z1: f64 = 20.5
+
+/// the square lies a little above the market, and the land climbs outside the wall
+fn Plan.height(p: Plan, x: f64, z: f64) -> f64 {
+    let s = ss(0.0, 2.5, p.street(x, z))
+    let o = maxf(maxf(TOWN_X0 - x, x - TOWN_X1), maxf(TOWN_Z0 - z, z - TOWN_Z1))
+    let hills: f64 = if o > 1.5 { ss(1.5, 12.0, o) * (1.0 + vn(x * 0.14, z * 0.14) * 3.4) * (if z > 18.0 { 0.25 } else { 1.0 }) } else { 0.0 }
+    0.36 + 0.7 * ss(-3.5, -13.0, z) + 0.35 * ss(-14.0, -32.0, x) + (vn(x * 0.35 + 2.0, z * 0.35) - 0.5) * 0.10 + (vn(x * 0.9, z * 0.9) - 0.5) * 0.22 * s + hills
+}
+
+fn Plan.blocked(p: Plan, x: f64, z: f64) -> bool {
+    p.street(x, z) > 0.9 || p.wall(x, z) < 0.0 || x > TOWN_X1 - 0.6 || x < TOWN_X0 + 0.8 || z < TOWN_Z0 + 0.8
+}
+
+/// bilinear read of a 5-a-metre grid
+fn bil(a: [f32], x: f64, z: f64) -> f64 {
+    let u = cl((x - WX0) * 5.0, 0.0, NX.to_f64() - 1.001)
+    let v = cl((z - WZ0) * 5.0, 0.0, NZ.to_f64() - 1.001)
+    let i = u.to_u64()
+    let j = v.to_u64()
+    let f = u - i.to_f64()
+    let g = v - j.to_f64()
+    let k = j * NX + i
+    (a[k].to_f64() * (1.0 - f) + a[k + 1].to_f64() * f) * (1.0 - g) + (a[k + NX].to_f64() * (1.0 - f) + a[k + NX + 1].to_f64() * f) * g
+}
+
+fn pdist(pd: [f32], x: f64, z: f64) -> f64 {
+    let u = cl((x - WX0) * 2.0, 0.0, PX.to_f64() - 1.01)
+    let v = cl((z - WZ0) * 2.0, 0.0, PZ.to_f64() - 1.01)
+    let i = u.to_u64()
+    let j = v.to_u64()
+    let f = u - i.to_f64()
+    let g = v - j.to_f64()
+    let k = j * PX + i
+    (pd[k].to_f64() * (1.0 - f) + pd[k + 1].to_f64() * f) * (1.0 - g) + (pd[k + PX].to_f64() * (1.0 - f) + pd[k + PX + 1].to_f64() * f) * g
+}
+
+/// heights, distance to the paths, and distance to the nearest place nobody can stand (negative inside it)
+fn lay(p: Plan, mut tg: [f32], mut pd: [f32], mut wd: [f32]) {
+    let blocked = Vec.filled<bool>(NX * NZ, false)
+    for j: u64 in 0..NZ {
+        for i: u64 in 0..NX {
+            let x = WX0 + i.to_f64() / 5.0
+            let z = WZ0 + j.to_f64() / 5.0
+            let k = j * NX + i
+            tg[k] = p.height(x, z).to_f32()
+            blocked[k] = p.blocked(x, z)
+        }
+    }
+    for j: u64 in 0..PZ {
+        for i: u64 in 0..PX {
+            let x = WX0 + i.to_f64() / 2.0
+            let z = WZ0 + j.to_f64() / 2.0
+            pd[j * PX + i] = cl(p.street(x, z) + 1.05, 0.0, 9.0).to_f32()
+        }
+    }
+    for k: u64 in 0..NX * NZ { wd[k] = 1.4f32 }
+    let n: i64 = 7
+    for j: u64 in 1..NZ - 1 {
+        for i: u64 in 1..NX - 1 {
+            let k = j * NX + i
+            let b = blocked[k]
+            if blocked[k - 1] == b && blocked[k + 1] == b && blocked[k - NX] == b && blocked[k + NX] == b { continue }
+            for qq: u64 in 0..15 {
+                let q = qq.to_i64() - n
+                for pp: u64 in 0..15 {
+                    let r = pp.to_i64() - n
+                    let u = i.to_i64() + r
+                    let v = j.to_i64() + q
+                    if u < 0 || v < 0 || u >= NX.to_i64() || v >= NZ.to_i64() { continue }
+                    let m = v.to_u64() * NX + u.to_u64()
+                    if blocked[m] == b { continue }
+                    let d = hypot(r.to_f64(), q.to_f64()) / 5.0
+                    if d < abs(wd[m].to_f64()) { wd[m] = d.to_f32() }
+                }
+            }
+        }
+    }
+    for k: u64 in 0..NX * NZ {
+        if blocked[k] { wd[k] = -wd[k] }
+    }
+}
+
+/// the nearest place to (x,z) where a body can stand
+fn fix(wd: [f32], x_: f64, z_: f64) -> [f64; 2] {
+    let x = x_
+    let z = z_
+    let d: f64 = 0.0
+    for i: u64 in 0..5 {
+        d = bil(wd, x, z) - 0.3
+        if d >= 0.0 { break }
+        let e: f64 = 0.14
+        let a = (bil(wd, x + e, z) - bil(wd, x - e, z)) / 0.28
+        let b = (bil(wd, x, z + e) - bil(wd, x, z - e)) / 0.28
+        let l = hypot(a, b)
+        if l < 0.08 { break }
+        let s = minf(0.3, (0.004 - d) / maxf(l, 0.5))
+        x += a / l * s
+        z += b / l * s
+    }
+    let out: [f64; 2] = if bil(wd, x, z) - 0.3 > -0.05 { [x, z] } else { [x_, z_] }
+    out
+}

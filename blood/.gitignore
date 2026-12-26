@@ -1,1 +1,1 @@
-web/*.wasm
+# The stage build is checked in so PR reviewers can run the demo directly.
