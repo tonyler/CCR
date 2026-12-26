@@ -34,8 +34,8 @@ export async function open({img}){
    for(let i=0,n=0;i<2600&&n<95;i++){const x=x0+2+R()*(x1-x0-4),z=z0+2+R()*(z1-z0-4),d=pl.street(x,z),w=pl.wall(x,z);if(d<1.5||w<.7)continue;n++;if(w>2.3&&d>2.6&&z<16&&R()<.45)g.tree(x,z,n%3,.62+R()*.2);else if(R()<.6)g.bush(x,z,.45+R()*.4);else g.prop('rk'+(R()<.5?1:3),x,z,R()*6,.25+R()*.35,{ao:.6})}},
   // ---- people
   people(Spr){const mk=(look,s)=>{const p=new Spr(look,s);p.g.visible=false;return p};V.dress=mk;
-   const box=document.createElement('div');box.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden';document.body.append(box);
-   folk=new Folk(J,{rnd:Math.random,keep:(x,z)=>{L.fix(x,z,1);return L.OUT},on:({p,text})=>{const d=document.createElement('p');d.textContent=text;d.style.cssText='position:absolute;margin:0;max-width:170px;transform:translate(-50%,-100%);font:600 14px/1.25 "Palatino Linotype",Palatino,Georgia,serif;color:#fff1cf;text-align:center;text-shadow:0 1px 3px #000,0 0 6px #000;transition:opacity .4s';box.append(d);tags.push({p,d,t:3.2})}});
+   const box=document.createElement('div');box.className='voices';box.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden';document.body.append(box);
+   folk=new Folk(J,{rnd:Math.random,keep:(x,z)=>{L.fix(x,z,1);return L.OUT},on:({p,text})=>{const d=document.createElement('p');d.textContent=text;d.style.cssText='position:absolute;margin:0;width:max-content;max-width:170px;transform:translate(-50%,-100%);font:600 14px/1.25 "Palatino Linotype",Palatino,Georgia,serif;color:#fff1cf;text-align:center;text-shadow:0 1px 3px #000,0 0 6px #000;transition:opacity .4s';box.append(d);tags.push({p,d,t:3.2})}});
    folk.P.forEach((p,i)=>p.s=mk(cast.atlas[p.look+'_b']&&i%2?p.look+'_b':p.look));
    for(const q of T.stand)still.push({...q,x:q.at[0],z:q.at[1],day:true});for(const q of T.family)still.push({...q,x:yard[0]+q.at[0],z:yard[1]+q.at[1],day:true,kin:true});
    for(const q of still)Object.assign(q,{px:q.x,pz:q.z,a:'idle',vw:0,t:Math.random()*2,rp:0,s:mk(q.look),face0:q.face});
@@ -50,7 +50,7 @@ export async function open({img}){
   // draw everyone who is not a fighter, between the last two steps
   draw(h,k,dt){const one=(p,on)=>{p.s.m.visible=on;if(!on)return;const u=p.s.u,x=p.px+(p.x-p.px)*k,z=p.pz+(p.z-p.pz)*k,go=p.a==='walk'||p.a==='run';u.uPos.value.set(x,L.top(x,z)+.02+(p.lift||0),z);u.uFlip.value=p.face<0?1:0;p.s.set(go?'run':p.a,go?p.rp%1:p.a==='idle'?p.t/1.9%1:p.t,p.view??p.vw)},c=V.eye()||h,near=p=>Math.abs(p.x-c.x)<15&&Math.abs(p.z-c.z)<26;
    for(const p of folk.P)one(p,p.on&&!p.gone&&near(p));for(const p of still)one(p,V.here(p)&&near(p));for(const p of temps)one(p,true);
-   for(let i=tags.length;i--;){const q=tags[i];q.t-=dt;if(q.t<0||!q.p.on||scene){q.d.remove();tags.splice(i,1);continue}const v=g.screen(q.p.x,L.top(q.p.x,q.p.z)+2.05,q.p.z);q.d.style.left=cl(v[0],.2,.8)*100+'%';q.d.style.top=v[1]*100+'%';q.d.style.opacity=q.t<.4?0:1}
+   for(let i=tags.length;i--;){const q=tags[i];q.t-=dt;if(q.t<0||!q.p.on||scene){q.d.remove();tags.splice(i,1);continue}const v=g.screen(q.p.x,L.top(q.p.x,q.p.z)+2.05,q.p.z);q.d.style.left=`clamp(var(--bl,86px),${v[0]*100}%,var(--br,100% - 86px))`;q.d.style.top=Math.min(v[1],g.screen(h.ix,h.y+2.35,h.iz)[1])*100+'%';q.d.style.opacity=q.t<.4||v[1]>1.05?0:1}
    if(veil.v!==veil.to){const d=veil.sp*dt;veil.v=Math.abs(veil.to-veil.v)<=d?veil.to:veil.v+Math.sign(veil.to-veil.v)*d;frame3.style.opacity=veil.v}
    if((smT-=dt)<0){smT=.16;for(const[x,y,z]of smoke)if(Math.abs(x-h.x)<14&&z<h.z+8&&z>h.z-26&&mood==='day')g.emit(x+(Math.random()-.5)*.3,y,z,.25+Math.random()*.2,.75+Math.random()*.4,0,3.4,[.20,.19,.19],5+Math.random()*4,-.03,.05)}},
   here:p=>mood==='day'&&!(p.kin&&step==='raid'),

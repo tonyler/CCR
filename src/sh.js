@@ -108,7 +108,7 @@ void main(){CLIP float id=vI.x,tn=vI.y;bool bare=id==14.;if(bare)id=4.;vec3 n=no
  vec3 c=em>.5?a:a*L*(.45+.55*ao)*ds;if(id==13.)c+=amb(vec3(0,1,0))*a*.55+vec3(.02,.07,.10);if(em<.5){float fr=pow(1.-max(dot(N,v),0.),4.);c+=amb(N)*fr*.10*ao+uSunCol*pow(max(dot(N,h),0.),22.)*(id==13.?1.4:id==11.||id==12.?.02:id>=8.?.5:.035)*sunL;}gl_FragColor=vec4(fog(c,vW),1.);
 #ifdef CUT
 if(uCut>.01&&uRef<.5){vec3 v=normalize(vW-uCam),h=uHero-uCam;float d=dot(h,v);if(length(vW-uCam)<d-.5)gl_FragColor.a*=1.-uCut*(1.-smoothstep(1.7,2.9,length((h-v*d)*vec3(1.,.85,1.))));if(gl_FragColor.a<.05)discard;}
-if(uKael.w>.01&&uRef<.5){vec3 v=normalize(vW-uCam),h=uKael.xyz-uCam;float d=dot(h,v);if(length(vW-uCam)<d-.5)gl_FragColor.a*=1.-uKael.w*(1.-smoothstep(1.1,2.,length((h-v*d)*vec3(1.,.85,1.))));if(gl_FragColor.a<.05)discard;}
+if(uKael.w>.01&&uRef<.5){vec3 v=normalize(vW-uCam),h=uKael.xyz-uCam;float d=dot(h,v);if(length(vW-uCam)<d-.5&&uKael.w*.65*(1.-smoothstep(.5,1.45,length((h-v*d)*vec3(1.,.85,1.))))>fract(53.*fract(dot(gl_FragCoord.xy,vec2(.067,.006)))))discard;}
 #endif
 }`;
 export const plainSV=`
