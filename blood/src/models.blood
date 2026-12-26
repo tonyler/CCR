@@ -1,0 +1,89 @@
+/// The game's packed 3D shapes (assets/assets.json `geo`), unpacked in Blood.
+/// Same format and rounding as `mkProps` in src/game.js.
+namespace ashen;
+
+/// zig-zag: 0,1,2,3 means 0,-1,1,-2
+fn zz(v: u32) -> i32 { if v & 1 == 1 { -((v + 1) >> 1).to_i32() } else { (v >> 1).to_i32() } }
+
+/// the k-th 16-bit number of a column of n numbers at p: all low bytes first, then all high bytes
+fn pick(u: [u8], p: u64, n: u64, k: u64) -> u32 { u[p + k].to_u32() | (u[p + n + k].to_u32() << 8) }
+
+/// Octahedron-encoded normal to three signed bytes (the same numbers three.js got).
+fn normal(ex: i32, ey: i32) -> (i8, i8, i8) {
+    let x = ex.to_f64() / 127.0
+    let y = ey.to_f64() / 127.0
+    let z = 1.0 - std.f64.abs(x) - std.f64.abs(y)
+    if z < 0.0 {
+        let fx = (1.0 - std.f64.abs(y)) * (if x < 0.0 { -1.0 } else { 1.0 })
+        y = (1.0 - std.f64.abs(x)) * (if y < 0.0 { -1.0 } else { 1.0 })
+        x = fx
+    }
+    let len = std.f64.sqrt(x * x + y * y + z * z)
+    let d = 127.0 / (if len == 0.0 { 1.0 } else { len })
+    (round(x * d), round(y * d), round(z * d))
+}
+
+/// JavaScript's Math.round: halves go up
+fn round(v: f64) -> i8 { std.f64.floor(v + 0.5).to_i32().to_i8() }
+
+/// `sizes` holds (vertices, near indices, far indices) for every shape. `data` is the inflated blob.
+/// Returns the number of vertices written, or 0 when an output buffer is too small.
+@export("a_unpack")
+@overflow(wrap)
+pub fn unpack(packed: [u8], sizes: [u32], mut pos: [i16], mut nrm: [i8], mut mat: [u8], mut near: [u16], mut far: [u16]) -> u32 {
+    let u = std.compress.deflate.inflate(packed, std.compress.deflate.Options.default()) catch { std.compress.deflate.Error.Malformed => return 0, std.compress.deflate.Error.Truncated => return 0, std.compress.deflate.Error.OutputTooLarge => return 0, std.compress.deflate.Error.ChecksumMismatch => return 0, std.compress.deflate.Error.BlockLimit => return 0, std.compress.deflate.Error.UnsupportedDictionary => return 0 }
+    let count = sizes.len() / 3
+    let nv: u64 = 0
+    let na: u64 = 0
+    let nb: u64 = 0
+    for s: u64 in 0..count {
+        nv += sizes[s * 3].to_u64()
+        na += sizes[s * 3 + 1].to_u64()
+        nb += sizes[s * 3 + 2].to_u64()
+    }
+    if pos.len() < nv * 4 || nrm.len() < nv * 4 || mat.len() < nv * 4 || near.len() < na || far.len() < nb { return 0 }
+    let ia: u64 = 0
+    let ib = na * 2
+    let cols = ib + nb * 2
+    let v0: u64 = 0
+    let a0: u64 = 0
+    let b0: u64 = 0
+    for s: u64 in 0..count {
+        let sv = sizes[s * 3].to_u64()
+        let sa = sizes[s * 3 + 1].to_u64()
+        let sb = sizes[s * 3 + 2].to_u64()
+        let l: [i32; 8] = [0; 8]
+        for i: u64 in 0..sv {
+            for c: u64 in 0..8 {
+                l[c] = (l[c] + zz(pick(u, cols + c * nv * 2, nv, v0 + i))).to_i16().to_i32()
+            }
+            let at = (v0 + i) * 4
+            let (x, y, z) = normal(l[3], l[4])
+            pos[at] = l[0].to_i16()
+            pos[at + 1] = l[1].to_i16()
+            pos[at + 2] = l[2].to_i16()
+            nrm[at] = x
+            nrm[at + 1] = y
+            nrm[at + 2] = z
+            mat[at] = l[5].to_u8()
+            mat[at + 1] = l[6].to_u8()
+            mat[at + 2] = l[7].to_u8()
+        }
+        // near indices count back from the highest vertex seen so far; far indices are steps
+        let high: u32 = 0
+        for i: u64 in 0..sa {
+            let n = (high - pick(u, ia, na, a0 + i)) & 0xffff
+            near[a0 + i] = n.to_u16()
+            if n >= high { high = n + 1 }
+        }
+        let prev: i32 = 0
+        for i: u64 in 0..sb {
+            prev += zz(pick(u, ib, nb, b0 + i))
+            far[b0 + i] = (prev & 0xffff).to_u16()
+        }
+        v0 += sv
+        a0 += sa
+        b0 += sb
+    }
+    nv.to_u32()
+}
