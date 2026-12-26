@@ -95,6 +95,20 @@ You still refuse to turn back because you swore a vow to your dead friend. At **
 
 ---
 
+## Sequence 1 as built (`?seq1`)
+
+Lines, people, objects and fights: `src/village/story.json`. Scenes: `content/scenes/`.
+
+1. **Gate and market (day).** Neighbours talk about levies, Husks and the captain riding in.
+2. **Kael's yard.** Supper for eight, the bolted cellar, sparring.
+3. **Raid.** Lamps are set all round the house; grandpa is gagged for humming.
+4. **Five fights (dusk).** Husks at the well, Husks in the north lane, an army hound, soldiers holding the street, a sergeant with a shield.
+5. **Square and vow.**
+
+**Planted, never explained (pays off in Act 3):** no thorn over Kael's door; no candles bought; a ring of burnt oil and lamps over the ropes; the crow tied with red thread; soldiers told not to mark Kael and not to meet the family's eyes; the sergeant's warning not to open anything under the house; an old soldier: Varos hanged for one thing only.
+
+---
+
 ## Cutscene & Portrait Alignment (`plan/cutscenes.md` PR #9)
 
 All prologue scripts under `content/scenes/` follow the PR #9 timeline format (`version: 1`, `cast`, `segments`, `cues`, `onEnd`) and respect `content/check.mjs` line limits (`MAX.line = 76`).
