@@ -7,11 +7,14 @@ import { DECKS } from '../../src/rules/ground.ts';
 import { STEP } from '../../src/rules/data.ts';
 import { Sim } from '../../src/rules/sim.ts';
 import { plan } from '../../src/village/plan.js';
+import { legs } from '../../src/village/fights.js';
 import { heading, HOLD, Scene, talk } from '../../src/cutscenes/runner.js';
 
 const read = n => JSON.parse(fs.readFileSync(new URL('../../' + n, import.meta.url)));
-const J = read('src/village/varnholde.json'), T = read('src/village/story.json'), cast = read('assets/chapter1/cast.json');
-const SCENES = { yard: read('content/scenes/prologue-yard-raid.json'), square: read('content/scenes/prologue-square.json') };
+const J = read('src/village/varnholde.json'), T = read('src/village/story.json'), S = read('content/chapters/sequence-1.json'), cast = read('assets/chapter1/cast.json');
+const NAMES = { ...S.names, ...T.names }, FIGHTS = legs(T, S).town;
+const SCENES = { yard: read('content/scenes/prologue-yard-raid.json'), square: read('content/scenes/prologue-square.json'), wayout: read('content/scenes/prologue-way-out.json') };
+const PLACE = { ...J.stages, wayout: J.stages.yard }; // the last one plays in the yard again
 const dice = (s = 9) => () => (s = s * 16807 % 2147483647) / 2147483647;
 for (const m of L.MOUTHS) m[0] = m[1] = 1e4;
 for (const d of DECKS) d[0] = d[1] = 1e4;
@@ -27,13 +30,13 @@ const run = (s, max, press = true) => { let t = 0; for (; t < max && !s.done; t 
 
 for (const [stage, scene] of Object.entries(SCENES)) {
   test(`seq1: ${scene.id} plays to its end and leaves everyone where it says`, () => {
-    const h = host(), at = J.stages[stage].at, s = new Scene(scene, at, h), said = scene.segments.flatMap(q => q.cues).filter(c => c.type === 'say');
+    const h = host(), at = PLACE[stage].at, s = new Scene(scene, at, h), said = scene.segments.flatMap(q => q.cues).filter(c => c.type === 'say');
     const t = run(s, 240); assert.ok(s.done, 'still running after ' + t.toFixed(0) + ' s'); assert.equal(h.ended, false);
     assert.deepEqual(h.lines.map(c => c.text), said.map(c => c.text)); assert.equal(h.dropped, h.spawned);
     for (const [id, e] of Object.entries(scene.onEnd.actors)) { const a = s.A[id]; assert.deepEqual([a.x, a.z], [at[0] + e.at[0], at[1] + e.at[1]], id); }
   });
   test(`seq1: holding skip ends ${scene.id} in the same state`, () => {
-    const h = host(), at = J.stages[stage].at, s = new Scene(scene, at, h);
+    const h = host(), at = PLACE[stage].at, s = new Scene(scene, at, h);
     for (let i = 0; i < 2 / STEP; i++) s.step(STEP);
     s.hold(true); for (let i = 0; i < HOLD * .5 / STEP; i++) s.step(STEP); s.hold(false); s.step(STEP); assert.ok(!s.done, 'a short press does not skip');
     s.hold(true); run(s, 1, false); assert.ok(s.done); assert.equal(h.ended, true); assert.equal(h.dropped, h.spawned);
@@ -51,20 +54,23 @@ test('seq1: a beaten soldier who speaks stays down', () => {
 });
 test('seq1: which way a body looks when it walks', () => { assert.deepEqual([heading(1, 0), heading(0, 1), heading(0, -1), heading(1, -1)], [0, 2, 3, 1]); });
 
-const talks = [T.arrive, T.yard, T.after, ...T.stand.map(q => q.lines), ...T.fights.flatMap(f => [f.open, f.won])];
+// every list of lines in the story of this chapter, wherever it stands in the file
+const inside = o => Array.isArray(o) && o.length && o.every(l => Array.isArray(l) && l.length === 3 && l.every(t => typeof t === 'string')) ? [o] : o && typeof o === 'object' ? Object.values(o).flatMap(inside) : [];
+const talks = [T.arrive, T.yard, T.after, ...T.stand.map(q => q.lines), ...T.fights.flatMap(f => [f.open, f.won]), ...inside(S)];
 test('seq1: every line fits its box, has a name and a portrait that exists', () => {
+  assert.ok(inside(S).length > 10);
   for (const [who, face, text] of talks.flat()) {
-    assert.ok(text.length <= 76, text.length + ': ' + text); assert.ok(T.names[who], who);
+    assert.ok(text.length <= 76, text.length + ': ' + text); assert.ok(NAMES[who], who);
     if (face) assert.ok(fs.existsSync(new URL(`../../assets/chapter1/portraits/${face.toLowerCase().replaceAll(' ', '_')}.webp`, import.meta.url)), face);
   }
-  for (const s of Object.values(SCENES)) for (const c of s.segments.flatMap(q => q.cues)) if (c.type === 'say') assert.ok(T.names[c.who], c.who);
+  for (const s of Object.values(SCENES)) for (const c of s.segments.flatMap(q => q.cues)) if (c.type === 'say') assert.ok(NAMES[c.who], c.who);
 });
 test('seq1: everyone has a picture and stands on open ground', () => {
   const [X, Z] = J.stages.yard.at;
   for (const q of [...T.stand, ...T.family.map(q => ({ ...q, at: [q.at[0] + X, q.at[1] + Z] }))]) { assert.ok(cast.atlas[q.look], q.look); assert.ok(L.wdist(...q.at) > 0, `${q.id} ${L.wdist(...q.at).toFixed(2)}`); }
 });
 test('seq1: the fights have room, and whoever talks first has time to', () => {
-  for (const f of T.fights) {
+  for (const f of FIGHTS) {
     assert.ok(L.wdist(...f.back) > .3, f.id + ' back'); assert.ok(L.wdist(...f.at) > .3, f.id);
     assert.ok(Math.hypot(f.back[0] - f.at[0], f.back[1] - f.at[1]) < 20);
     for (const [t, x, z, skin] of f.foes) { assert.ok(L.wdist(x, z) > .3, `${f.id} ${t} ${x},${z}`); if (skin) assert.ok(cast.atlas[skin], skin); assert.ok(Math.hypot(x - f.back[0], z - f.back[1]) > 4, f.id + ' comes back too close'); }
@@ -76,7 +82,7 @@ test('seq1: a gentler place takes less health from hero and Kael, and enemies ar
   assert.deepEqual(taken(1), [20, 20, 20]); assert.deepEqual(taken(.55), [11, 11, 20]);
 });
 test('seq1: striking one waiting enemy wakes all of them, and they fight back', () => {
-  for (const f of T.fights) for (let i = 0; i < f.foes.length; i++) {
+  for (const f of FIGHTS) for (let i = 0; i < f.foes.length; i++) {
     const s = new Sim({ rnd: dice(4) }); s.begin({ x: f.back[0], z: f.back[1] }, { x: f.back[0], z: f.back[1] }); s.state = 'play'; s.kael.post = true; s.foes(f.foes.map(q => q.slice(0, 3)));
     const foes = s.E.filter(e => e.team); for (const e of foes) { e.post = true; e.hp = e.mhp = 1e4; }
     const e = foes[i]; s.put(s.hero, e.x + e.face * 1.2, e.z); s.hero.face = -e.face; s.hero.hp = 1e4; s.hero.mhp = 1e4;

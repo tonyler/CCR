@@ -1,0 +1,197 @@
+{
+  "id": "prologue-way-out",
+  "version": 1,
+  "title": "The Way Out",
+  "area": "VARNHOLDE",
+  "skippable": true,
+  "skipMode": "toEnd",
+  "letterbox": true,
+  "hideHud": true,
+  "camBlendIn": 0.4,
+  "camBlendOut": 0.5,
+  "note": "Plays in Kael's yard after the bag lesson. An old soldier explains the road to Varos.",
+  "portraits": [
+    "KAEL CALM",
+    "KAEL GRIEF"
+  ],
+  "posesNeeded": [
+    "idle",
+    "walk"
+  ],
+  "cast": {
+    "hero": {
+      "bind": "hero"
+    },
+    "kael": {
+      "bind": "kael"
+    },
+    "veteran": {
+      "spawn": "villager_labourer",
+      "at": [
+        6.0,
+        1.0
+      ],
+      "face": -1,
+      "temp": true
+    }
+  },
+  "segments": [
+    {
+      "id": "visitor",
+      "cues": [
+        {
+          "type": "fade",
+          "at": 0,
+          "to": 0,
+          "dur": 0.5
+        },
+        {
+          "type": "cam",
+          "at": 0,
+          "focus": {
+            "x": 1.5,
+            "z": 0.4
+          },
+          "zoom": 0.95,
+          "pitch": 0.44,
+          "dur": 0.8,
+          "ease": "smooth"
+        },
+        {
+          "type": "move",
+          "at": 0,
+          "actor": "veteran",
+          "to": [
+            [
+              2.4,
+              0.6
+            ]
+          ],
+          "speed": 1.6,
+          "faceEnd": -1
+        },
+        {
+          "type": "say",
+          "at": 0.1,
+          "who": "veteran",
+          "text": "Easy. I'm alone. I used to fight for Varos.",
+          "wait": "input"
+        },
+        {
+          "type": "say",
+          "at": 0.1,
+          "who": "kael",
+          "text": "Then why should I listen to you?",
+          "wait": "input",
+          "portrait": "KAEL GRIEF"
+        },
+        {
+          "type": "say",
+          "at": 0.1,
+          "who": "veteran",
+          "text": "Because at dawn they close every gate to find you.",
+          "wait": "input"
+        }
+      ]
+    },
+    {
+      "id": "road",
+      "cues": [
+        {
+          "type": "say",
+          "at": 0.1,
+          "who": "veteran",
+          "text": "Varos lives in Cinder Hall. Nine days north.",
+          "wait": "input"
+        },
+        {
+          "type": "say",
+          "at": 0.1,
+          "who": "veteran",
+          "text": "Leave by the Hill Gate, above the square. It's guarded.",
+          "wait": "input"
+        },
+        {
+          "type": "say",
+          "at": 0.1,
+          "who": "veteran",
+          "text": "Then climb through the farms to the Outer Gate.",
+          "wait": "input"
+        },
+        {
+          "type": "say",
+          "at": 0.1,
+          "who": "veteran",
+          "text": "After that: the river, the woods, the mountain pass.",
+          "wait": "input"
+        },
+        {
+          "type": "say",
+          "at": 0.1,
+          "who": "kael",
+          "text": "And then I kill him.",
+          "wait": "input",
+          "portrait": "KAEL GRIEF"
+        },
+        {
+          "type": "say",
+          "at": 0.1,
+          "who": "veteran",
+          "text": "First get out alive. Go tonight.",
+          "wait": "input"
+        },
+        {
+          "type": "say",
+          "at": 0.1,
+          "who": "kael",
+          "text": "Runner, you know the roads. Lead the way.",
+          "wait": "input",
+          "portrait": "KAEL CALM"
+        },
+        {
+          "type": "move",
+          "at": 0.2,
+          "actor": "veteran",
+          "to": [
+            [
+              7.0,
+              1.0
+            ]
+          ],
+          "speed": 1.8,
+          "faceEnd": 1
+        },
+        {
+          "type": "fade",
+          "at": 0.4,
+          "to": 1,
+          "dur": 1.0
+        }
+      ]
+    }
+  ],
+  "onEnd": {
+    "actors": {
+      "hero": {
+        "at": [
+          0.0,
+          0.0
+        ],
+        "face": -1,
+        "pose": "idle"
+      },
+      "kael": {
+        "at": [
+          1.0,
+          0.3
+        ],
+        "face": -1,
+        "pose": "idle"
+      }
+    },
+    "despawnTemp": true,
+    "setFlags": {
+      "prologue_way_out_seen": true
+    }
+  }
+}

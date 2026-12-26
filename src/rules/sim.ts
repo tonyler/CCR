@@ -30,6 +30,8 @@ export class Sim {
   kills = 0;
   felled = false; // the Warden is beaten
   ease = 1; // how hard enemies hit: 1 as written, less for a gentler place
+  edge = 1; // how hard hero and Kael hit with what they carry
+  coat = 1; // how much of a blow gets through what they wear
   buf: Button | '' = '';
   bufT = 0;
   hold = false; // the block button is down

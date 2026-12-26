@@ -41,7 +41,7 @@ Every number is in `src/rules/data.ts`. Times are in seconds.
 | Two-handed weapon | 60% | 15% | No, the button only blocks |
 | Wooden sword | 50% | 10% | Yes, same timing as the shield |
 
-It changes only with free hands and no enemy near (`Sim.equip`). There is no inventory yet, so players always have the shield outside sparring. Attack speed and damage do not depend on it yet.
+It changes only with free hands and no enemy near (`Sim.equip`). In the open game there is no inventory yet, so players always have the shield outside sparring. In Sequence 1 the bag decides it, see below. Attack speed does not depend on it yet.
 
 **Sprint.** Hold Roll: the roll starts on the press and runs on into a sprint at 6.2 m/s (running is 4.4) for 18 stamina a second. It ends on release, when the stick is let go, during any other move, and at no stamina. After running out, a new press is needed. Kael keeps up. The legs follow the ground really covered, in every direction, so nobody skates or runs on the spot.
 
@@ -92,7 +92,16 @@ Test a light and a heavy incoming attack against the same shield, then repeat wi
 
 ## Sequence 1
 
-Varnholde (`?seq1`) uses the same rules. It is the first fight a player sees and neither Hero nor Kael has armor, so a blow takes only 55% of its usual damage from them. Its fights are in `src/village/story.json`. Enemies wait until the player comes near or strikes one: a blow wakes them all and starts the fight, from any side. Beaten soldiers sit down and live. Falling in a fight brings the player back just before it.
+Varnholde (`?seq1`) uses the same rules. The words are the Story's, in `content/chapters/sequence-1.json` and `src/village/story.json`.
+
+- **No fight before the vow.** Until the friends have seen the gallows and gone home there is only the lesson with wooden swords. Soldiers they pass do not attack.
+- **The gear.** The chest at home puts a sword, a shield and a padded coat in the bag (`src/rules/bag.ts`). The game says how to open it, and the way on opens once all three are worn. Each thing has a number of its own, and the bag refuses the same number twice.
+- **What gear does.** The numbers are in `src/rules/bag.ts`: the sword's edge, the shield as in the table above, the coat's share of damage taken.
+- **The fights** are in `src/village/fights.js`, in order: four through the city to the Hill Gate, then five up the farm hill by night, a fire to rest at, and the captain at the outer wall last. Enemies wait until the player comes near or strikes one: a blow wakes them all, from any side. A fight must be won before the next one appears.
+- **Falling** brings the player back just before that fight, with the gear. The browser keeps the place and the bag, so a reload does too. `?seq1=new` starts over.
+- **Trying one part:** `?seq1=dusk`, `home`, `city` or `hills`, the last two with `&at=N` for the fight. These save nothing.
+
+The code and places are a file of their own, `seq1/seq1.js`, fetched only with `?seq1`. `node build.mjs` writes it together with `index.html`; commit both.
 
 ## Open
 
