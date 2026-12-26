@@ -201,7 +201,7 @@ Extend the existing `#dlg` and `#fade` DOM elements (plus minimal CSS under `bod
 - **Skip control:**
   - Compact top-right pill (`Skip`, safe-area inset aware, >= `44px` tap target) visible whenever `skippable: true`.
   - Hold-to-skip progress fill (`0.5s`, works with touch hold, `Esc` hold, or Gamepad `Start` hold) — or tap-twice confirm on touch — to prevent accidental skips.
-- **No overlap with phone portrait/landscape layouts:** keep dialogue anchored low-center (`bottom` above safe area) and keep the upper 65%+ of the frame clear for characters and poses.
+- **No overlap with portrait phone and landscape desktop layouts:** keep dialogue anchored low-center (`bottom` above safe area) and keep the upper 65%+ of the frame clear for characters and poses.
 
 ## Open questions and build order
 

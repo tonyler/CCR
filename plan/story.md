@@ -1,6 +1,6 @@
 # Story & Campaign Bible
 
-**Status: core plot, twist, prologue flow and 2-hour scope decided by the owner (2026-12-25). Proposed names, side-quest beats and exact dialogue lines are drafts awaiting owner confirmation.**
+**Follow the [accepted route](roadmap.md) for geography and pacing.** Act timings below are earlier estimates. Names, side quests and exact lines are drafts.
 
 ## World and Tone
 
@@ -25,9 +25,9 @@
 
 Across the valley, **Archon Varos** rules from **Cinder Hall** with brutal discipline, using human soldiers alongside loyal magical creatures. Every surface sign paints Varos as a cruel dictator crushing ordinary people.
 
-The player begins unarmed beside childhood friend **Kael**—not as a chosen hero, but as Kael's **sidekick**. After Varos's cavalry raids Kael's home and hangs all seven members of his family in Varnholde's square, Kael vows revenge and you follow him.
+The player begins unarmed beside childhood friend **Kael**—not as a chosen hero, but as Kael's **sidekick**. After Varos's cavalry raids Kael's home and hangs all seven members of his family in Varnholde's square, Kael vows revenge. The hero decides to follow him during preparations in Sequence 2.
 
-Mid-way through the 2-hour journey, **Kael is killed** in a scripted boss fight believing his family were innocent. Alone, you push onward—and uncover two truths that invert everything:
+Mid-way through the 2-hour journey, **Kael is killed** in a scripted scene before the solo duel believing his family were innocent. Alone, you push onward—and uncover two truths that invert everything:
 
 1. **The Dictator's peace:** Varos's harsh rule was the only thing keeping humanity and the world's magic in a fragile balance.
 2. **The family's secret:** Kael's family were secretly **magical creatures** belonging to **The Briar Pact**, an order plotting for creatures to rule the world. Kael never knew because **he was human**—and that is why Varos's captain spared his life in the square.
@@ -45,7 +45,7 @@ You still refuse to turn back because you swore a vow to your dead friend. At **
 | 1. Kael's yard | Playable + banter | Hero and Kael (both unarmored) spar playfully with wooden swords. Warm glimpse of Kael's 7-member family. | Tutorial: hit, block, parry, roll. Replay clues: grandpa hums to crows; mother hides a charred iron charm; father warns Kael away from the cellar. |
 | 2. Cavalry raid | In-engine cutscene (`prologue-yard-raid.json`) | Varos's cavalry and soldiers storm the yard, shove Hero and Kael into the dirt (`SHOVED DOWN`), burst inside and drag all 7 family members out like dogs. | First sight of army gear and cruelty. |
 | 3. Walk to the square | Playable | Shaken and unarmed, Hero and Kael hurry through terrified, shuttered streets toward the square. | Walk tutorial + rising dread (slammed shutters, dropped lantern, distant drums). |
-| 4. The hanging & sky-vow | In-engine cutscene (`prologue-square.json`) | Captain flanked by soldiers and loyal magical creatures reads the sentence. All 7 are hanged. Soldier asks about Kael; Captain replies: *"Leave the human boy."* Army and crowd leave. Kael kneels (`KNEEL`), stares skyward (`SKY VOW`), swears revenge. Hero puts a hand on his shoulder and pledges to stand beside him. | Key seed planted (`human boy`). Unlocks journey to `ASHEN RIVER`. |
+| 4. The hanging & sky-vow | In-engine cutscene (`prologue-square.json`) | Captain flanked by soldiers and loyal magical creatures reads the sentence. All 7 are hanged. Soldier asks about Kael; Captain replies: *"Leave the human boy."* Army and crowd leave. Kael kneels (`KNEEL`), stares skyward (`SKY VOW`), swears revenge. Hero silently puts a hand on his shoulder. Fade out. | Key seed planted (`human boy`). Sequence 2 opens at the empty house, then the village smith. |
 
 ### Act 1: On the Run (~25 min) — *Sidekick to Kael*
 
@@ -68,7 +68,7 @@ You still refuse to turn back because you swore a vow to your dead friend. At **
 - **Camps & mini-bosses:**
   - **Kennel Outpost:** Mixed camp where human soldiers leash and feed Cinder Hounds.
   - **Mini-boss — Handler Vex:** Commands two loyal magical beasts with whistles and collars. Drops a ledger noting *"stray pact sightings near Varnholde."* (Too cryptic to decode yet.)
-  - **Mini-boss — Border Commander Dorin *(mid-game scripted boss)*:** Brutal battle at the Frostfall gate. **Cutscene:** Kael lunges to shield you from a fatal strike and dies in the snow, still believing his family were innocent. Hero kneels beside him and swears to finish it.
+  - **Mini-boss — Border Commander Dorin *(mid-game scripted boss)*:** At the Frostfall gate the commander kills Kael before the fight. Kael dies believing his family innocent. Hero swears to finish it. Checkpoint, then a solo duel.
 
 ### Act 3: Behind the Curtain (~35 min) — *Solo*
 
@@ -84,14 +84,14 @@ You still refuse to turn back because you swore a vow to your dead friend. At **
 
 ### Act 4: The Seat of Power (~25 min) — *Solo*
 
-**Biomes:** **Outer Fortress Walls** *(new biome)* → `CINDER HALL`
+**Biomes:** **Populated capital and outer fortress walls** → `CINDER HALL`
 
 - **Mood:** Heavy iron gates, silent banners, disciplined sentries who do not taunt you—they simply stand their post like men holding back a flood.
 - **Camps & mini-boss:**
   - **Gatehouse Barrack:** Loyal human/creature defenders who mourn Commander Dorin.
   - **Mini-boss — The Shield Captain:** Last loyal officer before the forge doors. Says quietly before falling: *"You think you're freeing them."*
 - **Final Boss — Archon Varos (`CINDER HALL`):** Grounded, disciplined duel testing every combat verb. Varos fights with precision, not wild rage.
-- **Ending Cutscene — *The Collapse*:** As Varos dies, the great seal breaks. Dying words: Varos calls you a fool who killed the cage-keeper because you loved a lie. Outside the hall, torches flare wrong, drums break rhythm, creatures turn wild, and humans draw blades on neighbors. Raids, theft and murder spill across the valley. **Dark Zone begins.**
+- **Ending Cutscene — *The Collapse*:** As Varos dies, the great seal breaks. Dying words: Varos calls you a fool who killed the cage-keeper because you loved a lie. Outside the hall, torches flare wrong, drums break rhythm, creatures turn wild, and humans draw blades on neighbors. Raids, theft and murder spill across the valley. **Dark Zone begins.** Develop a playable aftermath proposal alongside it.
 
 ---
 
