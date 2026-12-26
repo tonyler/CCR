@@ -4,7 +4,7 @@
   "veteran": "OLD SOLDIER",
   "guard": "GATE GUARD",
   "soldier": "SOLDIER",
-  "captain_gate": "GATE SERGEANT",
+  "captain_gate": "GATE CAPTAIN",
   "farmer": "FARMER",
   "voice": "BEHIND A SHUTTER",
   "kael": "KAEL"
@@ -209,7 +209,12 @@
     "archer",
     "crossbow"
    ]
-  ]
+  ],
+  "at": [
+   -0.6,
+   -33
+  ],
+  "checkpoint": true
  },
  "night_hills": {
   "note": "Night starts after the Hill Gate. Still inside the city wall, with more farm than street. Places in walking order.",
@@ -242,6 +247,10 @@
       "KAEL GRIEF",
       "Look down there. You can still see the square."
      ]
+    ],
+    "at": [
+     -2,
+     -46
     ]
    },
    {
@@ -281,6 +290,10 @@
       "",
       "The mill road is watched. Stay near the wall."
      ]
+    ],
+    "at": [
+     -15,
+     -59
     ]
    },
    {
@@ -324,6 +337,10 @@
       "KAEL GRIEF",
       "Good. Let Varos hear I'm coming."
      ]
+    ],
+    "at": [
+     3,
+     -72
     ]
    },
    {
@@ -348,7 +365,12 @@
       "KAEL CALM",
       "Don't say anything. Just sit with me a bit."
      ]
-    ]
+    ],
+    "at": [
+     -6,
+     -86
+    ],
+    "checkpoint": true
    }
   ]
  },
@@ -412,11 +434,17 @@
     "hollow",
     "levy"
    ]
-  ]
+  ],
+  "at": [
+   -2,
+   -100
+  ],
+  "checkpoint": true
  },
  "end": {
   "big": "VARNHOLDE",
   "sub": "The city is behind you. Cinder Hall is nine days north.",
   "on": "Go on to the Ashen River"
- }
+ },
+ "layout_note": "First guess for Combat, same metres as src/village/varnholde.json (x east, z south). Move anything that plays better elsewhere."
 }

@@ -99,5 +99,5 @@
  ],
  "dead": "Kael drags you back to the last lamp",
  "again": "Press attack to stand up",
- "end": { "big": "VARNHOLDE", "sub": "They left one alive. He means to ask why.", "again": "Press attack to walk it again", "on": "Go on to the Ashen River" }
+ "end": { "big": "VARNHOLDE", "sub": "They let one live. He wants to know why.", "again": "Press attack to walk it again", "on": "Go on to the Ashen River" }
 }
