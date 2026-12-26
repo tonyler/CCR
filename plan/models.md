@@ -144,3 +144,19 @@ Run Sprint 1 as a tight, visually verified **Combat + Cutscenes P0 + Pipeline Gl
 1. **Shield stance (`plan/combat.md`):** Does Hero block/parry with **sword + shield (one-handed)** or **two-handed shield-only**? (Determines whether right hand holds the blade or grips the shield brace in `block` and `parry` clips.)
 2. **Atlas headroom for Sprint 1:** Prefer widening the single atlas to `4096×2048+` (fast, zero shader changes), trimming Hero's 60 fps in-betweens to stay inside `2048×4096`, or introducing a second atlas immediately?
 3. **Prologue & Army story alignment:** Should the Prologue Family / Dictator's Army / 4 Magical Mobs from `cast.mjs` wait until Story directions (`plan/story.md`) and chapter-atlas loading are decided?
+
+## Sequence 1: Kael's yard
+
+Dressing for the sparring yard, built in `src/village/shapes.js` (`yard()`), placed by `src/village/varnholde.json`.
+
+| Asset | What it is | Triangles |
+| --- | --- | --- |
+| `v_yard_ground` | trodden earth, rim stones, straw | 1,324 |
+| `v_rack` | practice-sword rack with a padded coat | 300 |
+| `v_pell` | rope-wrapped striking post | 252 |
+| `v_woodpile` | stacked logs, chopping block, hatchet | 900 |
+| `v_barrels` | two rain barrels and a bucket | 1,764 |
+| `v_bench` | bench with supper set out | 168 |
+| `v_hay` | straw bales | 900 |
+
+The south house at `[-35.4,17.4]` is removed: its roof hid the sparring, and `sequence-1.md` asks for low things on the south side. Material id 14 in the prop shader is bare earth (the dirt picture without moss). Screenshots: `media/models/seq1-yard/`.
