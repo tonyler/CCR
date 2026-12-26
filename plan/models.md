@@ -144,3 +144,13 @@ Run Sprint 1 as a tight, visually verified **Combat + Cutscenes P0 + Pipeline Gl
 1. **Shield stance (`plan/combat.md`):** Does Hero block/parry with **sword + shield (one-handed)** or **two-handed shield-only**? (Determines whether right hand holds the blade or grips the shield brace in `block` and `parry` clips.)
 2. **Atlas headroom for Sprint 1:** Prefer widening the single atlas to `4096×2048+` (fast, zero shader changes), trimming Hero's 60 fps in-betweens to stay inside `2048×4096`, or introducing a second atlas immediately?
 3. **Prologue & Army story alignment:** Should the Prologue Family / Dictator's Army / 4 Magical Mobs from `cast.mjs` wait until Story directions (`plan/story.md`) and chapter-atlas loading are decided?
+
+## Wooden-sword sparring pack (`?spar`, armoured Hero and Kael)
+
+Build: `bash art/build-spar.sh` (clips in `art/sparring.mjs`). Output: `assets/spar/cast.json` (`{pal, atlas}`), `cast.webp`, `cast_n.webp`, the same layout as the Sequence 1 chapter pack. It has its own palette, so it needs its own `tPal`, `tSp`, `tSpN`, `uAtl`. Fetch it only for sparring; the default download does not grow.
+
+Hooks: actors `hero` and `kael`; track names are `wood_<clip><view>`:
+`wood_idle`, `wood_run`, `wood_go`, `wood_stop`, `wood_turn`, `wood_roll`, `wood_rgo`, `wood_rst`, `wood_atk1`, `wood_atk2`, `wood_atk3` (views 0-3); `wood_hurt`, `wood_drink`, `wood_block`, `wood_block_hit`, `wood_parry`, `wood_open` (views 0-1).
+Kael has no `drink` or `atk3` unless listed in `cast.json`.
+
+Wiring (Combat): while `fight.spar` and the gear is `wood`, draw these two from this pack with the `wood_` prefix, and let block, block_hit, parry and open use `FIT.hero` in `src/poses.js`, not the `BLADE` stand-ins.
