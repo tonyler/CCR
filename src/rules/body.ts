@@ -155,7 +155,8 @@ export class Body {
       }
       return false;
     }
-    if (from.team && !this.team && sim.ease !== 1) dmg = dmg * sim.ease | 0;
+    if (from.team && !this.team && sim.ease * sim.coat !== 1) dmg = dmg * sim.ease * sim.coat | 0;
+    if (this.team && !from.team && sim.edge !== 1) dmg = Math.max(1, dmg * sim.edge | 0);
     if (harmless(sim, from, this)) dmg = 0;
     if (this.team && this.post) for (const e of sim.E) if (e.team) e.post = false; // whoever waits is woken by a blow, and wakes the rest
     if (this === sim.hero && defend(this, dmg, from, c)) return true;
