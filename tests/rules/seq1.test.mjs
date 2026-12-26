@@ -7,7 +7,7 @@ import { DECKS } from '../../src/rules/ground.ts';
 import { STEP } from '../../src/rules/data.ts';
 import { Sim } from '../../src/rules/sim.ts';
 import { plan } from '../../src/village/plan.js';
-import { heading, HOLD, Scene, talk } from '../../src/village/scene.js';
+import { heading, HOLD, Scene, talk } from '../../src/cutscenes/runner.js';
 
 const read = n => JSON.parse(fs.readFileSync(new URL('../../' + n, import.meta.url)));
 const J = read('src/village/varnholde.json'), T = read('src/village/story.json'), cast = read('assets/chapter1/cast.json');
