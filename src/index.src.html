@@ -45,6 +45,15 @@ body.cutscene #skip:not([hidden]){display:block;position:absolute;top:calc(max(v
  body.cutscene #dlg{width:min(640px,85vw);bottom:max(4%,env(safe-area-inset-bottom))}
  body.cutscene #choices:not(:empty){grid-template-columns:1fr 1fr}
 }
+/* Sequence 1 end card: nothing but the two choices */
+body:has(#onward) .hud{visibility:hidden}
+.touch #over:has(#onward) #again{font-size:0}
+.touch #over:has(#onward) #again::after{content:"Walk it again";display:block;font-size:16px;min-height:48px;padding:13px 22px;border:1px solid #cdb27a88;border-radius:24px;background:#17121dcc}
+#onward{min-height:48px}
+/* a map with one goal has nothing to pick (the village) */
+#mw:has(#to button:only-child) :is(p,#to){display:none}
+#mw:has(#to button:only-child) h2{font-size:0}
+#mw:has(#to button:only-child) h2::after{content:"VARNHOLDE";font-size:20px}
 </style></head><body>
 <div class="hud"><div id="cut-top"></div><div id="cut-bot"></div><button id="skip" hidden>Hold to skip</button><div id="pops"></div><div id="pl"><img src="%FH%" alt=""><div><div class="n">ASHEN KNIGHT</div><div class="bar" id="hpw" style="width:210px"><i id="hpl"></i><i id="hp"></i></div><div class="bar" style="width:160px;height:6px;margin-top:4px"><i id="st"></i></div></div><div id="kb"><span id="phn">KAEL</span><div class="bar"><i id="kh"></i></div></div></div>
 <div id="rt"><button id="mp" aria-label="Open the map"><canvas id="mm" width="216" height="216"></canvas><b>MAP</b></button><div id="fk">Flasks <span id="flk">3</span></div></div><div id="obj"><span id="ot"></span><b id="od"></b></div>
@@ -53,4 +62,6 @@ body.cutscene #skip:not([hidden]){display:block;position:absolute;top:calc(max(v
 <div id="map"><div id="mw"><h2>WHERE TO?</h2><canvas id="mc"></canvas><p>Pick a place here or on the map. It becomes the gold dot on your small map.</p><div id="to"></div><div id="mf"><button id="lk">Light: Middle</button><button id="cl">Close map</button></div></div></div><div id="over"><div id="big"></div><div id="sub"></div><div id="again">Press attack to return to the bonfire</div></div>
 <div id="title"><h1>ASHEN PATH</h1><p id="load">Lighting the bonfire…</p><p id="keys"><span class="desktop">WASD move · Click or J attack · Space or Shift roll, hold to sprint · F flask · E interact · M map · L light<br><strong>K or right mouse</strong> · Press just before a hit to parry, hold to block<br>Gamepad supported</span><span class="phone"><strong>Block</strong> · Tap just before a hit to parry, hold to block<br><strong>Roll</strong> · Hold to sprint</span></p></div>
 <script>/* apps that show a web page put their own bar over its top edge */if(!/^http/.test(location.protocol)||self!==top||/; wv\)/.test(navigator.userAgent))document.documentElement.style.setProperty("--tp","96px")</script>
+<script>/* on the Sequence 1 end card a stray tap must not restart the story */
+addEventListener('pointerdown',e=>{if(document.getElementById('onward')&&!e.target.closest('#again,#onward'))e.stopPropagation()},true)</script>
 <script type="module">%JS%</script></body></html>
