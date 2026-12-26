@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Varnholde · Map Studio</title>
+<link rel="stylesheet" href="style.css">
+<style>
+main{margin:2vh auto}h1{font-size:34px}
+canvas{width:100%;display:block;touch-action:none;border-radius:12px;cursor:crosshair}
+nav{flex-wrap:wrap;justify-content:start;margin:12px 0}
+nav button{width:auto}select{width:auto;max-width:100%;margin:0}
+input{max-width:100%;font-size:16px}
+#status{margin:10px 0}#play{color:#edc58b}
+</style>
+<header><strong>◇ ASHEN PATH</strong> / Studio <button id="save" disabled>↓ Save map</button></header>
+<main>
+<h1>Varnholde</h1>
+<nav>
+<select id="tool" aria-label="Map tool"><option value="">Move objects</option><option value="road">Draw street</option><option value="people">Move walkers’ paths</option></select>
+<button id="turn">Rotate</button><button id="remove">Remove</button><button id="undo">Undo</button><button id="play" disabled>Play in 3D</button>
+</nav>
+<p id="status" role="status">Loading map…</p>
+<canvas width="1494" height="1044" aria-label="Village map"></canvas>
+<p>Drag objects to move them. Choose an asset and tap to place it. Drag to draw a street or move a blue route point. Gold rings mark story triggers.</p>
+<label>Open map <input id="open" type="file" accept=".json"></label>
+<p>Save a copy before closing. Play uses this local draft until the server stops.</p>
+<form method="post" action="/preview" target="_blank" rel="noopener"><input type="hidden" name="map"></form>
+</main>
+<script src="map.js" defer></script>
+</html>
