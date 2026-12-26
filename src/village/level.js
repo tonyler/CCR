@@ -1,6 +1,6 @@
 // Sequence 1, the living village: ?seq1 in the address. Everything about Varnholde that the page sees is in here; game.js only asks.
 // ?seq1=dusk starts after the raid, to look at that mood on its own.
-import*as L from'../land.js';import{DECKS,cl}from'../rules/ground.ts';import{plan}from'./plan.js';import{Folk}from'./folk.js';import{SMOKE,shapes}from'./shapes.js';import{Scene,talk}from'./scene.js';
+import*as L from'../land.js';import{DECKS,cl}from'../rules/ground.ts';import{plan}from'./plan.js';import{Folk}from'./folk.js';import{SMOKE,shapes}from'./shapes.js';import{talk}from'../cutscenes/runner.js';import{open as openScene}from'../cutscenes/bridge.js';
 const DAY={dead:'',skt:[1.10,.98,.84],ray:[1,.72,.40],grade:[1.02,1,.96],sun:[3.6,2.5,1.42],sky:[.235,.300,.385],gnd:[.115,.095,.085],fog:[.150,.120,.100]},
 DUSK={dead:'',skt:[.62,.74,1.12],ray:[.62,.62,.95],grade:[.90,.93,1.04],sun:[.62,.60,.92],sky:[.120,.155,.270],gnd:[.050,.055,.085],fog:[.055,.065,.115]};
 // which pictures an actor of a scene file wears
@@ -13,7 +13,7 @@ export async function open({img}){
  const pl=plan(J),dusk0=new URLSearchParams(location.search).get('seq1')==='dusk',trig=id=>J.triggers.find(t=>t.id===id),trig2=J.stages.square.at,yardless=(x,z,u,w)=>z>-23.8&&w<-24&&Math.min(Math.abs(x),Math.abs(u))<2.7?(u<0||u===0&&x<0?-1:1):0,yard=J.stages.yard.at;let g,f,folk,lit=[],shut=[],smoke=[],tags=[],smT=0,frame3,scene=null,step=dusk0?'go':'arrive',at=0,mood='day',calm=0,first=true;
  // step: arrive, yard, spar, spared, raid, go (on the way to fight number at), fight, felled, square, end
  const still=[],temps=[],veil={v:1,to:1,sp:1},say=t=>{const d=$('#dlg');if(!t){d.classList.remove('on');$('#advance').hidden=true;return}const p=$('#face');p.hidden=!t.portrait;if(t.portrait)p.src=face(t.portrait);$('#who').textContent=T.names[t.who]||'';$('#txt').textContent=t.text;$('#advance').hidden=false;d.classList.add('on')};
- const fadeTo=(to,dur=.6)=>{veil.to=to;veil.sp=1/Math.max(.05,dur)};
+ const fadeTo=(to,dur=.6)=>{veil.to=to;veil.sp=1/Math.max(.05,dur);if(!dur)frame3.style.opacity=veil.v=to};
  // the names that come up on the way, one for each kind of street
  const names=[...new Set(J.streets.map(s=>s.name||s.id))];
  const queue=[],V={J,T,pl,dark:()=>veil.v>.95,pack:{atlas:cast.atlas,pal:cast.pal,pic,picN},face,get start(){return step==='arrive'||step==='yard'?[29,.6]:step==='spar'||step==='spared'?[yard[0]+1,yard[1]]:at<T.fights.length?T.fights[at].back:[.4,-8]},get kael(){const[x,z]=V.start;return step==='arrive'||step==='yard'?[yard[0]-1,yard[1]]:[x-1.2,z+.3]},get folk(){return folk},get step(){return step},get at(){return at},get mood(){return mood},get scene(){return scene},still,temps,
@@ -61,7 +61,7 @@ export async function open({img}){
   eye(){const e=scene&&scene.eye();return e&&{x:e.x,z:e.z,y:L.top(e.x,e.z)+e.y,zoom:e.zoom,pitch:e.pitch,snap:veil.v>.95}},
   press(){scene&&scene.press()},
   play(J1,at1,then){tags.forEach(q=>q.t=0);g.pause(true);document.body.classList.add('cutscene');$('#skip').hidden=J1.skippable===false;say(null);
-   scene=new Scene(J1,at1,{fade:fadeTo,say,sfx:g.sfx,shake:g.shake,music:g.music,
+   scene=openScene(J1,at1,{fade:fadeTo,say,sfx:g.sfx,shake:g.shake,music:g.music,
     bind:id=>{const b=id==='hero'?f.hero:id==='kael'?f.kael:still.find(p=>p.id===id)||f.E.find(e=>e.team)||f.kael;b.tn=0;b.back=false;return b},
     spawn(asset){const look=WEAR(asset),a={x:0,z:0,px:0,pz:0,face:1,vw:0,a:'idle',t:Math.random(),rp:0,look,s:V.dress(look,look==='hanged'?1.5:1),stays:look==='hanged'};if(look==='hanged')V.gallows.visible=false;temps.push(a);return a},
     drop(a){a.s.kill();temps.splice(temps.indexOf(a),1)},stride:(a,v)=>a.look==='cavalry'?3.4:/merchant|elder|mother|grandpa/.test(a.look||'')?1.5:1.92,
@@ -87,7 +87,7 @@ export async function open({img}){
    if(step==='arrive'){if(calm>.5)V.say(T.arrive,'salt',()=>to('yard'))}
    else if(step==='yard'){if(near(trig('yard').at,trig('yard').r)&&!h.busy)V.say(T.yard,'kael',()=>{f.kael.post=false;to('spar');f.startSpar()},{focus:{x:yard[0]+2.4,z:yard[1]-1.6},zoom:1,pitch:.46})}
    else if(step==='spared'){if(calm>1.5&&veil.to===0)fadeTo(1,.5);if(veil.v===1){f.stopSpar();step='raid';f.put(h,yard[0]-.7,yard[1]-.3);f.put(f.kael,yard[0]+1.7,yard[1]-.4);V.play(raid,yard,()=>{V.set('dusk');fadeTo(0,1);V.say(T.after,'kael',()=>{f.kael.post=false;at=0;V.wave();to('go')})})}}
-   else if(step==='go'){const F=T.fights[at];if(near(F.at,F.r)&&!h.busy)V.say(F.open,F.open[0][0],()=>{for(const e of f.E)e.post=false;to('fight')},{focus:{x:(F.foes[0][1]+h.x)/2,z:(F.foes[0][2]+h.z)/2},zoom:1})}
+   else if(step==='go'){const F=T.fights[at];if((near(F.at,F.r)||f.E.some(e=>e.team&&!e.post))&&!h.busy)V.say(F.open,F.open[0][0],()=>{for(const e of f.E)e.post=false;to('fight')},{focus:{x:(F.foes[0][1]+h.x)/2,z:(F.foes[0][2]+h.z)/2},zoom:1})}
    else if(step==='fight'){if(!f.E.some(e=>e.team&&!e.dead))to('felled')}
    else if(step==='felled'){if(calm>1.3&&!h.dead&&!h.busy)V.say(T.fights[at].won,T.fights[at].won[0][0],()=>{h.hp=h.mhp;h.fl=3;f.kael.hp=f.kael.mhp;if(++at<T.fights.length){V.wave();to('go')}else to('square')})}
    else if(step==='square'){const t=trig('square');if(near(t.at,t.r)&&!h.busy){fadeTo(1,.35);to('bell')}}

@@ -16,7 +16,7 @@
   "cast": {
     "hero": { "bind": "hero", "variant": "unarmored" },
     "kael": { "bind": "kael", "variant": "unarmored" },
-    "captain": { "spawn": "army_captain", "at": [0.0, -4.5], "face": 1, "temp": true },
+    "captain": { "spawn": "army_captain", "at": [0.0, -4.2], "face": 1, "temp": true },
     "soldier_1": { "spawn": "army_levy", "at": [-1.8, -4.2], "face": 1, "temp": true },
     "soldier_2": { "spawn": "army_pikeman", "at": [1.8, -4.2], "face": -1, "temp": true },
     "soldier_3": { "spawn": "army_bulwark", "at": [-3.0, -3.5], "face": 1, "temp": true },
@@ -47,6 +47,8 @@
       "cues": [
         { "type": "cam", "at": 0, "focus": { "x": 0.0, "y": 1.2, "z": -5.8 }, "zoom": 0.92, "pitch": 0.36, "dur": 1.2, "ease": "smooth" },
         { "type": "say", "at": 0.3, "who": "captain", "portrait": "CAPTAIN", "text": "Seven found guilty of breaking the peace.", "wait": "input" },
+        { "type": "say", "at": 0.1, "who": "soldier_1", "text": "Light's going, captain.", "wait": "input" },
+        { "type": "say", "at": 0.1, "who": "captain", "portrait": "CAPTAIN", "text": "Then we finish before it does.", "wait": "input" },
         { "type": "say", "at": 0.1, "who": "captain", "portrait": "CAPTAIN", "text": "The law holds. No house stands above it.", "wait": "input" },
         { "type": "wait", "at": 0, "dur": 1.0 },
         { "type": "pose", "at": 0, "actor": "kael", "pose": "stagger", "mode": "hold", "view": 0, "face": 1 },
